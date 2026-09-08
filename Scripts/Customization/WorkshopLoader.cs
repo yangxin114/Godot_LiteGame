@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
+using Godot;
 using Logs;
 using Numerical;
 
@@ -17,7 +18,6 @@ namespace Customization
         public const string UserRoot = "user://plugins/workshop";
         private const string PlayerDir = "players";
         private const string EnemyDir = "enemies";
-        private const string DefaultColor = "#CCCCCCFF";
 
         private static readonly Dictionary<string, PlayerConfig> _players = new();
         private static readonly Dictionary<string, EnemyConfig> _enemies = new();
@@ -32,50 +32,98 @@ namespace Customization
             _players.Clear();
             _enemies.Clear();
 
-            LoadPlayerDir($"{BuiltinRoot}/{PlayerDir}");
-            LoadPlayerDir($"{UserRoot}/{PlayerDir}");
-            LoadEnemyDir($"{BuiltinRoot}/{EnemyDir}");
-            LoadEnemyDir($"{UserRoot}/{EnemyDir}");
+            var (playerBuiltin, playerSkipped1) = LoadPlayerDir($"{BuiltinRoot}/{PlayerDir}", isUser: false);
+            var (playerUser, playerSkipped2) = LoadPlayerDir($"{UserRoot}/{PlayerDir}", isUser: true);
+            var (enemyBuiltin, enemySkipped1) = LoadEnemyDir($"{BuiltinRoot}/{EnemyDir}", isUser: false);
+            var (enemyUser, enemySkipped2) = LoadEnemyDir($"{UserRoot}/{EnemyDir}", isUser: true);
 
             _loaded = true;
-            LastSummary = $"players={_players.Count}, enemies={_enemies.Count}";
+            var skipped = playerSkipped1 + playerSkipped2 + enemySkipped1 + enemySkipped2;
+            LastSummary = $"players={_players.Count} (builtin {playerBuiltin}, user {playerUser}), " +
+                          $"enemies={_enemies.Count} (builtin {enemyBuiltin}, user {enemyUser}), skipped={skipped}";
             Logger2.Info($"WorkshopLoader.LoadAll: done, {LastSummary}");
         }
 
-        private static void LoadPlayerDir(string dir)
+        /// <summary>加载单个玩家目录;isUser 为 true 时允许覆盖内置配置。</summary>
+        private static (int loaded, int skipped) LoadPlayerDir(string dir, bool isUser)
         {
-            var files = JsonConfigLoader.ListJsonFiles(dir);
-            foreach (var file in files)
+            if (!DirAccess.DirExistsAbsolute(dir))
+            {
+                Logger2.Debug($"WorkshopLoader: directory not found {dir}");
+                return (0, 0);
+            }
+
+            int loaded = 0, skipped = 0;
+            var seenIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var file in JsonConfigLoader.ListJsonFiles(dir))
             {
                 var cfg = ParsePlayerFile($"{dir}/{file}");
-                if (cfg == null) continue;
-                if (string.IsNullOrEmpty(cfg.Id) || string.IsNullOrEmpty(cfg.Name))
+                if (cfg == null)
                 {
-                    Logger2.Error($"WorkshopLoader: 跳过 {file}:Id/Name 缺失");
+                    skipped++;
                     continue;
                 }
-                if (_players.ContainsKey(cfg.Id))
-                    Logger2.Debug($"WorkshopLoader: 外部覆盖内置玩家 {cfg.Id}");
+                if (string.IsNullOrEmpty(cfg.Id) || string.IsNullOrEmpty(cfg.Name))
+                {
+                    Logger2.Error($"WorkshopLoader: skipped {file}: missing Id/Name");
+                    skipped++;
+                    continue;
+                }
+                if (!seenIds.Add(cfg.Id))
+                {
+                    Logger2.Error($"WorkshopLoader: duplicate player id {cfg.Id} in {dir}, skipped");
+                    skipped++;
+                    continue;
+                }
+                if (isUser && _players.ContainsKey(cfg.Id))
+                    Logger2.Debug($"WorkshopLoader: user config overrides builtin player {cfg.Id}");
+                if (string.IsNullOrEmpty(cfg.SpriteFramesPath) && string.IsNullOrEmpty(cfg.ColorHex))
+                    Logger2.Warn($"WorkshopLoader: {file} has no appearance, using default placeholder color");
                 _players[cfg.Id] = cfg;
+                loaded++;
             }
+            return (loaded, skipped);
         }
 
-        private static void LoadEnemyDir(string dir)
+        /// <summary>加载单个敌人目录;isUser 为 true 时允许覆盖内置配置。</summary>
+        private static (int loaded, int skipped) LoadEnemyDir(string dir, bool isUser)
         {
-            var files = JsonConfigLoader.ListJsonFiles(dir);
-            foreach (var file in files)
+            if (!DirAccess.DirExistsAbsolute(dir))
+            {
+                Logger2.Debug($"WorkshopLoader: directory not found {dir}");
+                return (0, 0);
+            }
+
+            int loaded = 0, skipped = 0;
+            var seenIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var file in JsonConfigLoader.ListJsonFiles(dir))
             {
                 var cfg = ParseEnemyFile($"{dir}/{file}");
-                if (cfg == null) continue;
-                if (string.IsNullOrEmpty(cfg.Id) || string.IsNullOrEmpty(cfg.Name))
+                if (cfg == null)
                 {
-                    Logger2.Error($"WorkshopLoader: 跳过 {file}:Id/Name 缺失");
+                    skipped++;
                     continue;
                 }
-                if (_enemies.ContainsKey(cfg.Id))
-                    Logger2.Debug($"WorkshopLoader: 外部覆盖内置敌人 {cfg.Id}");
+                if (string.IsNullOrEmpty(cfg.Id) || string.IsNullOrEmpty(cfg.Name))
+                {
+                    Logger2.Error($"WorkshopLoader: skipped {file}: missing Id/Name");
+                    skipped++;
+                    continue;
+                }
+                if (!seenIds.Add(cfg.Id))
+                {
+                    Logger2.Error($"WorkshopLoader: duplicate enemy id {cfg.Id} in {dir}, skipped");
+                    skipped++;
+                    continue;
+                }
+                if (isUser && _enemies.ContainsKey(cfg.Id))
+                    Logger2.Debug($"WorkshopLoader: user config overrides builtin enemy {cfg.Id}");
+                if (string.IsNullOrEmpty(cfg.SpriteFramesPath) && string.IsNullOrEmpty(cfg.ColorHex))
+                    Logger2.Warn($"WorkshopLoader: {file} has no appearance, using default placeholder color");
                 _enemies[cfg.Id] = cfg;
+                loaded++;
             }
+            return (loaded, skipped);
         }
 
         private static PlayerConfig ParsePlayerFile(string path)
@@ -83,7 +131,7 @@ namespace Customization
             var text = JsonConfigLoader.ReadAllText(path);
             if (text == null)
             {
-                Logger2.Error($"WorkshopLoader: 无法读取 {path}");
+                Logger2.Error($"WorkshopLoader: cannot read {path}");
                 return null;
             }
             try
@@ -92,10 +140,10 @@ namespace Customization
                 var root = doc.RootElement;
                 var cfg = new PlayerConfig
                 {
-                    Id = GetString(root, "Id", ""),
-                    Name = GetString(root, "Name", ""),
+                    Id = GetString(root, "Id", "").Trim(),
+                    Name = GetString(root, "Name", "").Trim(),
                     SpriteFramesPath = GetString(root, "SpriteFramesPath", ""),
-                    ColorHex = GetString(root, "ColorHex", DefaultColor)
+                    ColorHex = GetString(root, "ColorHex", "")
                 };
                 ParseStats(root, cfg.Stats);
                 ParseAbilities(root, cfg.Abilities);
@@ -103,7 +151,12 @@ namespace Customization
             }
             catch (JsonException ex)
             {
-                Logger2.Error($"WorkshopLoader: JSON 解析失败,跳过 {path} - {ex.Message}");
+                Logger2.Error($"WorkshopLoader: JSON parse failed, skipping {path} - {ex.Message}");
+                return null;
+            }
+            catch (Exception ex)
+            {
+                Logger2.Error($"WorkshopLoader: failed to parse {path} - {ex.Message}");
                 return null;
             }
         }
@@ -113,7 +166,7 @@ namespace Customization
             var text = JsonConfigLoader.ReadAllText(path);
             if (text == null)
             {
-                Logger2.Error($"WorkshopLoader: 无法读取 {path}");
+                Logger2.Error($"WorkshopLoader: cannot read {path}");
                 return null;
             }
             try
@@ -122,10 +175,10 @@ namespace Customization
                 var root = doc.RootElement;
                 var cfg = new EnemyConfig
                 {
-                    Id = GetString(root, "Id", ""),
-                    Name = GetString(root, "Name", ""),
+                    Id = GetString(root, "Id", "").Trim(),
+                    Name = GetString(root, "Name", "").Trim(),
                     SpriteFramesPath = GetString(root, "SpriteFramesPath", ""),
-                    ColorHex = GetString(root, "ColorHex", DefaultColor)
+                    ColorHex = GetString(root, "ColorHex", "")
                 };
                 if (JsonConfigLoader.TryGetFloat(root, "CollisionRadius", out var radius) && radius > 0)
                     cfg.CollisionRadius = radius;
@@ -134,7 +187,12 @@ namespace Customization
             }
             catch (JsonException ex)
             {
-                Logger2.Error($"WorkshopLoader: JSON 解析失败,跳过 {path} - {ex.Message}");
+                Logger2.Error($"WorkshopLoader: JSON parse failed, skipping {path} - {ex.Message}");
+                return null;
+            }
+            catch (Exception ex)
+            {
+                Logger2.Error($"WorkshopLoader: failed to parse {path} - {ex.Message}");
                 return null;
             }
         }
@@ -154,12 +212,12 @@ namespace Customization
                 var id = prop.Name;
                 if (!StatDefDataLoader.Instance.ContainsStatDef(id))
                 {
-                    Logger2.Warn($"WorkshopLoader: 未注册属性 {id},已剔除");
+                    Logger2.Warn($"WorkshopLoader: unregistered stat {id}, dropped");
                     continue;
                 }
                 if (prop.Value.ValueKind != JsonValueKind.Number)
                 {
-                    Logger2.Warn($"WorkshopLoader: 属性 {id} 值非数字,已剔除");
+                    Logger2.Warn($"WorkshopLoader: stat {id} value is not a number, dropped");
                     continue;
                 }
                 try
@@ -168,7 +226,7 @@ namespace Customization
                 }
                 catch (Exception)
                 {
-                    Logger2.Warn($"WorkshopLoader: 属性 {id} 数值非法,已剔除");
+                    Logger2.Warn($"WorkshopLoader: stat {id} value invalid, dropped");
                 }
             }
         }
@@ -182,6 +240,8 @@ namespace Customization
             {
                 if (el.ValueKind == JsonValueKind.String && !string.IsNullOrEmpty(el.GetString()))
                     target.Add(el.GetString()!);
+                else
+                    Logger2.Warn($"WorkshopLoader: ability entry is not a string, dropped");
             }
         }
 
