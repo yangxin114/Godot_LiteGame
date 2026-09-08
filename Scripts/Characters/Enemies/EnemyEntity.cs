@@ -42,8 +42,8 @@ namespace Entities
         {
             base.OnSetup();
 
+            // 速度在 InitStats 末尾由 move_speed 属性联动,此处不设默认值
             _movementComponent = AddComponent<MovementComponent2D>();
-            _movementComponent.Speed = 120f;
 
             var anim = AddComponent<AnimationComponent2D>();
             anim.SystemType = AnimationSystemType.AnimatedSprite;
@@ -77,6 +77,11 @@ namespace Entities
             foreach (var kv in StatBases)
             {
                 var def = StatDefDataLoader.Instance.GetStatDefById(kv.Key);
+                if (kv.Key == StatDefDataLoader.CurrentHealth)
+                {
+                    Logger2.Warn($"EnemyEntity: current stat {kv.Key} in config ignored, derived from max_health");
+                    continue;
+                }
                 if (def == null)
                 {
                     Logger2.Warn($"EnemyEntity: unknown stat {kv.Key}, skipped");
@@ -127,12 +132,12 @@ namespace Entities
             return names.Length > 0 ? names[0] : "";
         }
 
-        /// <summary>应用碰撞半径(CollisionShape2D 子节点为 CircleShape2D)</summary>
+        /// <summary>应用碰撞半径(为每个实例创建独立形状,避免改共享 SubResource)</summary>
         private void ApplyCollision()
         {
             var shapeNode = GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
-            if (shapeNode?.Shape is CircleShape2D circle)
-                circle.Radius = CollisionRadius;
+            if (shapeNode == null) return;
+            shapeNode.Shape = new CircleShape2D { Radius = CollisionRadius };
         }
     }
 }
