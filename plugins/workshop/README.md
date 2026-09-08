@@ -1,25 +1,32 @@
-# 内置玩家配置目录（res://plugins/workshop）
+# 创意工坊配置目录(res://plugins/workshop)
 
-此目录用于存放项目内置的玩家配置（以 JSON 文件形式保存）。
-这些文件随仓库提交，并会被 `Scripts/Customization/WorkshopLoader.cs` 读取。
+此目录存放玩家与敌人的内置 JSON 配置(第三方可通过 `user://plugins/workshop` 同名 `Id` 覆盖)。
 
-加载规则（当前实现）
-- 首先加载：res://plugins/workshop 中的所有 `*.json`（内置配置）。
-- 然后加载：外部用户目录（默认为 `user://plugins/workshop`，可在场景中通过 `Player.WorkshopPath` 覆盖）的 `*.json`。
-- 如果内置与外部有同名的 `PlayerData.Name`，外部（user://）会覆盖内置。
+## 目录与加载
 
-配置文件字段说明（与 `Customization.PlayerData` 对应）
-- `Name` (string) — 玩家名称，必须填写以便参与覆盖匹配和显示。
-- `Speed` (number) — 移动速度（像素/秒）。
-- `Health` (integer) — 生命值。
-- `SpritePath` (string) — 可选，贴图资源路径（推荐使用 `res://` 路径）。若为空可使用 `ColorHex` 创建占位。
-- `ColorHex` (string) — 可选，十六进制颜色，如 `#RRGGBB` 或 `#RRGGBBAA`。
-- `Abilities` (array of strings) — 可选，能力标识列表（由 `BasePlayer` 或工厂在运行时解释）。
+- `players/*.json` — 玩家配置
+- `enemies/*.json` — 敌人配置
 
-示例（见同目录下的 `example_lightning.json` 与 `example_firewizard.json`）。
+加载顺序:先 `res://plugins/workshop/<type>`,再 `user://plugins/workshop/<type>`;同名 `Id` 由外部(user://)覆盖内置。坏文件跳过并记日志,不影响其它文件。
 
-如何添加外部/外挂配置
-- 将 JSON 文件放在 `user://plugins/workshop`（在 Windows 上通常映射到 Godot 项目的用户数据目录）或通过场景属性 `Player.WorkshopPath` 指向的其他目录。外部文件会覆盖同名内置配置。
+## 通用字段
 
-注意
-- `WorkshopLoader` 当前以 `Name` 字段作为唯一键做覆盖匹配；如果需要改为按文件名或其它字段匹配，请在 PR 中说明需求。
+- `Id`(string,必填)— 唯一键,覆盖与引用依据,建议 snake_case。
+- `Name`(string,必填)— 显示名,可重复。
+- `SpriteFramesPath` / `ColorHex` — 外观二选一(引用现成 SpriteFrames 资源或色块占位)。
+
+## Stats(数值)
+
+`Stats` 是 `{StatDefId: 数值}` 字典,key 必须是已注册 StatDef(见 `Scripts/Numerical/StatDefDataLoader.cs`,内含 max_health/move_speed/physical_damage/magical_damage/armor/magic_resistance/元素伤害与抗性/暴击等约 40 项)。新数值属性 = 在 StatDefDataLoader 登记一行 + 在此加一行。未知 key 会被剔除并告警。`current_*` 属性禁止出现在模板中(当前值由系统派生)。
+
+## 玩家专属
+
+- `Abilities`(string[],可选)— 技能 Id 列表,引用内置技能数据(如 `FireBallSkill`)。未知技能 id 被剔除并告警。
+
+## 敌人专属
+
+- `CollisionRadius`(number,可选,默认 16)— 碰撞体半径。
+
+## 示例
+
+见 `example_firewizard.json`、`example_lightning.json`、`enemies/example_karasu_tengu.json`。

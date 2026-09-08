@@ -1,0 +1,12 @@
+{
+  "Id": "karasu_tengu",
+  "Name": "鸦天狗",
+  "CollisionRadius": 24,
+  "ColorHex": "#556B2FFF",
+  "Stats": {
+    "max_health": 80,
+    "move_speed": 150,
+    "physical_damage": 8,
+    "armor": 2
+  }
+}

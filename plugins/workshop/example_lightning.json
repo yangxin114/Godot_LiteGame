@@ -1,8 +1,12 @@
 {
-  "Name": "LightningMage",
-  "Speed": 220.0,
-  "Health": 12,
-  "SpritePath": "res://Asserts/Players/Lightning Mage/Idle.png",
-  "ColorHex": "#FFEEDDFF",
-  "Abilities": ["Dash", "LightningBolt"]
+  "Id": "lightning_mage",
+  "Name": "雷电法师",
+  "ColorHex": "#A88BFFFF",
+  "Stats": {
+    "max_health": 90,
+    "move_speed": 240,
+    "lightning_damage": 12,
+    "critical_chance": 0.08
+  },
+  "Abilities": []
 }

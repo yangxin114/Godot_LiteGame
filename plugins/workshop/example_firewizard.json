@@ -1,8 +1,13 @@
 {
-  "Name": "FireWizard",
-  "Speed": 200.0,
-  "Health": 14,
-  "SpritePath": "res://Asserts/Players/Fire Wizard/Idle.png",
-  "ColorHex": "#FFDDAAFF",
-  "Abilities": ["Fireball", "FlameJet"]
+  "Id": "fire_wizard",
+  "Name": "火焰法师",
+  "SpriteFramesPath": "res://UI/DefaultPlayer2SpriteFrames.tres",
+  "Stats": {
+    "max_health": 120,
+    "move_speed": 220,
+    "magical_damage": 15,
+    "armor": 5,
+    "critical_chance": 0.05
+  },
+  "Abilities": ["FireBallSkill"]
 }
