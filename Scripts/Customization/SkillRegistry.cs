@@ -1,0 +1,88 @@
+using System.Collections.Generic;
+using Godot;
+using Logs;
+using Skills;
+
+namespace Customization
+{
+    /// <summary>
+    /// SkillRegistry:内置技能数据的静态注册表。
+    /// 通过显式 .tres 路径加载(SkillId 为键),headless 场景同样可用。
+    /// 说明:现有 SkillDataLoader 依赖场景树实例与 res://Data/Skills 目录,本期不依赖它。
+    /// </summary>
+    public static class SkillRegistry
+    {
+        /// <summary>内置技能数据文件清单(后续新增技能 .tres 时在此追加)</summary>
+        public static readonly string[] BuiltinSkillPaths =
+        {
+            "res://Scenes/SKills/FireBallSkill/FireBallSkillData.tres"
+        };
+
+        private static readonly Dictionary<string, SkillData> _cache = new();
+        private static bool _initialized;
+
+        private static void EnsureLoaded()
+        {
+            if (_initialized) return;
+            _initialized = true;
+            foreach (var path in BuiltinSkillPaths)
+            {
+                if (!ResourceLoader.Exists(path))
+                {
+                    Logger2.Warn($"SkillRegistry: skill resource not found {path}");
+                    continue;
+                }
+                var data = ResourceLoader.Load<SkillData>(path);
+                if (data == null || string.IsNullOrEmpty(data.SkillId))
+                {
+                    Logger2.Warn($"SkillRegistry: invalid skill resource {path}");
+                    continue;
+                }
+                _cache[data.SkillId] = data;
+                Logger2.Debug($"SkillRegistry: registered skill {data.SkillId}");
+            }
+        }
+
+        /// <summary>按技能 Id 查找内置技能数据;不存在返回 null(未知 id 由调用方告警)</summary>
+        public static SkillData Get(string skillId)
+        {
+            EnsureLoaded();
+            return _cache.TryGetValue(skillId, out var data) ? data : null;
+        }
+
+        /// <summary>判断技能 Id 是否存在</summary>
+        public static bool Contains(string skillId)
+        {
+            EnsureLoaded();
+            return _cache.ContainsKey(skillId);
+        }
+
+        /// <summary>已注册技能数量(供测试)</summary>
+        public static int Count()
+        {
+            EnsureLoaded();
+            return _cache.Count;
+        }
+
+        /// <summary>把能力列表装配到实体:未知 id 剔除并告警,命中的生成 SkillSlot 子节点</summary>
+        public static void AttachAbilities(Node target, IEnumerable<string> abilityIds)
+        {
+            if (target == null) return;
+            int attached = 0;
+            foreach (var id in abilityIds)
+            {
+                var data = Get(id);
+                if (data == null)
+                {
+                    Logger2.Warn($"SkillRegistry: unknown skill {id}, dropped");
+                    continue;
+                }
+                var slot = new SkillSlot { Name = $"Skill_{id}", Data = data };
+                target.AddChild(slot);
+                attached++;
+                Logger2.Info($"SkillRegistry: attached skill {id} to {target.Name}");
+            }
+            Logger2.Info($"SkillRegistry: {target.Name} attached {attached} skills");
+        }
+    }
+}
