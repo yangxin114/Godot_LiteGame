@@ -9,7 +9,7 @@ namespace Skills
         /// <summary>实体节点(位置/朝向/入树)</summary>
         Node2D GetNode2D();
 
-        /// <summary>数值容器</summary>
+        /// <summary>数值容器(实体初始化完成前可能为 null,消费方需判空)</summary>
         StatContainer GetStatContainer();
     }
 }

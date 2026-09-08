@@ -37,6 +37,8 @@ namespace Skills
                         ? cur <= max * def.ConditionValue
                         : cur >= max * def.ConditionValue;
                 }
+                case "None":
+                    return true; // 无条件:事件命中即触发
                 default:
                     Logger2.Warn($"TriggerEvaluator: unsupported condition {def.ConditionType}, failed closed");
                     return false;
