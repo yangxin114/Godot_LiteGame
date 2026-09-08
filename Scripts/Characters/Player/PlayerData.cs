@@ -6,11 +6,7 @@ using System.Text.Json;
 
 namespace Characters
 {
-    /// <summary>
-    /// PlayerData：用于序列化/反序列化玩家可定制数据的 POCO。
-    /// 字段包括 Name、Speed、Health、SpritePath、ColorHex、Abilities 等。
-    /// 可由创意工坊（WorkshopLoader）从 JSON 文件中读取并传递给 PlayerFactory。
-    /// </summary>
+    /// <summary>玩家运行时数据(名称/核心属性/扩展属性),由工厂从配置构造</summary>
     [GlobalClass]
     public partial class PlayerData : Resource
     {

@@ -85,10 +85,18 @@ namespace Characters
                 {
                     foreach (var kv in _player.PlayerData.ExtraStats)
                     {
+                        // ExtraStats 只应包含非核心属性,若混入核心属性则跳过,避免覆盖刚由 LoadBaseStatsFromPlayerData 写入的核心值
+                        if (kv.Key == StatDefDataLoader.CurrentHealth ||
+                            kv.Key == StatDefDataLoader.MaxHealth ||
+                            kv.Key == StatDefDataLoader.MoveSpeed)
+                        {
+                            Logger2.Warn($"PlayerStatsManager.InitStats: core stat {kv.Key} in ExtraStats, skipped");
+                            continue;
+                        }
                         var def = StatDefDataLoader.Instance.GetStatDefById(kv.Key);
                         if (def == null)
                         {
-                            Logger2.Warn($"PlayerStatsManager.InitStats: 未知属性 {kv.Key},已跳过");
+                            Logger2.Warn($"PlayerStatsManager.InitStats: unknown stat {kv.Key}, skipped");
                             continue;
                         }
                         _player.GetStatContainer().EnsureStat(def);
