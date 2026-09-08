@@ -17,4 +17,6 @@ DeliveryType = "Projectile"
 ProjectileId = "fireball"
 ProjectileCount = 1
 ProjectileSpeed = 420.0
+Cooldown = 6.0
+CooldownReductionPerLevel = 0.5
 metadata/_custom_type_script = "uid://dwvr77r1747ts"

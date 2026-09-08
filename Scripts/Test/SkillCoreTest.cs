@@ -12,6 +12,7 @@ namespace Test
     /// <summary>
     /// SkillCoreTest:技能骨架 headless 自检。
     /// 覆盖:技能库加载、SkillInstance 创建/升级不污染模板、冷却服务、实体服务最近N/范围查询。
+    /// 运行方式:godot --headless res://Scenes/SkillCoreTest.tscn --quit-after 240(需全新进程且 EntityService 为空)。
     /// </summary>
     public partial class SkillCoreTest : Node2D
     {
@@ -31,9 +32,10 @@ namespace Test
 
                 var skill = new SkillInstance(def, owner);
                 Check("实例初始等级1", skill.Level == 1);
-                Check("实例等级化冷却计算", skill.ActualCooldown >= 0f);
+                Check("实例等级化冷却计算", Math.Abs(skill.ActualCooldown - def.GetActualCooldown(skill.Level)) < 0.001f);
                 skill.Upgrade();
                 Check("实例升级到2", skill.Level == 2);
+                Check("冷却随等级缩短", skill.ActualCooldown < 6f && Math.Abs(skill.ActualCooldown - def.GetActualCooldown(skill.Level)) < 0.001f);
                 Check("模板等级未被污染", def.Level == 1);
 
                 // 冷却服务
