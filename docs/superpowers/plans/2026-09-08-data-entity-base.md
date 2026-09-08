@@ -19,6 +19,75 @@
 
 ---
 
+### Task 0: 修复既有 Skill 系编译错误(基线 Task 0)
+
+**背景**:dev HEAD 存在 13 个既有编译错误(全部集中在 `Scripts/Skills`),与本计划无关但会阻塞所有 `dotnet build` 验证。本任务只做"让代码可编译",不改行为、不重构。执行方式:**编译驱动**,每修一轮跑一次 `dotnet build`,直到 0 错误。
+
+**Files:**
+- Modify: `Scripts/Skills/ISkill.cs`
+- Modify: `Scripts/Skills/SkillManager.cs`
+- (按编译器输出可能追加:`Scripts/Skills/BaseSkill.cs` 等,只做对齐修补)
+
+- [ ] **Step 1: 确认基线错误全集**
+
+Run: `dotnet build 2>&1 | grep -E "error CS" | sort -u`
+Expected: 列出全部错误(已知至少含 13 个,分布在 SkillManager.cs:231/243/322/328/334/340/346/352/358/370/376 等)。
+
+- [ ] **Step 2: 补齐 ISkill.cs 事件数据结构字段**
+
+`Scripts/Skills/ISkill.cs` 中 `SkillEventData` 增加:
+
+```csharp
+        /// <summary>技能Id(触发事件的技能)</summary>
+        public string SkillId { get; set; }
+```
+
+`SkillEffectEventData`(已含 EffectId/EffectType 等)增加:
+
+```csharp
+        /// <summary>效果作用目标</summary>
+        public ISkillTarget Target { get; set; }
+```
+
+说明:子类 `SkillInterruptEventData`/`SkillCooldownEventData` 通过继承自动获得 `SkillId`。
+
+- [ ] **Step 3: 对齐 SkillManager 的两个调用**
+
+`Scripts/Skills/SkillManager.cs`:
+
+```csharp
+            // 检查技能是否可以释放
+            if (!skill.CanCastSkill())
+```
+
+(原 `CanCastSkill(skillId)` 改为无参;BaseSkill.CanCastSkill 无参,见 BaseSkill.cs:269。)
+
+```csharp
+                // TODO(技能线): BaseSkill.CastSkill 仅接受 ISkillTarget,暂以可选目标释放保持可编译
+                bool success = await skill.CastSkill(target as ISkillTarget);
+```
+
+(原 `CastSkill(skillId, target, targetPosition)` 改为对齐 BaseSkill.CastSkill(ISkillTarget target = null),见 BaseSkill.cs:212。)
+
+- [ ] **Step 4: 编译并收尾剩余错误**
+
+Run: `dotnet build 2>&1 | grep -E "error CS" | sort -u`
+Expected: 若还有输出,逐条读编译器信息做同类别对齐修补(如 BaseSkill 触发事件处若给 data 赋值不存在的成员、或 SkillSystem 调用签名不匹配),仅补字段/对齐调用,**不改行为**。循环直至:`Build succeeded`,0 错误。
+
+- [ ] **Step 5: 回归确认(纯编译)**
+
+Run: `dotnet build`
+Expected: Build succeeded,0 错误。(本任务不运行场景。)
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add Scripts/Skills
+git commit -m "fix: 修复既有 Skill 系编译错误(基线可编译,不改行为)"
+```
+
+---
+
 ### Task 1: 修正玩家数据资源与数值链路
 
 修复 `Data/DefaultPlayer.tres` 失效属性名,`PlayerData` 增加 `ExtraStats`,`PlayerStatsManager` 迭代写入容器,为 JSON→StatContainer 打通基础。`Player.cs` 零改动。
