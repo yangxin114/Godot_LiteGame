@@ -91,6 +91,9 @@ namespace Entities
 
             // 初始化实体（处理所有已添加的组件）
             InitializeEntity();
+
+            // 注册到实体服务(供技能目标查询等)
+            EntityService.Register(this);
         }
 
         /// <summary>
@@ -211,6 +214,9 @@ namespace Entities
 
         public override void _ExitTree()
         {
+            // 退出场景树时从实体服务注销(幂等;需在 IsDestroyed 早退之前执行)
+            EntityService.Unregister(this);
+
             if (IsDestroyed) return;
 
             IsDestroyed = true;
