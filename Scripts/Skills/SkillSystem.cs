@@ -22,8 +22,8 @@ namespace Skills
             }
             _owner = owner ?? throw new System.ArgumentNullException(nameof(owner));
             Manager = new SkillManager();
-            AddChild(Manager);
             Manager.Initialize(owner);
+            AddChild(Manager);
             _initialized = true;
             Logger2.Info("SkillSystem: initialized");
         }

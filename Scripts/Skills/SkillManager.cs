@@ -10,8 +10,8 @@ namespace Skills
     /// </summary>
     public partial class SkillManager : Node
     {
-        /// <summary>技能持有者(有意遮蔽 Node.Owner)</summary>
-        public new ISkillOwner Owner { get; private set; }
+        /// <summary>技能持有者</summary>
+        public ISkillOwner SkillOwner { get; private set; }
 
         private readonly Dictionary<string, SkillInstance> _learned = new();
         private bool _initialized;
@@ -24,9 +24,17 @@ namespace Skills
                 Logger2.Warn("SkillManager: already initialized");
                 return;
             }
-            Owner = owner ?? throw new System.ArgumentNullException(nameof(owner));
+            SkillOwner = owner ?? throw new System.ArgumentNullException(nameof(owner));
             _initialized = true;
             Logger2.Info("SkillManager: initialized");
+        }
+
+        /// <summary>节点退出场景树时清理,避免悬挂引用</summary>
+        public override void _ExitTree()
+        {
+            SkillOwner = null;
+            _learned.Clear();
+            _initialized = false;
         }
 
         /// <summary>学习技能(创建 SkillInstance,等级从 1 起)</summary>
@@ -43,7 +51,7 @@ namespace Skills
                 Logger2.Warn($"SkillManager: skill {def.SkillId} already learned");
                 return false;
             }
-            _learned[def.SkillId] = new SkillInstance(def, Owner);
+            _learned[def.SkillId] = new SkillInstance(def, SkillOwner);
             Logger2.Info($"SkillManager: learned skill {def.SkillId}");
             return true;
         }
@@ -66,9 +74,13 @@ namespace Skills
         {
             if (_learned.TryGetValue(skillId, out var inst))
             {
-                bool ok = inst.Upgrade();
-                Logger2.Info($"SkillManager: skill {skillId} now level {inst.Level}");
-                return ok;
+                if (inst.Upgrade())
+                {
+                    Logger2.Info($"SkillManager: skill {skillId} now level {inst.Level}");
+                    return true;
+                }
+                Logger2.Warn($"SkillManager: skill {skillId} already max level");
+                return false;
             }
             Logger2.Warn($"SkillManager: skill {skillId} not learned");
             return false;
