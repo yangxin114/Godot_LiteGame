@@ -26,5 +26,8 @@ namespace Characters
         /// <summary>最大生命值</summary>
         [Export] public float MaxHP { get; set; }
 
+        /// <summary>扩展属性集合 StatDefId -> 基础值(来自 JSON Stats 的非核心属性)</summary>
+        public Dictionary<string, float> ExtraStats { get; set; } = new();
+
     }
 }

@@ -80,6 +80,23 @@ namespace Characters
                 // 从PlayerData加载基础属性
                 LoadBaseStatsFromPlayerData();
                 
+                // 写入扩展属性(来自 JSON Stats 的非核心属性)
+                if (_player.PlayerData?.ExtraStats is { Count: > 0 })
+                {
+                    foreach (var kv in _player.PlayerData.ExtraStats)
+                    {
+                        var def = StatDefDataLoader.Instance.GetStatDefById(kv.Key);
+                        if (def == null)
+                        {
+                            Logger2.Warn($"PlayerStatsManager.InitStats: 未知属性 {kv.Key},已跳过");
+                            continue;
+                        }
+                        _player.GetStatContainer().EnsureStat(def);
+                        _player.GetStatContainer().SetBase(def, kv.Value);
+                        Logger2.Debug($"PlayerStatsManager.InitStats: ExtraStat {kv.Key} = {kv.Value}");
+                    }
+                }
+                
                 // 设置属性变化监听器
                 SetupStatListeners();
                 
