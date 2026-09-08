@@ -38,3 +38,5 @@ bin/
 # OS-specific ignores (e.g., macOS, Windows)
 .DS_Store
 Thumbs.db
+# Superpowers worktrees
+.worktrees/
