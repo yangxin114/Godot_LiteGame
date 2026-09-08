@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using Logs;
@@ -13,7 +14,7 @@ namespace Customization
     public static class SkillRegistry
     {
         /// <summary>内置技能数据文件清单(后续新增技能 .tres 时在此追加)</summary>
-        public static readonly string[] BuiltinSkillPaths =
+        private static readonly string[] BuiltinSkillPaths =
         {
             "res://Scenes/SKills/FireBallSkill/FireBallSkillData.tres"
         };
@@ -24,7 +25,6 @@ namespace Customization
         private static void EnsureLoaded()
         {
             if (_initialized) return;
-            _initialized = true;
             foreach (var path in BuiltinSkillPaths)
             {
                 if (!ResourceLoader.Exists(path))
@@ -38,9 +38,16 @@ namespace Customization
                     Logger2.Warn($"SkillRegistry: invalid skill resource {path}");
                     continue;
                 }
+                // 重复 SkillId:覆盖前告警,避免同名技能被静默替换
+                if (_cache.ContainsKey(data.SkillId))
+                {
+                    Logger2.Warn($"SkillRegistry: duplicate skill id {data.SkillId} overwritten");
+                }
                 _cache[data.SkillId] = data;
                 Logger2.Debug($"SkillRegistry: registered skill {data.SkillId}");
             }
+            // 全部加载完才置位:加载中途失败时本次会话仍可重试,而非永久跳过(重试友好)
+            _initialized = true;
         }
 
         /// <summary>按技能 Id 查找内置技能数据;不存在返回 null(未知 id 由调用方告警)</summary>
@@ -68,6 +75,7 @@ namespace Customization
         public static void AttachAbilities(Node target, IEnumerable<string> abilityIds)
         {
             if (target == null) return;
+            abilityIds ??= Array.Empty<string>();
             int attached = 0;
             foreach (var id in abilityIds)
             {
@@ -77,12 +85,28 @@ namespace Customization
                     Logger2.Warn($"SkillRegistry: unknown skill {id}, dropped");
                     continue;
                 }
+                // 目标已有同 SkillId 的 SkillSlot 子节点则跳过,避免重复装配
+                if (HasSlot(target, id))
+                {
+                    Logger2.Debug($"SkillRegistry: skill {id} already attached to {target.Name}, skipped");
+                    continue;
+                }
                 var slot = new SkillSlot { Name = $"Skill_{id}", Data = data };
                 target.AddChild(slot);
                 attached++;
-                Logger2.Info($"SkillRegistry: attached skill {id} to {target.Name}");
+                Logger2.Debug($"SkillRegistry: attached skill {id} to {target.Name}");
             }
             Logger2.Info($"SkillRegistry: {target.Name} attached {attached} skills");
+        }
+
+        private static bool HasSlot(Node target, string skillId)
+        {
+            foreach (var child in target.GetChildren())
+            {
+                if (child is SkillSlot slot && slot.Data?.SkillId == skillId)
+                    return true;
+            }
+            return false;
         }
     }
 }
