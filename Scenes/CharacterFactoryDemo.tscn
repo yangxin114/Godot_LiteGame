@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Customization/CharacterFactoryDemo.cs" id="1_d8k2n"]
+
+[node name="CharacterFactoryDemo" type="Node2D"]
+script = ExtResource("1_d8k2n")
