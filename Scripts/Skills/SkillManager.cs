@@ -131,7 +131,8 @@ namespace Skills
             // 创建技能实例
             var skillInstance = new BaseSkill();
             skillInstance.SkillData = skillData;
-            skillInstance.SkillOwner = SkillOwner;
+            // 对齐: BaseSkill.SkillOwner 类型为 ISkillOwner,持有者实体需实现该接口,暂以 as 安全转换保持可编译
+            skillInstance.SkillOwner = SkillOwner as ISkillOwner;
             
             AddChild(skillInstance);
             _learnedSkills[skillId] = skillInstance;
@@ -180,7 +181,8 @@ namespace Skills
                 return false;
             }
 
-            return skill.UpgradeSkill(skillId);
+            // 对齐: BaseSkill.UpgradeSkill() 无参数,按已查到的技能实例升级
+            return skill.UpgradeSkill();
         }
 
         /// <summary>
@@ -228,7 +230,7 @@ namespace Skills
             }
 
             // 检查技能是否可以释放
-            if (!skill.CanCastSkill(skillId))
+            if (!skill.CanCastSkill())
             {
                 Logger2.Warn($"SkillManager: 技能 {skillId} 无法释放");
                 return;
@@ -239,8 +241,8 @@ namespace Skills
 
             try
             {
-                // 执行技能释放
-                bool success = await skill.CastSkill(skillId, target, targetPosition);
+                // TODO(技能线): BaseSkill.CastSkill 仅接受 ISkillTarget,暂以可选目标释放保持可编译
+                bool success = await skill.CastSkill(target as ISkillTarget);
                 
                 if (!success)
                 {

@@ -417,6 +417,9 @@ namespace Skills
         /// 时间戳（秒）
         /// </summary>
         public float Timestamp { get; set; }
+
+        /// <summary>技能Id(触发事件的技能)</summary>
+        public string SkillId { get; set; }
     }
 
     /// <summary>
@@ -537,6 +540,9 @@ namespace Skills
         /// 效果持续时间
         /// </summary>
         public float Duration { get; set; }
+
+        /// <summary>效果作用目标</summary>
+        public ISkillTarget Target { get; set; }
     }
 
     #endregion
