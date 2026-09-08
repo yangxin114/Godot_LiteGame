@@ -29,7 +29,7 @@ namespace Skills
         /// <summary>升级(只改本实例等级,不改 SkillData)</summary>
         public bool Upgrade()
         {
-            if (Def == null || Level >= Def.MaxLevel) return false;
+            if (Level >= Def.MaxLevel) return false;
             Level++;
             return true;
         }
@@ -49,7 +49,10 @@ namespace Skills
         /// <summary>实际伤害(模板语义,Phase B 由数值接线接管)</summary>
         public float ActualDamage => Def.GetActualDamage(Level);
 
+        /// <summary>实际治疗(按本实例等级)</summary>
+        public float ActualHealAmount => Def.GetActualHealAmount(Level);
+
         /// <summary>技能 Id</summary>
-        public string SkillId => Def?.SkillId ?? "";
+        public string SkillId => Def.SkillId;
     }
 }
