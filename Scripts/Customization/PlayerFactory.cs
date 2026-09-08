@@ -15,7 +15,7 @@ namespace Customization
     {
         private const string ShellScenePath = "res://Scenes/Characters/Players/Player.tscn";
 
-        /// <summary>从配置生成玩家节点(尚未入树,由调用方 AddChild)</summary>
+        /// <summary>从配置生成玩家节点(尚未入树,由调用方 AddChild);壳加载失败时返回 null,调用方需判空</summary>
         public static Player CreatePlayer(PlayerConfig cfg)
         {
             var scene = ResourceLoader.Load<PackedScene>(ShellScenePath);
@@ -38,7 +38,8 @@ namespace Customization
             return player;
         }
 
-        /// <summary>把 Config.Stats 映射为 PlayerData:max_health/move_speed 为核心值,其余进 ExtraStats</summary>
+        /// <summary>把 Config.Stats 映射为 PlayerData:max_health/move_speed 进核心字段;
+        /// 核心三键(current_health/max_health/move_speed)均不进 ExtraStats,其余进 ExtraStats</summary>
         private static PlayerData BuildPlayerData(PlayerConfig cfg)
         {
             var data = new PlayerData
@@ -51,10 +52,13 @@ namespace Customization
             data.CurrentHP = maxHealth;
             data.MoveSpeed = PickStat(cfg.Stats, StatDefDataLoader.MoveSpeed, 200f);
 
-            // 其余属性进 ExtraStats,由 PlayerStatsManager.InitStats 写入容器
+            // 其余属性进 ExtraStats,由 PlayerStatsManager.InitStats 写入容器;
+            // 核心三键(current_health/max_health/move_speed)跳过,与 InitStats 的防御性跳过保持一致
             foreach (var kv in cfg.Stats)
             {
-                if (kv.Key == StatDefDataLoader.MaxHealth || kv.Key == StatDefDataLoader.MoveSpeed)
+                if (kv.Key == StatDefDataLoader.CurrentHealth ||
+                    kv.Key == StatDefDataLoader.MaxHealth ||
+                    kv.Key == StatDefDataLoader.MoveSpeed)
                     continue;
                 data.ExtraStats[kv.Key] = kv.Value;
             }
@@ -63,7 +67,9 @@ namespace Customization
 
         private static float PickStat(Dictionary<string, float> stats, string defId, float fallback)
         {
-            return stats.TryGetValue(defId, out var v) ? v : fallback;
+            if (stats.TryGetValue(defId, out var v) && v > 0f)
+                return v;
+            return fallback;
         }
     }
 }

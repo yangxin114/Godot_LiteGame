@@ -1,4 +1,3 @@
-using System;
 using Godot;
 using Logs;
 
@@ -36,8 +35,11 @@ namespace Customization
             }
 
             // 优先播放 idle;没有 idle 就播第一个动画
+            // 动画名契约:idle/walk/hurt/dead/attack* 为状态机所需,缺 idle 时告警并回退首个动画
             var framesNow = sprite.SpriteFrames;
             string anim = framesNow.HasAnimation(FallbackAnimation) ? FallbackAnimation : FirstAnimation(framesNow);
+            if (!framesNow.HasAnimation(FallbackAnimation))
+                Logger2.Warn($"VisualApplier: {entity.Name} SpriteFrames lacks 'idle' animation; Player state machine expects idle/walk/hurt/dead/attack*, falling back to first animation");
             if (!string.IsNullOrEmpty(anim))
                 sprite.Play(anim);
         }
