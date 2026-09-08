@@ -19,52 +19,101 @@ Godot_LiteGame(俯视角 2D 肉鸽「女巫传承」,Godot 4.7 + C#)目前是框
 1. 内置 + 第三方两套 JSON(`res://plugins/workshop/` 与 `user://plugins/workshop/`),按 `Id` 同名覆盖;坏文件跳过并记日志,不拖垮启动。
 2. 从 JSON 产出可用的**玩家**(复用 `Player.cs`/组件栈)与**最小敌人实体**(新 `EnemyEntity` 薄壳,先只注册 Idle/Move 状态,够 Demo 跑起来)。
 3. JSON 的 `Abilities`(技能 `Id` 列表)做装配:经技能注册表校验,未知 id 告警剔除,命中的 `SkillData` 挂到实体(本轮不释放技能)。
-4. 一个可运行 `CharacterFactoryDemo` 场景(项目惯例),加载若干内置角色/敌人 JSON 铺出来验证。
+4. 通用 `Stats` 字典 + StatDef Id 规范落地:一切数值(生命/速度/攻击/防御/元素/几率等)统一从 JSON `Stats` 写进 `StatContainer`,玩家与敌人同构;新增属性 = 注册表一行 + JSON 一行,不改 schema。
+5. 一个可运行 `CharacterFactoryDemo` 场景(项目惯例),加载若干内置角色/敌人 JSON 铺出来验证。
 
 ### 不做(砍掉或延后)
 
 - 不做技能 JSON mod(技能仍内置 `.tres` 资源)。
 - 不做 SpriteFrames 拆帧合成(外观 = 引用现成 `SpriteFrames` 路径或纯色占位)。
 - 不定义敌人 AI/战斗字段(等敌人 AI 线定 schema)。
+- **不做实例状态存档**:当前生命/等级/成长 Modifier 等"运行时状态"属实例层,等"进程层/存档线"做,存 `user://saves/` 快照(详见 §3 末)。
 - 不接 StartMenu 选人流程、不改造 Lvl1 进游戏流程。
 - 重复 uid 等无关地基清理另立条目(不动)。
 
 ## 3. 数据 Schema(面向第三方,稳定优先)
 
-字段全部小写驼峰;一个文件一个定义。`Id` 为唯一键(覆盖匹配与代码引用都用它),`Name` 仅显示名。
+字段全部小写驼峰;一个文件一个定义。`Id` 为唯一键(覆盖匹配与代码引用都用它),`Name` 仅显示名。**所有数值一律放通用 `Stats` 字典,不进固定顶层字段**(理由见 §3 的"数值属性"小节)。
 
 ### 玩家 `players/*.json`
 
-| 字段 | 类型 | 必填 | 默认 | 说明 |
-|---|---|---|---|---|
-| `Id` | string | 是 | — | 唯一键,建议 `snake_case` |
-| `Name` | string | 是 | — | 显示名,可重复 |
-| `MaxHealth` | number | 否 | 100 | ≥0,负数按 0 |
-| `MoveSpeed` | number | 否 | 200 | 像素/秒 |
-| `SpriteFramesPath` | string | 否 | — | 外观①:`res://` 指向 `SpriteFrames` 资源 |
-| `ColorHex` | string | 否 | `#CCCCCCFF` | 外观②:色块占位 |
-| `Abilities` | string[] | 否 | 空 | 技能 `Id` 列表,引用内置 `.tres` 技能 |
+```json
+{
+  "Id": "fire_wizard",
+  "Name": "火焰法师",
+  "SpriteFramesPath": "res://UI/DefaultPlayer2SpriteFrames.tres",
+  "Stats": {
+    "max_health": 120,
+    "move_speed": 220,
+    "magical_damage": 15,
+    "armor": 5,
+    "critical_chance": 0.05
+  },
+  "Abilities": ["FireBallSkill"]
+}
+```
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `Id` | string | 是 | 唯一键,建议 `snake_case` |
+| `Name` | string | 是 | 显示名,可重复 |
+| `SpriteFramesPath` | string | 否 | 外观①:`res://` 指向 `SpriteFrames` 资源 |
+| `ColorHex` | string | 否 | 外观②:色块占位(与①二选一,都缺用默认灰块) |
+| `Stats` | object | 否 | `{StatDefId: number}`,见"数值属性"小节 |
+| `Abilities` | string[] | 否 | 技能 `Id` 列表,引用内置 `.tres` 技能 |
 
 ### 敌人 `enemies/*.json`
 
-| 字段 | 类型 | 必填 | 默认 | 说明 |
-|---|---|---|---|---|
-| `Id` | string | 是 | — | 唯一键 |
-| `Name` | string | 是 | — | 显示名 |
-| `MaxHealth` | number | 否 | 50 | ≥0 |
-| `MoveSpeed` | number | 否 | 120 | ≥0 |
-| `CollisionRadius` | number | 否 | 16 | 敌人碰撞体半径 |
-| `SpriteFramesPath` | string | 否 | — | 同玩家 |
-| `ColorHex` | string | 否 | `#CCCCCCFF` | 同玩家 |
+```json
+{
+  "Id": "karasu_tengu",
+  "Name": "鸦天狗",
+  "CollisionRadius": 24,
+  "ColorHex": "#556B2FFF",
+  "Stats": {
+    "max_health": 80,
+    "move_speed": 150,
+    "physical_damage": 8,
+    "armor": 2
+  }
+}
+```
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `Id` | string | 是 | 唯一键 |
+| `Name` | string | 是 | 显示名 |
+| `CollisionRadius` | number | 否 | 敌人碰撞体半径,默认 16 |
+| `SpriteFramesPath` | string | 否 | 同玩家 |
+| `ColorHex` | string | 否 | 同玩家 |
+| `Stats` | object | 否 | `{StatDefId: number}` |
 
 敌人本期**没有** `Abilities`/`Behavior` 字段,等敌人 AI 线再加,不预留空字段。
 
-### 校验规则(宽容优先)
+### 数值属性:`Stats` 字典 + StatDef 规范(核心扩展点)
 
+**形态**:`Stats` = `{ "stat_def_id": number }` 键值对,key 必须命中 `StatDefDataLoader` 已注册的 `StatDef.Id`(现有注册表即"标准属性库",含生命/法力/体力/速度、`physical_damage`/`magical_damage`、`armor`/`magic_resistance`、各元素伤害与抗性、暴击/闪避/格挡、回复/偷取、资源获取等约 40 项,见 `Scripts/Numerical/StatDefDataLoader.cs`)。
+
+**为什么这样设计**:今后任何"攻击属性/防御属性/新数值"都只是"注册表多一个 StatDef + JSON 多一行",**schema 永不增长、已有 mod 永不破坏**;战斗公式、Modifier、UI 全部读 StatContainer,玩家与敌人数值同构。
+
+**命名规范(新增属性必须遵守)**:
+- `Id` 全小写 `snake_case`,按语义分组(生命/法力/体力/速度、伤害、抗性、几率、回复、资源)。
+- 在 `StatDefDataLoader.InitializeCache()` 用 `AddStatDef(中文显示名, StatCategory, 默认值)` 登记一行,分类取自现有 `StatCategory` 枚举。
+- 玩家/敌人通常应提供 `max_health` 与 `move_speed`;缺失时回落注册表默认值,不强求必填。
+- `current_*`(当前生命等)属实例状态,禁止写进模板。
+- 已发布的 StatDef `Id` 只增不改、不删(改名=新增 id 并废弃旧 id)。
+
+**校验规则(宽容优先)**:
 - `Id`/`Name` 缺失、重复 `Id` → 跳过该文件,记 Error。
-- 数值非法(负数/非数字)→ 落到默认值 + Warn,文件仍生效。
+- `Stats` 中未注册的 key / 非数字 value → 剔除该键 + Warn,文件仍生效。
+- 数值范围(负数等)由 StatDef 的 Min/Max 钳制,非法落到注册表默认值 + Warn。
 - `Abilities` 中未知技能 `Id` → 从列表剔除该 id + Warn,角色仍生效。
 - `SpriteFramesPath` 加载失败 / 外观两字段都缺 → 色块占位 + Warn,不拒文件。
+
+### 模板与实例两层数据(回答"以后数据如何保存/修改")
+
+- **模板层(本设计)**:上文的 JSON 是只读共享的"定义"。修改 = 改内置 JSON,或用同名 `Id` 覆盖文件(`user://`);内置/外部各有 players/enemies 子目录。
+- **实例层(后续"存档线")**:单个角色当前生命、等级、已获得 Modifier/成长点等是运行时状态,不入模板;届时按 `Id`+实例快照存 `user://saves/`(JSON/ConfigFile),与模板解耦。本期不做,但 schema 预留了干净的分界:模板只含初始基础值。
 
 ## 4. 运行时架构
 
@@ -76,7 +125,8 @@ Godot_LiteGame(俯视角 2D 肉鸽「女巫传承」,Godot 4.7 + C#)目前是框
 | `JsonConfigLoader.cs`(通用底层) | 扫目录 → 逐文件读+解析(JSON + 校验回调)→ 坏文件 try/catch 跳过并记日志;按 `Id` 合并内置/外部 |
 | `WorkshopLoader.cs`(单例,仿 `StatDefDataLoader.Instance`) | 封装 players/enemies × res://+user:// 四套目录,暴露 `LoadAll()`、`GetPlayerConfig(id)`、`AllPlayers`、`AllEnemies` 等 |
 | `PlayerFactory.cs` / `EnemyFactory.cs` | 把 Config 灌进实体壳,产出可用实体 |
-| `PlayerData.cs`(不改类名/字段) | 代码依赖 `{Name, MoveSpeed, MaxHP, CurrentHP}`(`PlayerStatsManager.cs:121-135`),保持不变;由工厂从 Config 构造。修复点落在资源侧:`Data/DefaultPlayer.tres` 当前写的 `CurrentHealth/MaxHealth` 是**过期属性**(被忽略),改为 `MaxHP/CurrentHP` 并补默认值,玩家壳继续引用它作默认数据(保证未注入时现有流程可加载且血量真实) |
+| `PlayerData.cs`(修改:加字段,不动既有语义) | 运行时数据兜底资源,保留代码依赖的 `{Name, MoveSpeed, MaxHP, CurrentHP}`(`PlayerStatsManager.cs:121-135`),**新增** `ExtraStats: Dictionary<string,float>` 承载配置中非核心的其余属性。`Data/DefaultPlayer.tres` 的过期属性名(`CurrentHealth/MaxHealth` → `MaxHP/CurrentHP`)一并修正并补默认值,玩家壳继续引用它作默认数据 |
+| `PlayerStatsManager.cs`(修改) | `InitStats()` 在按 PlayerData 初始化核心属性后,再迭代 `PlayerData.ExtraStats` 逐条 `EnsureStat + SetBase` 写入容器(保证在 `_Ready` 内完成,无需入树后再注入) |
 
 ### 实体壳(每类实体一套,代码不随角色数量增长)
 
@@ -88,13 +138,15 @@ Godot_LiteGame(俯视角 2D 肉鸽「女巫传承」,Godot 4.7 + C#)目前是框
 ```
 PlayerFactory.Create(PlayerConfig)
   1. 实例化 Player.tscn
-  2. 按 Config 构造 PlayerData 并赋给 Player(映射:JSON MaxHealth → PlayerData.MaxHP,CurrentHP = MaxHP;Player.cs / PlayerStatsManager 无需改动)
-  3. 数值 → StatContainer(MaxHealth/MoveSpeed 等,走 StatDef 定义)
+  2. 构造 PlayerData 并赋给 Player:
+     - 从 Config.Stats 取 max_health → MaxHP、max_health → CurrentHP(初始满血)、move_speed → MoveSpeed(缺失回落注册表默认值)
+     - 其余 Stats 键值整体放入 ExtraStats
+  3. 加入场景树 → _Ready:PlayerStatsManager.InitStats 按 PlayerData 初始化核心属性,再迭代 ExtraStats 写容器
   4. SpriteFramesPath → AnimatedSprite2D.SpriteFrames;否则生成色块 SpriteFrames
-  5. Abilities → 逐个查 SkillRegistry:未知 id 告警剔除,命中则挂载 SkillData(仅装配,不释放)
+  5. Abilities → 逐个查技能注册表:未知 id 告警剔除,命中挂载 SkillData(仅装配,不释放)
 ```
 
-敌人:换 Enemy.tscn;无 PlayerData/Abilities;多一步把 `CollisionRadius` 写入碰撞体。
+敌人:换 Enemy.tscn(无 PlayerData/Abilities)。工厂实例化后、入树前把 `{StatBases = Config.Stats, CollisionRadius, 外观}` 写到壳属性,`EnemyEntity` 在 `_Ready` 自行 `EnsureStat + SetBase` 建立 StatContainer 并应用碰撞半径。
 
 ### 关键复用(不新造轮子)
 
@@ -119,9 +171,11 @@ PlayerFactory.Create(PlayerConfig)
 
 **修改**
 - `Data/DefaultPlayer.tres`(修正属性名:`CurrentHealth/MaxHealth` → `MaxHP/CurrentHP` 并补默认值,见 §4 说明)
+- `Scripts/Characters/Player/PlayerData.cs`(新增 `ExtraStats` 字典,见 §4 说明)
+- `Scripts/Characters/Player/PlayerStatsManager.cs`(`InitStats` 迭代 `ExtraStats` 写入容器)
 - `Scripts/Skills/SkillDataLoader.cs`(按 SkillId 注册/查找)
-- `plugins/workshop/README.md`(覆盖规则改按 Id、补敌人目录说明)
-- `plugins/workshop/example_firewizard.json` / `example_lightning.json`(schema 对齐)
+- `plugins/workshop/README.md`(覆盖规则改按 Id、补敌人目录说明与 `Stats`/StatDef 规范)
+- `plugins/workshop/example_firewizard.json` / `example_lightning.json`(schema 对齐到 `Stats` 字典)
 
 **删除**
 - `Scenes/Characters/Players/Player1.cs`(空 Resource 残留,无引用)
@@ -135,7 +189,8 @@ PlayerFactory.Create(PlayerConfig)
 
 - 打开即自动 `WorkshopLoader.LoadAll()`,日志打印摘要(内置/外部各载入几个、跳过几个坏文件)。
 - 每个内置玩家生成一排(其中一个可用 WASD 控制,验证移动+动画);每个内置敌人生成一排(Idle 占位,可手动推动验证碰撞)。
-- 故意放一个坏 JSON(缺 Id/非法字段)+ 一个带未知技能 id 的角色,验收"跳过不崩、告警清晰"。
+- 每个实例在日志/调试面板打印核心与扩展属性基础值(如 `max_health`/`move_speed`/`physical_damage`/`armor`),证明 `Stats` 写入 StatContainer 生效。
+- 故意放一个坏 JSON(缺 Id/非法字段)+ 一个带未知技能 id、未知 StatDef key 的角色,验收"跳过/剔除不崩、告警清晰"。
 
 ## 7. 错误处理清单(面向第三方,逐条验收)
 
@@ -144,7 +199,8 @@ PlayerFactory.Create(PlayerConfig)
 | 目录不存在 | 静默跳过 | Debug |
 | 单个文件 JSON 解析失败 | 跳过该文件,其余继续 | Error |
 | 缺 `Id`/`Name`、重复 `Id` | 跳过该文件 | Error |
-| 数值非法 | 落到默认值,文件仍生效 | Warn |
+| 数值非法/越界 | 回落注册表默认值(或按 StatDef Min/Max 钳制)+ Warn | Warn |
+| `Stats` 含未注册 key / 非数字 value | 剔除该键,其余生效 | Warn |
 | `SpriteFramesPath` 无效/加载失败 | 退回色块占位 | Warn |
 | 外观两字段都缺 | 默认灰块占位 | Warn |
 | 未知技能 `Id` | 从 `Abilities` 剔除,角色仍生效 | Warn |
@@ -166,3 +222,5 @@ PlayerFactory.Create(PlayerConfig)
 
 - "简单配置"覆盖**同类差异**(数值/外观/技能组合);全新机制(新敌人行为、新弹道技能)仍需一次代码,一次做成后即成为新的可配置能力。此边界已与用户确认。
 - schema 字段一旦发布给第三方应保持向后兼容:只加字段、不改语义、删除需大版本化。本期仍是 schema 定型期,示例 JSON 允许被调整。
+- `StatDefDataLoader` 目前是代码硬编码注册表:新增**标准属性**需登记一行 `AddStatDef`(一次代码级成本)。若未来第三方想加"库外全新属性",需再做数据化注册表(另立条目,不在本期)。
+- 玩家核心数值经 `PlayerData` → `PlayerStatsManager` 现有链路落地,`Player.cs` 本体零改动;若该链路与 `Stats` 语义冲突(如百分比/平坦区分),随数值线一起厘清。
