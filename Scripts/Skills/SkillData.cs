@@ -309,6 +309,74 @@ namespace Skills
         }
 
         #endregion
+
+        // ===== 技能体系五维配置(Phase A 起)=====
+
+        /// <summary>是否需要目标(否则按朝向/自身释放)</summary>
+        [Export] public bool RequireTarget { get; set; } = false;
+
+        /// <summary>伤害类型 id(Physical/Fire/Cold/Lightning/Poison/Arcane,Phase B 映射到伤害系统)</summary>
+        [Export] public string DamageTypeId { get; set; } = "Physical";
+
+        /// <summary>施放形态:Standard(本阶段仅此)</summary>
+        [Export] public string CastFormType { get; set; } = "Standard";
+
+        /// <summary>触发源:OnCast/OnHit/OnKill/OnTakeDamage/Periodic</summary>
+        [Export] public string TriggerType { get; set; } = "OnCast";
+
+        /// <summary>触发概率 0-1</summary>
+        [Export] public float TriggerChance { get; set; } = 1f;
+
+        /// <summary>声明式条件:None/HealthBelow/HealthAbove/HasStatus</summary>
+        [Export] public string ConditionType { get; set; } = "None";
+
+        /// <summary>条件阈值(如 HealthBelow 的生命比例 0-1)</summary>
+        [Export] public float ConditionValue { get; set; } = 0f;
+
+        /// <summary>目标方式:Self/Direction/TargetPoint/Nearest/AroundSelf</summary>
+        [Export] public string TargetingType { get; set; } = "Direction";
+
+        /// <summary>目标最大数量</summary>
+        [Export] public int MaxTargets { get; set; } = 1;
+
+        /// <summary>目标范围(0=用 CastRange)</summary>
+        [Export] public float TargetingRange { get; set; } = 0f;
+
+        /// <summary>方向型目标扇形角(度,0=全方向/点)</summary>
+        [Export] public float TargetingAngle { get; set; } = 0f;
+
+        /// <summary>投放方式:Instant/Projectile/Aura(Phase B 扩展)</summary>
+        [Export] public string DeliveryType { get; set; } = "Instant";
+
+        /// <summary>投射物数据 id(DeliveryType=Projectile 时用)</summary>
+        [Export] public string ProjectileId { get; set; } = "";
+
+        /// <summary>投射物数量</summary>
+        [Export] public int ProjectileCount { get; set; } = 1;
+
+        /// <summary>投射物速度(0=用 ProjectileData 默认)</summary>
+        [Export] public float ProjectileSpeed { get; set; } = 0f;
+
+        /// <summary>效果配置列表(Phase B 起驱动 Damage/Buff 等)</summary>
+        [Export] public Godot.Collections.Array<SkillEffectConfig> Effects { get; set; } = new();
+
+        /// <summary>按指定等级计算实际冷却(实例用,避免写共享模板)</summary>
+        public float GetActualCooldown(int level) => Math.Max(0, Cooldown - CooldownReductionPerLevel * (level - 1));
+
+        /// <summary>按指定等级计算实际法力消耗</summary>
+        public float GetActualManaCost(int level) => Math.Max(0, ManaCost - ManaCostReductionPerLevel * (level - 1));
+
+        /// <summary>按指定等级计算实际体力消耗</summary>
+        public float GetActualStaminaCost(int level) => Math.Max(0, StaminaCost - StaminaCostReductionPerLevel * (level - 1));
+
+        /// <summary>按指定等级计算实际怒气消耗</summary>
+        public float GetActualRageCost(int level) => Math.Max(0, RageCost - RageCostReductionPerLevel * (level - 1));
+
+        /// <summary>按指定等级计算实际伤害</summary>
+        public float GetActualDamage(int level) => Math.Max(0, Damage + DamageIncreasePerLevel * (level - 1));
+
+        /// <summary>按指定等级计算实际治疗</summary>
+        public float GetActualHealAmount(int level) => Math.Max(0, HealAmount + HealIncreasePerLevel * (level - 1));
     }
 
     #region 状态效果数据结构
@@ -412,4 +480,36 @@ namespace Skills
     }
 
     #endregion
+
+    /// <summary>技能效果配置(单条)</summary>
+    [GlobalClass]
+    public partial class SkillEffectConfig : Resource
+    {
+        /// <summary>效果类型:Damage/Buff/CrowdControl/Heal/DoT 等</summary>
+        [Export] public string Type { get; set; } = "Damage";
+
+        /// <summary>伤害数值来源 StatDef id(空=用 BaseValue)</summary>
+        [Export] public string DamageStatId { get; set; } = "";
+
+        /// <summary>伤害类型 id(Physical/Fire/...)</summary>
+        [Export] public string DamageTypeId { get; set; } = "Physical";
+
+        /// <summary>基础值(伤害或增益量)</summary>
+        [Export] public float BaseValue { get; set; } = 0f;
+
+        /// <summary>每级增量</summary>
+        [Export] public float PerLevelValue { get; set; } = 0f;
+
+        /// <summary>Buff/Debuff 目标属性 StatDef id</summary>
+        [Export] public string StatId { get; set; } = "";
+
+        /// <summary>是否按百分比</summary>
+        [Export] public bool UsePercent { get; set; } = false;
+
+        /// <summary>持续时长(秒,0=瞬时)</summary>
+        [Export] public float Duration { get; set; } = 0f;
+
+        /// <summary>最大叠层</summary>
+        [Export] public int MaxStacks { get; set; } = 1;
+    }
 }
