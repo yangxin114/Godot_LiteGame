@@ -33,9 +33,13 @@ namespace Customization
                 if (player == null) continue;
 
                 // 仅第一个玩家响应输入,其余只做展示(捕获组件实例避免 null 解引用)
-                if (!isFirst && player.InputComponent is { } input)
+                if (!isFirst)
                 {
-                    player.Ready += () => input.InputEnabled = false;
+                    player.Ready += () =>
+                    {
+                        if (player.InputComponent is { } input)
+                            input.InputEnabled = false;
+                    };
                 }
                 isFirst = false;
 
