@@ -13,15 +13,15 @@
 
 - `Id`(string,必填)— 唯一键,覆盖与引用依据,建议 snake_case。
 - `Name`(string,必填)— 显示名,可重复。
-- `SpriteFramesPath` / `ColorHex` — 外观二选一(引用现成 SpriteFrames 资源或色块占位)。
+- `SpriteFramesPath` / `ColorHex` — 外观字段,均可省略(引用现成 SpriteFrames 资源,或色块占位;两者都缺则用默认灰块并告警)。
 
 ## Stats(数值)
 
-`Stats` 是 `{StatDefId: 数值}` 字典,key 必须是已注册 StatDef(见 `Scripts/Numerical/StatDefDataLoader.cs`,内含 max_health/move_speed/physical_damage/magical_damage/armor/magic_resistance/元素伤害与抗性/暴击等约 40 项)。新数值属性 = 在 StatDefDataLoader 登记一行 + 在此加一行。未知 key 会被剔除并告警。`current_*` 属性禁止出现在模板中(当前值由系统派生)。
+`Stats` 是 `{StatDefId: 数值}` 字典,key 必须是已注册 StatDef(见 `Scripts/Numerical/StatDefDataLoader.cs`,内含 max_health/move_speed/physical_damage/magical_damage/armor/magic_resistance/元素伤害与抗性/暴击等数十项)。新数值属性 = 在 StatDefDataLoader 登记一行 + 在此加一行。未知 key 会被剔除并告警。`current_*`(当前值)属于实例状态,规则上禁止写进模板(系统从对应 max 派生;仅有少量防御性忽略)。
 
 ## 玩家专属
 
-- `Abilities`(string[],可选)— 技能 Id 列表,引用内置技能数据(如 `FireBallSkill`)。未知技能 id 被剔除并告警。
+- `Abilities`(string[],可选)— 技能 Id 列表,引用内置技能数据(如 `FireBallSkill`)。未知技能 id 在生成实体装配时被剔除并告警。
 
 ## 敌人专属
 
