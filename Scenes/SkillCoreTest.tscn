@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Test/SkillCoreTest.cs" id="1_k9a3b"]
+
+[node name="SkillCoreTest" type="Node2D"]
+script = ExtResource("1_k9a3b")
