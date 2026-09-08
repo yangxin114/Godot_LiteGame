@@ -29,4 +29,4 @@
 
 ## 示例
 
-见 `example_firewizard.json`、`example_lightning.json`、`enemies/example_karasu_tengu.json`。
+见 `players/example_firewizard.json`、`players/example_lightning.json`、`enemies/example_karasu_tengu.json`。
