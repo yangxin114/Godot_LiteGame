@@ -156,34 +156,15 @@ git commit -m "feat(skill): SkillData 增加五维配置与等级化取值重载
 
 ---
 
-### Task A2: 运行时类型(SkillEnums / SkillInstance / 上下文)
+### Task A2: 运行时类型(SkillInstance / 上下文)
 
 **Files:**
-- Create: `Scripts/Skills/SkillEnums.cs`
 - Create: `Scripts/Skills/SkillInstance.cs`
 - Create: `Scripts/Skills/SkillContexts.cs`
 
-- [ ] **Step 1: SkillEnums.cs**
+> 说明:`SkillState` 枚举暂不复刻——旧 `ISkill.cs`(A8 才删除)里已有同名 `SkillState`(含 Ready/Casting/Cooldown/Disabled),新代码直接复用其成员;A8 删除 `ISkill.cs` 时同步新建 `SkillEnums.cs` 定义精简版 `SkillState`,保证成员对齐。
 
-```csharp
-namespace Skills
-{
-    /// <summary>技能实例状态(骨架版;Toggle/蓄力状态由施放形态模块后续扩展)</summary>
-    public enum SkillState
-    {
-        /// <summary>就绪,可施放</summary>
-        Ready,
-        /// <summary>施法中</summary>
-        Casting,
-        /// <summary>冷却中</summary>
-        Cooldown,
-        /// <summary>禁用</summary>
-        Disabled
-    }
-}
-```
-
-- [ ] **Step 2: SkillInstance.cs**
+- [ ] **Step 1: SkillInstance.cs**
 
 ```csharp
 using System;
@@ -285,16 +266,16 @@ namespace Skills
 }
 ```
 
-- [ ] **Step 4: 构建**
+- [ ] **Step 2: 构建**
 
 Run: `dotnet build`
-Expected: 本任务自身新增类型可编译;若因 A5 之前的旧 `ISkillOwner` 缺 `GetStatContainer` 而报错(TriggerEvaluator A4 会用到),属预期中间态——以 Task A5 结束后的 0 错误为准。
+Expected: 本任务新增类型可编译;TriggerEvaluator(A4)会因旧 `ISkillOwner` 缺 `GetStatContainer` 报错,属预期中间态——以 Task A5 结束后的 0 错误为准。
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 3: Commit**
 
 ```bash
-git add Scripts/Skills/SkillEnums.cs Scripts/Skills/SkillInstance.cs Scripts/Skills/SkillContexts.cs
-git commit -m "feat(skill): 新增 SkillState/SkillInstance/SkillCastContext 骨架"
+git add Scripts/Skills/SkillInstance.cs Scripts/Skills/SkillContexts.cs
+git commit -m "feat(skill): 新增 SkillInstance/SkillCastContext 骨架"
 ```
 
 ---
@@ -809,9 +790,30 @@ git commit -m "feat(skill): SkillSystem 重建为薄 facade"
 删除以下文件(连同受跟踪的 `.uid` 侧车)。删除前先 grep 确认无残留引用。
 
 **Files:**
+- Create: `Scripts/Skills/SkillEnums.cs`(精简版 `SkillState`,随 ISkill.cs 删除同步加入,成员与新代码用法对齐)
 - Delete: `Scripts/Skills/BaseSkill.cs`(+`.uid`)、`Scripts/Skills/ISkill.cs`、`Scripts/Skills/SkillDataLoader.cs`、`Scripts/Skills/ISkillTarget.cs`、`Scripts/Skills/SkillContext.cs`、`Scripts/Skills/SkillCooldownManager.cs`、`Scripts/Skills/SkillEffectProcessor.cs`
 - Delete: `Scenes/SKills/FireBallSkill/FireBallSkill.tscn`(旧空壳场景,仅引用被删的 BaseSkill)
 - Modify: `Customization/SkillSlot.cs`(去掉对旧类型无依赖处,若编译报错见 Step 2)
+
+- [ ] **Step 0: 新建 SkillEnums.cs(替换被删 ISkill.cs 里的 SkillState)**
+
+```csharp
+namespace Skills
+{
+    /// <summary>技能实例状态(骨架版;Toggle/蓄力状态由施放形态模块后续扩展)</summary>
+    public enum SkillState
+    {
+        /// <summary>就绪,可施放</summary>
+        Ready,
+        /// <summary>施法中</summary>
+        Casting,
+        /// <summary>冷却中</summary>
+        Cooldown,
+        /// <summary>禁用</summary>
+        Disabled
+    }
+}
+```
 
 - [ ] **Step 1: 引用核查**
 
