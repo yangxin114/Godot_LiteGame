@@ -6,6 +6,7 @@ namespace Entities
     /// <summary>
     /// EntityService:静态实体索引(注册/阵营/空间范围/最近N/归属)。
     /// CharacterEntity 进/出场景树时自动注册;空间索引起步用线性+阵营桶,规模上来后可换网格。
+    /// 使用约定:查询使用 GlobalPosition;Destroy() 后的实体不参与查询;注册读取实体当前 Faction,运行期改阵营需先 Unregister 再 Register。
     /// </summary>
     public static class EntityService
     {
@@ -50,7 +51,7 @@ namespace Entities
             {
                 foreach (var e in list)
                 {
-                    if (IsValid(e) && e.Position.DistanceTo(center) <= radius) result.Add(e);
+                    if (IsValid(e) && !e.IsDestroyed && e.GlobalPosition.DistanceTo(center) <= radius) result.Add(e);
                 }
             }
             return result;
@@ -63,11 +64,11 @@ namespace Entities
             if (!_byFaction.TryGetValue(faction, out var list)) return result;
             foreach (var e in list)
             {
-                if (!IsValid(e)) continue;
-                float d = e.Position.DistanceTo(center);
+                if (!IsValid(e) || e.IsDestroyed) continue;
+                float d = e.GlobalPosition.DistanceTo(center);
                 if (d <= maxRange) result.Add(e);
             }
-            result.Sort((a, b) => a.Position.DistanceTo(center).CompareTo(b.Position.DistanceTo(center)));
+            result.Sort((a, b) => a.GlobalPosition.DistanceTo(center).CompareTo(b.GlobalPosition.DistanceTo(center)));
             if (result.Count > count) result.RemoveRange(count, result.Count - count);
             return result;
         }
