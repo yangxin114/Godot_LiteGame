@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Godot;
 using Logs;
 using Numerical;
-using Characters;
 
 namespace Customization
 {
@@ -14,44 +13,48 @@ namespace Customization
     /// </summary>
     public partial class CharacterFactoryDemo : Node2D
     {
-        private Player _controllablePlayer;
-
         public override void _Ready()
         {
             WorkshopLoader.LoadAll();
-            SpawnPlayers();
-            SpawnEnemies();
+            int spawnedPlayers = SpawnPlayers();
+            int spawnedEnemies = SpawnEnemies();
+            Logger2.Info($"CharacterFactoryDemo: spawned players={spawnedPlayers}, enemies={spawnedEnemies}");
             Logger2.Info("CharacterFactoryDemo: ready, use WASD to move the first player");
         }
 
-        private void SpawnPlayers()
+        private int SpawnPlayers()
         {
             float x = -500f;
+            bool isFirst = true;
+            int spawned = 0;
             foreach (var cfg in WorkshopLoader.AllPlayers())
             {
                 var player = PlayerFactory.CreatePlayer(cfg);
                 if (player == null) continue;
 
-                // 仅第一个玩家响应输入,其余只做展示
-                if (_controllablePlayer == null)
+                // 仅第一个玩家响应输入,其余只做展示(捕获组件实例避免 null 解引用)
+                if (!isFirst && player.InputComponent is { } input)
                 {
-                    _controllablePlayer = player;
+                    player.Ready += () => input.InputEnabled = false;
                 }
-                else
-                {
-                    player.Ready += () => player.InputComponent.InputEnabled = false;
-                }
+                isFirst = false;
 
                 AddChild(player);
                 player.Position = new Vector2(x, 200f);
                 x += 260f;
-                LogStats(player.GetStatContainer(), player.Name);
+
+                var container = player.GetStatContainer();
+                LogStats(container, player.Name);
+                VerifyConfigured(player.Name, cfg.Stats, container);
+                spawned++;
             }
+            return spawned;
         }
 
-        private void SpawnEnemies()
+        private int SpawnEnemies()
         {
             float x = -500f;
+            int spawned = 0;
             foreach (var cfg in WorkshopLoader.AllEnemies())
             {
                 var enemy = EnemyFactory.CreateEnemy(cfg);
@@ -59,7 +62,25 @@ namespace Customization
                 AddChild(enemy);
                 enemy.Position = new Vector2(x, 500f);
                 x += 260f;
-                LogStats(enemy.GetStatContainer(), enemy.Name);
+
+                var container = enemy.GetStatContainer();
+                LogStats(container, enemy.Name);
+                VerifyConfigured(enemy.Name, cfg.Stats, container);
+                spawned++;
+            }
+            return spawned;
+        }
+
+        /// <summary>核对配置中每个属性都真实写入容器(缺失/为0则告警)</summary>
+        private static void VerifyConfigured(string label, Dictionary<string, float> configured, StatContainer container)
+        {
+            foreach (var kv in configured)
+            {
+                var def = StatDefDataLoader.Instance.GetStatDefById(kv.Key);
+                if (def == null) continue;
+                float current = container.Get(def);
+                if (Math.Abs(current - kv.Value) > 0.001f)
+                    Logger2.Warn($"CharacterFactoryDemo: [{label}] stat {kv.Key} expected {kv.Value} but got {current}");
             }
         }
 
