@@ -1,4 +1,5 @@
 using Godot;
+using Logs;
 using Numerical;
 
 namespace Skills
@@ -22,23 +23,23 @@ namespace Skills
             switch (def.ConditionType)
             {
                 case "HealthBelow":
-                {
-                    var container = owner.GetStatContainer();
-                    var cur = Stat(container, StatDefDataLoader.CurrentHealth);
-                    var max = Stat(container, StatDefDataLoader.MaxHealth);
-                    if (max <= 0f) return false;
-                    return cur <= max * def.ConditionValue;
-                }
                 case "HealthAbove":
                 {
                     var container = owner.GetStatContainer();
+                    if (container == null) return false;
                     var cur = Stat(container, StatDefDataLoader.CurrentHealth);
                     var max = Stat(container, StatDefDataLoader.MaxHealth);
                     if (max <= 0f) return false;
-                    return cur >= max * def.ConditionValue;
+                    bool below = def.ConditionType == "HealthBelow";
+                    // HealthAbove 需显式阈值(默认 0 会恒真,视为配置错误 fail-closed)
+                    if (!below && def.ConditionValue <= 0f) return false;
+                    return below
+                        ? cur <= max * def.ConditionValue
+                        : cur >= max * def.ConditionValue;
                 }
                 default:
-                    return true; // None 及其它条件后续批次
+                    Logger2.Warn($"TriggerEvaluator: unsupported condition {def.ConditionType}, failed closed");
+                    return false;
             }
         }
 

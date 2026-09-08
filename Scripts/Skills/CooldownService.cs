@@ -20,14 +20,15 @@ namespace Skills
             _ends[(owner, skillId)] = Now() + duration;
         }
 
-        /// <summary>剩余冷却秒数</summary>
+        /// <summary>剩余冷却秒数(已过期自动清除条目,防字典无限增长)</summary>
         public static float Remaining(ISkillOwner owner, string skillId)
         {
             if (owner == null) return 0f;
             if (_ends.TryGetValue((owner, skillId), out var end))
             {
                 var remain = end - Now();
-                return remain > 0 ? (float)remain : 0f;
+                if (remain > 0) return (float)remain;
+                _ends.Remove((owner, skillId));
             }
             return 0f;
         }
