@@ -13,7 +13,7 @@ namespace Entities
     /// 由 EnemyFactory 在入树前注入 StatBases/外观/碰撞半径。
     /// 敌人 AI/状态机归后续"敌人线"。
     /// </summary>
-    public partial class EnemyEntity : CharacterEntity, IStatOwner
+    public partial class EnemyEntity : CharacterEntity, IStatOwner, Skills.ISkillOwner
     {
         // ---- 由工厂在 AddChild 之前注入 ----
 
@@ -36,6 +36,9 @@ namespace Entities
 
         /// <summary>属性容器访问器(IStatOwner)</summary>
         public StatContainer GetStatContainer() => _statContainer;
+
+        // ISkillOwner:技能持有者适配
+        public Godot.Node2D GetNode2D() => this;
 
         /// <summary>在 _Ready 中调用、组件初始化前:装配组件</summary>
         protected override void OnSetup()

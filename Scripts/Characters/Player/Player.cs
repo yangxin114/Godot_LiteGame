@@ -12,7 +12,7 @@ namespace Characters
 	/// 整合了完整的玩家系统，针对俯视角2D游戏进行了完整优化
 	/// 现在使用新的组件系统实现动画和移动能力
 	/// </summary>
-	public partial class Player : CharacterEntity, IStatOwner
+	public partial class Player : CharacterEntity, IStatOwner, Skills.ISkillOwner
 	{
 		#region 字段和属性
 
@@ -236,6 +236,9 @@ namespace Characters
 		{
 			return _statsManager.statContainer;
 		}
+
+		// ISkillOwner:技能持有者适配
+		public Godot.Node2D GetNode2D() => this;
 
 		#endregion
 
