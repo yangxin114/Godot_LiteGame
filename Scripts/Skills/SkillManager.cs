@@ -16,7 +16,7 @@ namespace Skills
         private readonly Dictionary<string, SkillInstance> _learned = new();
         private bool _initialized;
 
-        /// <summary>初始化(须在 AddChild 后调用一次)</summary>
+        /// <summary>初始化(创建后调用一次,须先于学习/升级等使用;不依赖场景树,与 AddChild 无先后约束)</summary>
         public void Initialize(ISkillOwner owner)
         {
             if (_initialized)
