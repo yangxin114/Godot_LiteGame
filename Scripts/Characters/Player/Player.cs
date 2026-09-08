@@ -128,9 +128,12 @@ namespace Characters
 		public override void _ExitTree()
 		{
 			Logger2.Info("Player: 开始清理资源");
-			
+
+			// 调用基类以确保实体从 EntityService 注销并清理组件(幂等;重写此方法不能跳过基类逻辑)
+			base._ExitTree();
+
 			// 组件系统会自动清理
-			
+
 			Logger2.Info("Player: 资源清理完成");
 		}
 
