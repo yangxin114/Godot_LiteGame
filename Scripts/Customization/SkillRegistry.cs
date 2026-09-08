@@ -9,7 +9,6 @@ namespace Customization
     /// <summary>
     /// SkillRegistry:内置技能数据的静态注册表。
     /// 通过显式 .tres 路径加载(SkillId 为键),headless 场景同样可用。
-    /// 说明:现有 SkillDataLoader 依赖场景树实例与 res://Data/Skills 目录,本期不依赖它。
     /// </summary>
     public static class SkillRegistry
     {
@@ -69,6 +68,13 @@ namespace Customization
         {
             EnsureLoaded();
             return _cache.Count;
+        }
+
+        /// <summary>全部已注册技能数据(加载后列表)</summary>
+        public static Skills.SkillData[] All()
+        {
+            EnsureLoaded();
+            return new List<Skills.SkillData>(_cache.Values).ToArray();
         }
 
         /// <summary>把能力列表装配到实体:未知 id 剔除并告警,命中的生成 SkillSlot 子节点</summary>

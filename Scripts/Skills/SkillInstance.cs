@@ -17,7 +17,7 @@ namespace Skills
         /// <summary>当前等级</summary>
         public int Level { get; private set; } = 1;
 
-        /// <summary>当前状态(复用旧 ISkill.cs 的 SkillState,成员取 Ready/Casting/Cooldown/Disabled)</summary>
+        /// <summary>当前状态(精简版 SkillState,见 SkillEnums.cs)</summary>
         public SkillState State { get; set; } = SkillState.Ready;
 
         public SkillInstance(SkillData def, ISkillOwner owner)
