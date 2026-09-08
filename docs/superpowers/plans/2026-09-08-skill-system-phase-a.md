@@ -1065,8 +1065,8 @@ namespace Test
                 var def = SkillRegistry.Get("FireBallSkill");
                 Check("技能定义已加载", def != null && def.DeliveryType == "Projectile");
 
-                // owner = 一个敌人实体(实现 ISkillOwner)
-                var owner = new EnemyEntity { Name = "CoreTestOwner", Faction = FactionType.Enemy };
+                // owner = 技能持有实体(阵营 Player,避免污染 Enemy 查询)
+                var owner = new EnemyEntity { Name = "CoreTestOwner", Faction = FactionType.Player };
                 AddChild(owner); // _Ready 会建 StatContainer
 
                 var skill = new SkillInstance(def, owner);
