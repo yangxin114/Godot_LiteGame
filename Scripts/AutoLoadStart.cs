@@ -9,6 +9,9 @@ public partial class AutoLoadStart : Node
 		//init log system
 		InitLog();
 
+		// 同步挂载 GameRoot(服务托管),保证主场景 Ready 前可访问;仅在没有有效主根时创建
+		InitGameRoot();
+
 		// 在游戏启动时初始化并加入 AudioManager（若你更喜欢 Autoload，可以在项目设置中设置）
 		if (AudioManager.Instance == null)
 		{
@@ -27,6 +30,14 @@ public partial class AutoLoadStart : Node
 		}
 
 		// 这里可以加入其它启动初始化逻辑
+	}
+
+	/// <summary>创建并同步加入 GameRoot(子节点形式挂载,随 Autoload 常驻)</summary>
+	private void InitGameRoot()
+	{
+		if (Core.GameRoot.I != null && GodotObject.IsInstanceValid(Core.GameRoot.I)) return;
+		var gameRoot = new Core.GameRoot { Name = "GameRoot" };
+		AddChild(gameRoot);
 	}
 
 
