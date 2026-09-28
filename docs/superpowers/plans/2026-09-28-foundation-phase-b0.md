@@ -304,12 +304,12 @@ B0 只迁移**冷却与 Modifier 到期**，为未来 DoT 提供权威时钟。�
 
 **修改：** `.lingma/rules/godot_dev.md` 和本计划（含契约及验收记录）。
 
-- [ ] 根据实施分支的实际 SDK 写版本约束：升级未提交时继续要求 4.6 API 兼容；只有升级进入基线并通过验证后才改为 4.7。不得只改第一处版本、保留后文“以4.6为准”形成矛盾。
-- [ ] 将规则目录示例与实际 `Scripts/`、`Scenes/`、`Asserts/`、`UI/` 对齐；注明 C#，沿用现有 PascalCase 类型/文件和 camelCase 私有字段约定，不进行全仓重命名。
-- [ ] 补充时间/随机入口、目录与运行时服务分类、定义只读、事件订阅解除、局重置前置条件、禁止逐帧日志。
-- [ ] 标注 GameRoot 迁到独立 autoload 为可选后续迁移，不是依赖 SDK 升级才能正确运行的必需动作。
-- [ ] 更新实际构建、headless、人工验证记录；保留未验证事项及原因。
-- [ ] 提交：`docs: align framework rules and record foundation acceptance`。
+- [x] 根据实施分支的实际 SDK 写版本约束：升级未提交时继续要求 4.6 API 兼容；只有升级进入基线并通过验证后才改为 4.7。不得只改第一处版本、保留后文“以4.6为准”形成矛盾。
+- [x] 将规则目录示例与实际 `Scripts/`、`Scenes/`、`Asserts/`、`UI/` 对齐；注明 C#，沿用现有 PascalCase 类型/文件和 camelCase 私有字段约定，不进行全仓重命名。
+- [x] 补充时间/随机入口、目录与运行时服务分类、定义只读、事件订阅解除、局重置前置条件、禁止逐帧日志。
+- [x] 标注 GameRoot 迁到独立 autoload 为可选后续迁移，不是依赖 SDK 升级才能正确运行的必需动作。
+- [x] 更新实际构建、headless、人工验证记录；保留未验证事项及原因。
+- [x] 提交：`docs: align framework rules and record foundation acceptance`。
 
 ---
 
