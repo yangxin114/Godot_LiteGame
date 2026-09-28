@@ -4,17 +4,62 @@
 [ext_resource type="Texture2D" uid="uid://bewpleus3qv21" path="res://Asserts/main_bg.png" id="2_h303d"]
 [ext_resource type="FontFile" uid="uid://ddw0agtmi4p1o" path="res://Fonts/DotGothic16-Regular.ttf" id="3_ujd4t"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_y4ycm"]
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
 font = ExtResource("3_ujd4t")
-font_size = 160
-font_color = Color(1, 0.41960785, 0.41960785, 1)
-outline_size = 15
-outline_color = Color(0.30588236, 0.8039216, 0.76862746, 1)
-shadow_size = 25
-shadow_color = Color(0.6345139, 0.6928515, 0.9143023, 1)
+font_size = 140
+font_color = Color(0.658824, 0.941176, 1, 1)
+outline_size = 8
+outline_color = Color(0.054902, 0.133333, 0.188235, 1)
+shadow_size = 20
+shadow_color = Color(0.313726, 0.721569, 0.847059, 0.55)
 
-[sub_resource type="SystemFont" id="SystemFont_nt0jr"]
-subpixel_positioning = 0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+bg_color = Color(0.0705882, 0.109804, 0.172549, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.247059, 0.498039, 0.572549, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+bg_color = Color(0.101961, 0.156863, 0.235294, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.498039, 0.831373, 0.909804, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+bg_color = Color(0.14902, 0.219608, 0.313725, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.498039, 0.831373, 0.909804, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.0392157, 0.0705882, 0.12549, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.247059, 0.498039, 0.572549, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [node name="Control" type="Control" unique_id=1459740088]
 layout_mode = 3
@@ -35,63 +80,203 @@ grow_vertical = 2
 texture = ExtResource("2_h303d")
 expand_mode = 1
 
-[node name="Label" type="Label" parent="." unique_id=1479836907]
+[node name="TitleLabel" type="Label" parent="." unique_id=1479836907]
 layout_mode = 1
-offset_left = 62.0
-offset_top = 25.0
-offset_right = 926.0
-offset_bottom = 306.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -450.0
+offset_top = 40.0
+offset_right = 450.0
+offset_bottom = 250.0
+grow_horizontal = 2
 text = "女 巫 传 承"
-label_settings = SubResource("LabelSettings_y4ycm")
+label_settings = SubResource("LabelSettings_title")
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Control" type="Control" parent="." unique_id=598150773]
+[node name="MenuButtons" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 11
+anchors_preset = 3
 anchor_left = 1.0
+anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -351.0
+offset_left = -330.0
+offset_top = -460.0
+offset_right = -60.0
+offset_bottom = -120.0
 grow_horizontal = 0
-grow_vertical = 2
+grow_vertical = 0
+theme_override_constants/separation = 16
 
-[node name="StartBtn" type="Button" parent="Control" unique_id=2129410637]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -335.5
-offset_top = 493.0
-offset_right = -192.5
-offset_bottom = 546.0
-grow_horizontal = 2
-theme_override_fonts/font = SubResource("SystemFont_nt0jr")
+[node name="StartBtn" type="Button" parent="MenuButtons" unique_id=2129410637]
+custom_minimum_size = Vector2(220, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 2
+theme_override_colors/font_color = Color(0.811765, 0.933333, 0.968627, 1)
+theme_override_colors/font_hover_color = Color(0.917647, 0.988235, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.917647, 0.988235, 1, 1)
+theme_override_colors/font_focus_color = Color(0.917647, 0.988235, 1, 1)
+theme_override_fonts/font = ExtResource("3_ujd4t")
 theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
 text = "开始游戏"
 
-[node name="SaveBtn" type="Button" parent="Control" unique_id=1240293292]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -335.5
-offset_top = 578.0
-offset_right = -191.5
-offset_bottom = 633.0
-grow_horizontal = 2
-theme_override_font_sizes/font_size = 34
-text = "保存游戏"
+[node name="SettingsBtn" type="Button" parent="MenuButtons"]
+custom_minimum_size = Vector2(220, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 2
+theme_override_colors/font_color = Color(0.811765, 0.933333, 0.968627, 1)
+theme_override_colors/font_hover_color = Color(0.917647, 0.988235, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.917647, 0.988235, 1, 1)
+theme_override_colors/font_focus_color = Color(0.917647, 0.988235, 1, 1)
+theme_override_fonts/font = ExtResource("3_ujd4t")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "设置"
 
-[node name="ExitBtn" type="Button" parent="Control" unique_id=1916346456]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -334.5
-offset_top = 673.0
-offset_right = -190.5
-offset_bottom = 728.0
-grow_horizontal = 2
-theme_override_font_sizes/font_size = 34
+[node name="ExitBtn" type="Button" parent="MenuButtons" unique_id=1916346456]
+custom_minimum_size = Vector2(220, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 2
+theme_override_colors/font_color = Color(0.811765, 0.933333, 0.968627, 1)
+theme_override_colors/font_hover_color = Color(0.917647, 0.988235, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.917647, 0.988235, 1, 1)
+theme_override_colors/font_focus_color = Color(0.917647, 0.988235, 1, 1)
+theme_override_fonts/font = ExtResource("3_ujd4t")
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
 text = "退出游戏"
+
+[node name="SettingsPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -235.0
+offset_right = 250.0
+offset_bottom = 235.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="SettingsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="SettingsPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="SettingsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.658824, 0.941176, 1, 1)
+theme_override_fonts/font = ExtResource("3_ujd4t")
+theme_override_font_sizes/font_size = 40
+text = "设 置"
+horizontal_alignment = 1
+
+[node name="VolumeRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="VolumeLabel" type="Label" parent="SettingsPanel/Margin/VBox/VolumeRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.811765, 0.933333, 0.968627, 1)
+theme_override_fonts/font = ExtResource("3_ujd4t")
+theme_override_font_sizes/font_size = 24
+text = "主音量"
+
+[node name="VolumeSlider" type="HSlider" parent="SettingsPanel/Margin/VBox/VolumeRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="VolumeValue" type="Label" parent="SettingsPanel/Margin/VBox/VolumeRow"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.811765, 0.933333, 0.968627, 1)
+theme_override_fonts/font = ExtResource("3_ujd4t")
+theme_override_font_sizes/font_size = 24
+text = "100%"
+
+[node name="FullscreenCheck" type="CheckButton" parent="SettingsPanel/Margin/VBox"]
+layout_mode = 2
+button_pressed = true
+theme_override_colors/font_color = Color(0.811765, 0.933333, 0.968627, 1)
+theme_override_colors/font_hover_color = Color(0.917647, 0.988235, 1, 1)
+theme_override_fonts/font = ExtResource("3_ujd4t")
+theme_override_font_sizes/font_size = 24
+text = "全屏"
+
+[node name="ResolutionRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ResolutionLabel" type="Label" parent="SettingsPanel/Margin/VBox/ResolutionRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.811765, 0.933333, 0.968627, 1)
+theme_override_fonts/font = ExtResource("3_ujd4t")
+theme_override_font_sizes/font_size = 24
+text = "分辨率"
+
+[node name="ResolutionOption" type="OptionButton" parent="SettingsPanel/Margin/VBox/ResolutionRow"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.811765, 0.933333, 0.968627, 1)
+theme_override_colors/font_hover_color = Color(0.917647, 0.988235, 1, 1)
+theme_override_fonts/font = ExtResource("3_ujd4t")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+item_count = 3
+selected = 0
+popup/item_0/text = "1920×1080"
+popup/item_0/id = 0
+popup/item_1/text = "1600×900"
+popup/item_1/id = 1
+popup/item_2/text = "1280×720"
+popup/item_2/id = 2
+
+[node name="BackBtn" type="Button" parent="SettingsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+focus_mode = 2
+theme_override_colors/font_color = Color(0.811765, 0.933333, 0.968627, 1)
+theme_override_colors/font_hover_color = Color(0.917647, 0.988235, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.917647, 0.988235, 1, 1)
+theme_override_colors/font_focus_color = Color(0.917647, 0.988235, 1, 1)
+theme_override_fonts/font = ExtResource("3_ujd4t")
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "返回"
