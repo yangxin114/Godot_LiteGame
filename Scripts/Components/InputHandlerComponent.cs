@@ -148,10 +148,6 @@ namespace Components
         {
             if (!IsEnabled || !InputEnabled) 
             {
-                if (!IsEnabled)
-                    Logger2.Debug("InputHandlerComponent: 组件被禁用，跳过更新");
-                if (!InputEnabled)
-                    Logger2.Debug("InputHandlerComponent: 输入处理被禁用，跳过更新");
                 return;
             }
 
@@ -194,21 +190,11 @@ namespace Components
             // 检查移动方向是否发生变化
             bool directionChanged = newDirection != MoveDirection;
 
-            // 记录输入状态变化
-            if (directionChanged)
-            {
-                Logger2.Debug($"InputHandlerComponent: 移动方向改变 - 从 {MoveDirection} 到 {newDirection}");
-            }
-
             // 更新移动方向
             if (newDirection != Vector2.Zero)
             {
                 MoveDirection = newDirection;
                 LastMoveDirection = newDirection;
-                if (directionChanged)
-                {
-                    Logger2.Debug($"InputHandlerComponent: 更新移动方向 - 当前: {MoveDirection}, 最后: {LastMoveDirection}");
-                }
             }
             else
             {
@@ -218,7 +204,6 @@ namespace Components
             // 触发方向改变事件
             if (directionChanged)
             {
-                Logger2.Debug($"InputHandlerComponent: 触发OnMoveDirectionChanged事件 - 方向: {MoveDirection}");
                 OnMoveDirectionChanged?.Invoke(MoveDirection);
             }
 
@@ -227,7 +212,6 @@ namespace Components
             IsRunning = Input.IsActionPressed(RunAction);
             if (wasRunning != IsRunning)
             {
-                Logger2.Debug($"InputHandlerComponent: 奔跑状态改变 - 从 {wasRunning} 到 {IsRunning}");
                 OnRunStateChanged?.Invoke(IsRunning);
             }
 
@@ -235,7 +219,6 @@ namespace Components
             if (Input.IsActionJustPressed(DashAction))
             {
                 IsDashing = true;
-                Logger2.Debug($"InputHandlerComponent: 冲刺输入触发 - 方向: {LastMoveDirection}");
                 OnDashPressed?.Invoke(LastMoveDirection);
             }
             else
@@ -253,7 +236,6 @@ namespace Components
             if (Input.IsActionJustPressed(AttackAction))
             {
                 IsAttacking = true;
-                Logger2.Debug("InputHandlerComponent: 攻击输入触发");
                 OnAttackPressed?.Invoke();
             }
             else
@@ -265,7 +247,6 @@ namespace Components
             if (Input.IsActionJustPressed(JumpAction))
             {
                 IsJumping = true;
-                Logger2.Debug("InputHandlerComponent: 跳跃输入触发");
                 OnJumpPressed?.Invoke();
             }
             else
@@ -283,9 +264,7 @@ namespace Components
         /// </summary>
         public float GetMoveAngle()
         {
-            float angle = LastMoveDirection.Angle();
-            Logger2.Debug($"InputHandlerComponent: 获取移动角度 - 方向: {LastMoveDirection}, 角度: {angle} rad");
-            return angle;
+            return LastMoveDirection.Angle();
         }
 
         /// <summary>
@@ -295,16 +274,13 @@ namespace Components
         {
             if (LastMoveDirection == Vector2.Zero)
             {
-                Logger2.Debug("InputHandlerComponent: 获取方向索引 - 无移动方向，默认返回0");
                 return 0; // 默认向右
             }
 
             float angle = LastMoveDirection.Angle();
             if (angle < 0) angle += 2 * Mathf.Pi;
 
-            int index = Mathf.RoundToInt(angle / (2 * Mathf.Pi / 8)) % 8;
-            Logger2.Debug($"InputHandlerComponent: 获取方向索引 - 方向: {LastMoveDirection}, 角度: {angle:F3} rad, 索引: {index}");
-            return index;
+            return Mathf.RoundToInt(angle / (2 * Mathf.Pi / 8)) % 8;
         }
 
         /// <summary>
@@ -314,9 +290,7 @@ namespace Components
         {
             if (Entity != null)
             {
-                Vector2 direction = (targetPoint - Entity.GlobalPosition).Normalized();
-                Logger2.Debug($"InputHandlerComponent: 计算指向点的方向 - 当前位置: {Entity.GlobalPosition}, 目标点: {targetPoint}, 方向: {direction}");
-                return direction;
+                return (targetPoint - Entity.GlobalPosition).Normalized();
             }
             
             Logger2.Warn("InputHandlerComponent: 无法计算指向点方向 - Entity为空");
@@ -328,15 +302,11 @@ namespace Components
         /// </summary>
         public void ResetInputs()
         {
-            Logger2.Debug($"InputHandlerComponent: 重置所有输入状态 - 之前状态: MoveDir={MoveDirection}, Attacking={IsAttacking}, Running={IsRunning}, Jumping={IsJumping}, Dashing={IsDashing}");
-            
             MoveDirection = Vector2.Zero;
             IsAttacking = false;
             IsRunning = false;
             IsJumping = false;
             IsDashing = false;
-            
-            Logger2.Debug("InputHandlerComponent: 输入状态重置完成");
         }
 
         /// <summary>
@@ -345,7 +315,6 @@ namespace Components
         public void SetMoveDirection(Vector2 direction)
         {
             Vector2 normalizedDirection = direction.Normalized();
-            Vector2 oldDirection = MoveDirection;
             
             MoveDirection = normalizedDirection;
             if (normalizedDirection != Vector2.Zero)
@@ -353,7 +322,6 @@ namespace Components
                 LastMoveDirection = normalizedDirection;
             }
             
-            Logger2.Debug($"InputHandlerComponent: 强制设置移动方向 - 从 {oldDirection} 设置为 {normalizedDirection}");
             OnMoveDirectionChanged?.Invoke(normalizedDirection);
         }
 

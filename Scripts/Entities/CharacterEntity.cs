@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Components;
+using Logs;
 
 namespace Entities
 {
@@ -118,7 +119,7 @@ namespace Entities
         {
             if (IsInitialized)
             {
-                GD.PrintErr($"实体 {Name} 已经初始化过了！");
+                Logger2.Error($"CharacterEntity: entity {Name} is already initialized");
                 return;
             }
 
@@ -158,8 +159,8 @@ namespace Entities
             }
             catch (Exception ex)
             {
-                GD.PrintErr($"实体 {Name} 初始化失败: {ex.Message}");
-                GD.PrintErr(ex.StackTrace);
+                Logger2.Error($"CharacterEntity: entity {Name} initialization failed: {ex.Message}");
+                Logger2.Error(ex.StackTrace);
             }
         }
 
@@ -188,7 +189,7 @@ namespace Entities
                     }
                     catch (Exception ex)
                     {
-                        GD.PrintErr($"组件 {_components[i].GetType().Name} 更新失败: {ex.Message}");
+                        Logger2.Error($"CharacterEntity: component {_components[i].GetType().Name} update failed: {ex.Message}");
                     }
                 }
             }
@@ -211,7 +212,7 @@ namespace Entities
                     }
                     catch (Exception ex)
                     {
-                        GD.PrintErr($"组件 {_components[i].GetType().Name} 物理更新失败: {ex.Message}");
+                        Logger2.Error($"CharacterEntity: component {_components[i].GetType().Name} physics update failed: {ex.Message}");
                     }
                 }
             }
@@ -240,7 +241,7 @@ namespace Entities
                 }
                 catch (Exception ex)
                 {
-                    GD.PrintErr($"组件 {component.GetType().Name} 清理失败: {ex.Message}");
+                    Logger2.Error($"CharacterEntity: component {component.GetType().Name} cleanup failed: {ex.Message}");
                 }
             }
 
@@ -290,7 +291,7 @@ namespace Entities
         {
             if (component == null)
             {
-                GD.PrintErr("尝试添加空组件！");
+                Logger2.Error("CharacterEntity: attempted to add null component");
                 return default(T);
             }
 
@@ -299,7 +300,7 @@ namespace Entities
             // 检查是否已存在同类型组件
             if (_componentCache.ContainsKey(componentType))
             {
-                GD.PrintErr($"组件 {componentType.Name} 已存在！");
+                Logger2.Error($"CharacterEntity: component {componentType.Name} already exists");
                 return (T)_componentCache[componentType];
             }
 
@@ -323,7 +324,7 @@ namespace Entities
                 }
                 catch (Exception ex)
                 {
-                    GD.PrintErr($"组件 {componentType.Name} 初始化失败: {ex.Message}");
+                    Logger2.Error($"CharacterEntity: component {componentType.Name} initialization failed: {ex.Message}");
                 }
             }
 
@@ -347,7 +348,7 @@ namespace Entities
                 }
                 catch (Exception ex)
                 {
-                    GD.PrintErr($"组件初始化失败: {ex.Message}");
+                    Logger2.Error($"CharacterEntity: component initialization failed: {ex.Message}");
                 }
             }
         }
@@ -433,7 +434,7 @@ namespace Entities
                 }
                 catch (Exception ex)
                 {
-                    GD.PrintErr($"组件 {componentType.Name} 清理失败: {ex.Message}");
+                    Logger2.Error($"CharacterEntity: component {componentType.Name} cleanup failed: {ex.Message}");
                 }
 
                 // 从缓存中移除
@@ -455,7 +456,7 @@ namespace Entities
                 }
                 catch (Exception ex)
                 {
-                    GD.PrintErr($"组件清理失败: {ex.Message}");
+                    Logger2.Error($"CharacterEntity: component cleanup failed: {ex.Message}");
                 }
             }
 

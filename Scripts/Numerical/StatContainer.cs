@@ -52,7 +52,6 @@ namespace Numerical
                 if (Math.Abs(old - stat.FinalValue) > 1e-6f)
                 {
                     ValueChanged?.Invoke(def, old, stat.FinalValue);
-                    Logger2.Info("AttributeContainer", "ValueChanged {0} {1} -> {2}", def.Id, old, stat.FinalValue);
                 }
             }
 
@@ -82,14 +81,14 @@ namespace Numerical
         {
             if (mod == null || mod.Def == null || mod.Def.Target == null)
             {
-                Logger2.Warn("StatContainer", "Attempt to add invalid modifier");
+                Logger2.Warn("StatContainer: attempt to add invalid modifier");
                 return;
             }
 
             // 未实现运算必须明确报错，不能静默视为已支持
             if (mod.Def.Operation == ModifierOp.Clamp)
             {
-                Logger2.Error("StatContainer", "ModifierOp.Clamp is not implemented, modifier rejected. Def={0}", mod.Def.Target.Id);
+                Logger2.Error("StatContainer: ModifierOp.Clamp is not implemented, modifier rejected. Def={0}", mod.Def.Target.Id);
                 return;
             }
 
@@ -113,7 +112,7 @@ namespace Numerical
                         existing.ApplyTime = mod.ApplyTime;
                         existing.Expired = false;
                         attr.Dirty = true;
-                        Logger2.Debug("StatContainer", "Modifier duration refreshed, ApplyTime reset. Def={0}", mod.Def.Target.Id);
+                        Logger2.Debug("StatContainer: modifier duration refreshed, ApplyTime reset. Def={0}", mod.Def.Target.Id);
                         return;
                     }
                     break;
@@ -126,7 +125,7 @@ namespace Numerical
                         var existing = attr.ModifierList.Find(m => m.Def == mod.Def && m.Source == mod.Source);
                         if (existing != null)
                         {
-                            Logger2.Debug("StatContainer", "Modifier unique per source exists, ignoring add. Def={0}", mod.Def.Target.Id);
+                            Logger2.Debug("StatContainer: modifier unique per source exists, ignoring add. Def={0}", mod.Def.Target.Id);
                             return;
                         }
                     }
@@ -138,7 +137,7 @@ namespace Numerical
                     var existing = attr.ModifierList.Find(m => m.Def == mod.Def);
                     if (existing != null)
                     {
-                        Logger2.Debug("StatContainer", "Modifier unique global exists, ignoring add. Def={0}", mod.Def.Target.Id);
+                        Logger2.Debug("StatContainer: modifier unique global exists, ignoring add. Def={0}", mod.Def.Target.Id);
                         return;
                     }
                     break;
@@ -150,7 +149,7 @@ namespace Numerical
             attr.Dirty = true;
             attr.SortedDirty = true;
             ModifierAdded?.Invoke(mod);
-            Logger2.Info("StatContainer", "ModifierAdded {0} from {1}", mod.Def.Target.Id, mod.Source?.ToString() ?? "null");
+            Logger2.Debug("StatContainer: ModifierAdded {0} from {1}", mod.Def.Target.Id, mod.Source?.ToString() ?? "null");
         }
 
         /// <summary>
@@ -165,7 +164,7 @@ namespace Numerical
                 attr.Dirty = true;
                 attr.SortedDirty = true;
                 ModifierRemoved?.Invoke(mod);
-                Logger2.Info("StatContainer", "ModifierRemoved {0}", mod.Def.Target.Id);
+                Logger2.Debug("StatContainer: ModifierRemoved {0}", mod.Def.Target.Id);
             }
         }
 
@@ -208,7 +207,7 @@ namespace Numerical
             foreach (var m in removed)
             {
                 ModifierRemoved?.Invoke(m);
-                Logger2.Debug("StatContainer", "Auto-removed expired modifier on {0}", stat.Def?.Id ?? "?");
+                Logger2.Debug("StatContainer: auto-removed expired modifier on {0}", stat.Def?.Id ?? "?");
             }
         }
 
@@ -238,7 +237,7 @@ namespace Numerical
                     Dirty = true
                 };
                 _stats[def.Id] = stat;
-                Logger2.Info("StatContainer", "EnsureStat created {0}", def.Id);
+                Logger2.Info("StatContainer: EnsureStat created {0}", def.Id);
             }
             return stat;
         }

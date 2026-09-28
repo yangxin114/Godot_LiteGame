@@ -52,7 +52,8 @@ public partial class AutoLoadStart : Node
     var logPath = Path.Combine(logDir, "game.log");
 
     // 初始化日志系统：设置最小等级、日志文件路径、是否打印到控制台
-    LogManager.Initialize(LogLevel.Debug, filePath: logPath, enableConsole: true);
+    // 默认 Info 减少运行噪音；调试等级通过显式修改此处代码入口选择，不改 project.godot
+    LogManager.Initialize(LogLevel.Info, filePath: logPath, enableConsole: true);
 
     // 注册远程上报回调（可选）
     ErrorReporter.RegisterRemoteReporter(payload =>
