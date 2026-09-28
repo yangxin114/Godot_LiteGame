@@ -39,10 +39,10 @@ namespace Test
                 Check("模板等级未被污染", def.Level == 1);
 
                 // 冷却服务
-                CooldownService.Start(owner, def.SkillId, 30f);
-                Check("冷却中不可用", !CooldownService.IsReady(owner, def.SkillId) && CooldownService.Remaining(owner, def.SkillId) > 0f);
-                CooldownService.Clear(owner);
-                Check("清除后冷却归零", CooldownService.IsReady(owner, def.SkillId));
+                CooldownService.Instance.Start(owner, def.SkillId, 30f);
+                Check("冷却中不可用", !CooldownService.Instance.IsReady(owner, def.SkillId) && CooldownService.Instance.Remaining(owner, def.SkillId) > 0f);
+                CooldownService.Instance.Clear(owner);
+                Check("清除后冷却归零", CooldownService.Instance.IsReady(owner, def.SkillId));
 
                 // SkillManager 容器
                 var mgr = new SkillManager();

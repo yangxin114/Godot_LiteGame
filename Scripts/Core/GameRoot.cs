@@ -22,6 +22,9 @@ namespace Core
         /// <summary>实体索引服务(稳定默认实例引用,Reset 不替换)</summary>
         public global::Entities.EntityService Entities => global::Entities.EntityService.Instance;
 
+        /// <summary>冷却服务(稳定默认实例引用,Reset 不替换)</summary>
+        public Skills.CooldownService Cooldowns => Skills.CooldownService.Instance;
+
         private bool _duplicate;
         private bool _engineTimeScaleFault;
         private bool _engineTimeScaleReported;
@@ -83,7 +86,7 @@ namespace Core
         /// <summary>
         /// 局边界重置:旧局实体必须已释放且异步任务已退出。
         /// 实体索引非空时抛 InvalidOperationException 且不修改任何服务。
-        /// 顺序:事件订阅 → 冷却 → 实体索引 → 时间 → 随机(Task 4 补齐冷却)。
+        /// 顺序:事件订阅 → 冷却 → 实体索引 → 时间 → 随机。
         /// </summary>
         public void Reset()
         {
@@ -95,6 +98,7 @@ namespace Core
         private void ResetInternal()
         {
             EventBus.ResetAll();
+            Cooldowns.Reset();
             Entities.Reset();
             Time.Reset();
             Random.Reset();

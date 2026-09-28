@@ -222,6 +222,9 @@ namespace Entities
             // 移出场景树即结束生命周期(B0 不支持移出后重新入树复活):总是注销
             EntityService.Instance.Unregister(this);
 
+            // 技能持有者的冷却在任何清理早退前清除(幂等;不只在 Destroy 路径清理)
+            if (this is Skills.ISkillOwner skillOwner) Skills.CooldownService.Instance.Clear(skillOwner);
+
             // 组件清理恰好一次:清理完成标记与 IsDestroyed 分离,
             // 普通 QueueFree / Destroy 后 QueueFree / 重复 Destroy 三条路径统一在此收尾
             if (_cleanupDone) return;
