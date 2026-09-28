@@ -62,11 +62,11 @@ namespace Test
                 AddChild(far);
                 near.Position = new Vector2(20, 0);
                 far.Position = new Vector2(500, 0);
-                Check("实体服务注册数 >= 3", EntityService.Count >= 3);
-                var nearest = EntityService.Nearest(FactionType.Enemy, Vector2.Zero, 1);
+                Check("实体服务注册数 >= 3", EntityService.Instance.Count >= 3);
+                var nearest = EntityService.Instance.Nearest(FactionType.Enemy, Vector2.Zero, 1);
                 Check("最近N返回1个", nearest.Count == 1);
                 Check("最近的是 near", nearest.Count == 1 && nearest[0] == near);
-                var inRange = EntityService.AllInRange(FactionType.Enemy, Vector2.Zero, 100f);
+                var inRange = EntityService.Instance.AllInRange(FactionType.Enemy, Vector2.Zero, 100f);
                 Check("范围内含 near 不含 far", inRange.Contains(near) && !inRange.Contains(far));
             }
             catch (Exception ex)

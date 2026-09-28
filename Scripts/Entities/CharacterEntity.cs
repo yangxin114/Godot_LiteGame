@@ -74,6 +74,11 @@ namespace Entities
         /// </summary>
         private bool _isBatchAdding = false;
 
+        /// <summary>
+        /// 组件清理是否已执行(与 IsDestroyed 分离,保证 Cleanup 恰好一次)
+        /// </summary>
+        private bool _cleanupDone = false;
+
         #endregion
 
         #region 生命周期
@@ -93,7 +98,7 @@ namespace Entities
             InitializeEntity();
 
             // 注册到实体服务(供技能目标查询等)
-            EntityService.Register(this);
+            EntityService.Instance.Register(this);
         }
 
         /// <summary>
@@ -214,14 +219,16 @@ namespace Entities
 
         public override void _ExitTree()
         {
-            // 退出场景树时从实体服务注销(幂等;需在 IsDestroyed 早退之前执行)
-            EntityService.Unregister(this);
+            // 移出场景树即结束生命周期(B0 不支持移出后重新入树复活):总是注销
+            EntityService.Instance.Unregister(this);
 
-            if (IsDestroyed) return;
-
+            // 组件清理恰好一次:清理完成标记与 IsDestroyed 分离,
+            // 普通 QueueFree / Destroy 后 QueueFree / 重复 Destroy 三条路径统一在此收尾
+            if (_cleanupDone) return;
+            _cleanupDone = true;
             IsDestroyed = true;
 
-            // 清理所有组件
+            // 清理所有组件(单个组件抛错不阻止其他组件收尾)
             foreach (var component in _components)
             {
                 try
