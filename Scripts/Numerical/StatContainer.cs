@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Logs;
+using Core;
 
 namespace Numerical
 {
@@ -80,7 +81,7 @@ namespace Numerical
             var attr = EnsureStat(mod.Def.Target);
 
             // 设置应用时间
-            mod.ApplyTime = (float)System.DateTime.UtcNow.Subtract(System.DateTime.UnixEpoch).TotalSeconds;
+            mod.ApplyTime = Core.TimeService.Instance.Now;
 
             // 处理叠加/唯一性规则
             if (mod.Def.StackMode == ModifierStackMode.UniquePerSource && mod.Source != null)

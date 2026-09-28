@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Entities;
 using Logs;
+using Core;
 
 namespace Components
 {
@@ -408,7 +409,7 @@ namespace Components
             // 随机因素
             if (PriorityWeights.ContainsKey(TargetPriority.Random))
             {
-                score += (float)new Random().NextDouble() * PriorityWeights[TargetPriority.Random];
+                score += Core.RandomService.Instance.Range(0f, PriorityWeights[TargetPriority.Random]);
             }
 
             return score;
@@ -432,11 +433,10 @@ namespace Components
         /// </summary>
         private void ShuffleList<T>(List<T> list)
         {
-            var random = new Random();
             int n = list.Count;
             for (int i = n - 1; i > 0; i--)
             {
-                int j = random.Next(i + 1);
+                int j = Core.RandomService.Instance.RangeInt(0, i + 1);
                 T temp = list[i];
                 list[i] = list[j];
                 list[j] = temp;

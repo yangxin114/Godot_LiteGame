@@ -5,6 +5,7 @@ using System.Linq;
 using Projectiles;
 using Logs;
 using Entities; // 使用正确的Entities命名空间
+using Core;
 
 namespace Components
 {
@@ -454,12 +455,11 @@ namespace Components
             // 从上方随机位置发射
             IsSpawning = true;
             
-            var random = new Random();
             var spawnArea = new Rect2(-200, -300, 400, 100); // 随机生成区域
             
             for (int i = 0; i < data.SpawnCount; i++)
             {
-                var randomX = (float)(random.NextDouble() * spawnArea.Size.X + spawnArea.Position.X);
+                var randomX = Core.RandomService.Instance.Range(spawnArea.Position.X, spawnArea.Position.X + spawnArea.Size.X);
                 var startPosition = new Vector2(randomX, spawnArea.Position.Y);
                 var rainDirection = Vector2.Down;
                 
@@ -647,7 +647,7 @@ namespace Components
             // 应用瞄准误差
             if (data.AimErrorAngle > 0)
             {
-                var errorAngle = (float)(new Random().NextDouble() * data.AimErrorAngle - data.AimErrorAngle / 2);
+                var errorAngle = Core.RandomService.Instance.Range(-data.AimErrorAngle / 2, data.AimErrorAngle / 2);
                 errorAngle = Mathf.DegToRad(errorAngle);
                 parameters.Direction = parameters.Direction.Rotated(errorAngle);
             }

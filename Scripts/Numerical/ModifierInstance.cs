@@ -1,5 +1,6 @@
 using Godot;
 using Logs;
+using Core;
 
 namespace Numerical
 {
@@ -35,7 +36,7 @@ namespace Numerical
         /// <summary>
         /// 添加时间戳（秒）
         /// </summary>
-        public float ApplyTime;
+        public double ApplyTime;
 
         /// <summary>
         /// 解析修正值
@@ -55,8 +56,7 @@ namespace Numerical
             if (Expired) return true;
             if (Def == null) return true;
             if (Def.Duration <= 0f) return false;
-            var now = (float)System.DateTime.UtcNow.Subtract(System.DateTime.UnixEpoch).TotalSeconds;
-            return now - ApplyTime >= Def.Duration;
+            return Core.TimeService.Instance.Now - ApplyTime >= Def.Duration;
         }
     }
 }

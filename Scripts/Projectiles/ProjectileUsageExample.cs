@@ -4,6 +4,7 @@ using Components;
 using Projectiles;
 using Logs;
 using Characters;
+using Core;
 
 namespace Projectiles
 {
@@ -297,10 +298,9 @@ namespace Projectiles
         /// </summary>
         private void OnAutoFireTimeout()
         {
-            var random = new Random();
             var targetPos = new Vector2(
-                (float)(random.NextDouble() * 400 - 200),
-                (float)(random.NextDouble() * 300 - 150)
+                Core.RandomService.Instance.Range(-200f, 200f),
+                Core.RandomService.Instance.Range(-150f, 150f)
             );
             
             _spawner.SpawnProjectile(Position + targetPos);

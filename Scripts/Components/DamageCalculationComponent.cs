@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using Entities;
 using Logs;
+using Core;
 
 namespace Components
 {
@@ -52,8 +53,6 @@ namespace Components
         #endregion
 
         #region 私有字段
-
-        private Random _random = new Random();
 
         #endregion
 
@@ -106,7 +105,7 @@ namespace Components
             // 2. 应用伤害浮动
             if (DamageVariance > 0)
             {
-                float variance = (float)(_random.NextDouble() * DamageVariance * 2 - DamageVariance);
+                float variance = Core.RandomService.Instance.Range(-DamageVariance, DamageVariance);
                 finalDamage *= (1 + variance);
                 result.DamageVariance = variance;
             }
@@ -294,8 +293,7 @@ namespace Components
         /// </summary>
         private bool RollCriticalHit(SkillDamageInfo info)
         {
-            float critChance = GetCriticalChance(info);
-            return _random.NextDouble() < critChance;
+            return Core.RandomService.Instance.Roll(GetCriticalChance(info));
         }
 
         /// <summary>

@@ -1,6 +1,7 @@
 using Godot;
 using Logs;
 using Numerical;
+using Core;
 
 namespace Skills
 {
@@ -13,7 +14,7 @@ namespace Skills
             if (def == null || owner == null) return false;
             if (string.IsNullOrEmpty(def.TriggerType) || def.TriggerType != eventName)
                 return false;
-            if (def.TriggerChance < 1f && GD.Randf() > def.TriggerChance)
+            if (!Core.RandomService.Instance.Roll(def.TriggerChance))
                 return false;
             return EvalCondition(def, owner);
         }

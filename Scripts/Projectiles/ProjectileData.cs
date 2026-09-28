@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using Core;
 
 namespace Projectiles
 {
@@ -398,8 +399,7 @@ namespace Projectiles
         {
             if (SpreadAngle <= 0) return 0f;
             
-            var random = new Random();
-            var spreadDegrees = (float)(random.NextDouble() * SpreadAngle - SpreadAngle / 2);
+            var spreadDegrees = Core.RandomService.Instance.Range(-SpreadAngle / 2, SpreadAngle / 2);
             return Mathf.DegToRad(spreadDegrees);
         }
 
