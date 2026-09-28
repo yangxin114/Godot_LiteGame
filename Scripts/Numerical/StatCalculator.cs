@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Godot;
 
 namespace Numerical
@@ -9,21 +8,35 @@ namespace Numerical
     ///
     /// ⚠️ 非常重要：
     /// 所有数值问题都只能改这里
+    ///
+    /// 职责分离：
+    /// - Compute      返回计算值，不写任何缓存
+    /// - RefreshCache 更新无条件基础缓存（FinalValue / Dirty）
     /// </summary>
     public static class StatCalculator
     {
-        public static void Recalculate(
-            StatInstance stat,
-            StatContext ctx
-        )
+        /// <summary>
+        /// 计算当前值。
+        /// ctx == null 表示无条件基础值；ctx != null 时叠加匹配上下文标签的条件 Modifier。
+        /// 复用排序缓存，跳过无效 / 过期项，不产生托管分配。
+        /// </summary>
+        public static float Compute(StatInstance stat, StatContext ctx)
         {
             float value = stat.BaseValue;
 
-            ApplyPhase(stat, ModifierPhase.Base, ref value, ctx);
-            ApplyPhase(stat, ModifierPhase.Increase, ref value, ctx);
-            ApplyPhase(stat, ModifierPhase.More, ref value, ctx);
-            ApplyPhase(stat, ModifierPhase.Override, ref value, ctx);
-            ApplyPhase(stat, ModifierPhase.Clamp, ref value, ctx);
+            foreach (var mod in stat.Sorted)
+            {
+                if (mod == null || mod.Def == null || mod.IsExpired())
+                    continue;
+
+                if (mod.Def.UseContext)
+                {
+                    if (ctx == null || ctx.Tags == null || !ctx.Tags.Contains(mod.Def.RequiredTag))
+                        continue;
+                }
+
+                value = ApplyOp(mod.Def.Operation, mod.ResolveValue(null), value);
+            }
 
             if (stat.Def.ClampEnabled)
             {
@@ -34,57 +47,41 @@ namespace Numerical
                 );
             }
 
-            stat.FinalValue = value;
-            stat.Dirty = false;
+            return value;
         }
 
-        private static void ApplyPhase(
-            StatInstance stat,
-            ModifierPhase phase,
-            ref float value,
-            StatContext ctx
-        )
+        /// <summary>
+        /// 更新无条件基础缓存（FinalValue / Dirty）。
+        /// 返回更新前的缓存值，供 ValueChanged 比较。
+        /// </summary>
+        public static float RefreshCache(StatInstance stat)
         {
-            // 按 Priority 排序，优先级高的先应用
-            var mods = new List<ModifierInstance>(stat.Modifiers);
-            mods.Sort((a, b) => b.Def.Priority.CompareTo(a.Def.Priority));
+            float old = stat.FinalValue;
+            stat.FinalValue = Compute(stat, null);
+            stat.Dirty = false;
+            return old;
+        }
 
-            foreach (var mod in mods)
+        private static float ApplyOp(ModifierOp op, float modValue, float value)
+        {
+            switch (op)
             {
-                if (mod == null) continue;
-                if (mod.IsExpired())
-                    continue;
+                case ModifierOp.Flat:
+                    return value + modValue;
 
-                if (mod.Def == null) continue;
-                if (mod.Def.Phase != phase)
-                    continue;
+                case ModifierOp.Increased:
+                    return value * (1f + modValue);
 
-                if (mod.Def.UseContext)
-                {
-                    if (ctx == null || !ctx.Tags.Contains(mod.Def.RequiredTag))
-                        continue;
-                }
+                case ModifierOp.More:
+                    return value * modValue;
 
-                float v = mod.ResolveValue(null);
+                case ModifierOp.Override:
+                    return modValue;
 
-                switch (mod.Def.Operation)
-                {
-                    case ModifierOp.Flat:
-                        value += v;
-                        break;
-
-                    case ModifierOp.Increased:
-                        value *= 1f + v;
-                        break;
-
-                    case ModifierOp.More:
-                        value *= v;
-                        break;
-
-                    case ModifierOp.Override:
-                        value = v;
-                        break;
-                }
+                // 未实现运算：StatContainer.AddModifier 已在入口拒绝并报错，此处防御性跳过
+                case ModifierOp.Clamp:
+                default:
+                    return value;
             }
         }
     }
