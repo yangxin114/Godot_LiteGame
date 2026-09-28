@@ -264,10 +264,10 @@ B0 只迁移**冷却与 Modifier 到期**，为未来 DoT 提供权威时钟。�
 
 **新增：** `Scripts/Test/FoundationTest.cs`、`Scenes/FoundationTest.tscn`。**修改：** `Scripts/Test/SkillCoreTest.cs`、`ConfigLoaderTest.cs`、`Scripts/Customization/WorkshopLoader.cs`（仅增加测试根目录入口、可靠性、清理和退出码，不扩写配置功能）。
 
-- [ ] FoundationTest 使用确定数据和 readonly 测试事件；每个测试小节可定位失败；捕获异常后标失败，finally 清理订阅与实体。失败 Quit(1)，成功 Quit(0)。
-- [ ] 手动推进时间的小节关闭 GameRoot 自动 Process，finally 恢复；测试结束恢复 SceneTree.Paused、TimeScale 与日志配置。跨帧生命周期/暂停测试另开小节，防止自动 Tick 污染数值断言。
-- [ ] 不在清理尚未完成时打印最终 PASS；等待 QueueFree 生效，确认退出、冷却和组件计数后才 Reset/Quit。
-- [ ] FoundationTest 至少同进程完整跑两轮。创建新一轮实体前 Reset；旧实体存在时 Reset 应失败且不部分清空。
+- [x] FoundationTest 使用确定数据和 readonly 测试事件；每个测试小节可定位失败；捕获异常后标失败，finally 清理订阅与实体。失败 Quit(1)，成功 Quit(0)。
+- [x] 手动推进时间的小节关闭 GameRoot 自动 Process，finally 恢复；测试结束恢复 SceneTree.Paused、TimeScale 与日志配置。跨帧生命周期/暂停测试另开小节，防止自动 Tick 污染数值断言。
+- [x] 不在清理尚未完成时打印最终 PASS；等待 QueueFree 生效，确认退出、冷却和组件计数后才 Reset/Quit。
+- [x] FoundationTest 至少同进程完整跑两轮。创建新一轮实体前 Reset；旧实体存在时 Reset 应失败且不部分清空。
 
 **断言矩阵：**
 
@@ -285,11 +285,11 @@ B0 只迁移**冷却与 Modifier 到期**，为未来 DoT 提供权威时钟。�
 | 数值缓存 | Fire→Cold→null 查询隔离、同ctx标签修改、无条件 ValueChanged 语义、排序失效、同优先级顺序、公式特征、测量分配 |
 | 局边界 | 旧实体退出后 GameRoot.Reset 全部清空，引用身份不变，第二轮不继承订阅/冷却/时间 |
 
-- [ ] SkillCoreTest 保留原断言，增加异常/失败退出码与真实清理等待，注释不再要求必须全新进程。
-- [ ] WorkshopLoader 保留无参 LoadAll()，委托新增 `LoadAll(string userRoot)` 重载；内置目录不变，仅外部读取根可显式传入。ConfigLoaderTest 每轮创建 `user://tests/config-loader/<GUID>/` 并传入该根，原 skipped=2 断言由此隔离历史数据。
-- [ ] ConfigLoaderTest 捕获异常并输出 FAIL/失败码；fixture 清理只删除本轮创建文件和空目录，finally 恢复默认 WorkshopLoader.LoadAll()，避免测试覆盖缓存带入后续 Demo。默认加载失败也记录为测试失败，不能以 finally 成功退出掩盖；本轮临时目录不得指向真实 workshop 根。
-- [ ] ConfigLoaderTest 仅证明加载器行为；数值重算覆盖由 FoundationTest 承担，删除原计划中的错误覆盖说明。
-- [ ] 执行 `dotnet build`；使用实际找到的 Godot .NET 路径分别运行以下场景（每次都检查明确汇总和退出码）：
+- [x] SkillCoreTest 保留原断言，增加异常/失败退出码与真实清理等待，注释不再要求必须全新进程。
+- [x] WorkshopLoader 保留无参 LoadAll()，委托新增 `LoadAll(string userRoot)` 重载；内置目录不变，仅外部读取根可显式传入。ConfigLoaderTest 每轮创建 `user://tests/config-loader/<GUID>/` 并传入该根，原 skipped=2 断言由此隔离历史数据。
+- [x] ConfigLoaderTest 捕获异常并输出 FAIL/失败码；fixture 清理只删除本轮创建文件和空目录，finally 恢复默认 WorkshopLoader.LoadAll()，避免测试覆盖缓存带入后续 Demo。默认加载失败也记录为测试失败，不能以 finally 成功退出掩盖；本轮临时目录不得指向真实 workshop 根。
+- [x] ConfigLoaderTest 仅证明加载器行为；数值重算覆盖由 FoundationTest 承担，删除原计划中的错误覆盖说明。
+- [x] 执行 `dotnet build`；使用实际找到的 Godot .NET 路径分别运行以下场景（每次都检查明确汇总和退出码）：
 
 ```text
 <Godot.NET executable> --headless --path <worktree> res://Scenes/FoundationTest.tscn --quit-after 240
@@ -297,8 +297,8 @@ B0 只迁移**冷却与 Modifier 到期**，为未来 DoT 提供权威时钟。�
 <Godot.NET executable> --headless --path <worktree> res://Scenes/ConfigLoaderTest.tscn --quit-after 240
 ```
 
-- [ ] 记录人工验收：Lvl1/CharacterFactoryDemo 的移动、攻击输入、场景进入退出、音频行为。缺少运行环境的项目标“未运行”，不得勾选。
-- [ ] 提交：`test(core): verify foundation lifecycle and deterministic contracts`。
+- [x] 记录人工验收：Lvl1/CharacterFactoryDemo 的移动、攻击输入、场景进入退出、音频行为。缺少运行环境的项目标“未运行”，不得勾选。
+- [x] 提交：`test(core): verify foundation lifecycle and deterministic contracts`。
 
 ## Task 10：规则、版本与阶段交接
 
@@ -341,15 +341,15 @@ B0 只迁移**冷却与 Modifier 到期**，为未来 DoT 提供权威时钟。�
 
 | 项目 | 状态 | 证据/未运行原因 |
 |---|---|---|
-| 基线 SHA / SDK / Godot .NET 版本 | 待记录 | |
-| 各 C# 任务构建 | 未运行 | 本次为文档修订 |
-| FoundationTest 两轮 | 未运行 | |
-| SkillCoreTest | 未运行 | |
-| ConfigLoaderTest（隔离 fixture） | 未运行 | |
-| Lvl1 / CharacterFactoryDemo | 未运行 | |
-| 音频复用与快速切歌 | 未运行 | |
-| 稳定读取/重算托管分配 | 未运行 | |
-| 用户升级文件保持原状 | 待实施时复核 | |
+| 基线 SHA / SDK / Godot .NET 版本 | base `8c702b5`（dev@分支点） | 分支 `feature/foundation-b0`；已提交 csproj 为 Godot.NET.Sdk/4.6.0，运行引擎 Godot_v4.7.2-stable_mono_win64（仅 scene-run 模式，未使用 --import） |
+| 各 C# 任务构建 | 通过 | `dotnet build` 0 错误；6 个基线警告（Player CS0108、SceneManager CS1998/CS0067、SkillAudioComponent CS0649、ProjectileSpawnerComponent CS0067、AttackState CS0414） |
+| FoundationTest 两轮 | 通过 | 同进程两轮、11 小节/轮；246 PASS 0 FAIL，EXIT=0，重复运行稳定 |
+| SkillCoreTest | 通过 | 全部断言 PASS，EXIT=0；清理后实体数回到基线并校验 |
+| ConfigLoaderTest（隔离 fixture） | 通过 | 每轮 `user://tests/config-loader/<GUID>/` 隔离；PASS，EXIT=0；skipped=2 断言成立；fixture 目录清空；finally 默认 LoadAll 恢复校验通过 |
+| Lvl1 / CharacterFactoryDemo | headless 冒烟通过；交互项未运行 | 两场景 `--quit-after 15` EXIT=0 无崩溃；移动/攻击输入/场景进出/音频听感需编辑器人工验证。已知基线噪音（InputMap run/dash/jump 缺失、SceneManager remove_child）不在 B0 范围 |
+| 音频复用与快速切歌 | headless 节点/池验证通过；听感未运行 | Task 8 临时反射 harness 验证交叉淡变、StopAll 后可重播、快速切歌、SFX 复用幂等；实际听感需编辑器确认 |
+| 稳定读取/重算托管分配 | 通过 | FoundationTest S10：稳定 Get / 上下文 Get / SetBase+Get 三条路径各 10000 次测量 0 字节 |
+| 用户升级文件保持原状 | 复核通过 | `Test.csproj`/`project.godot`/`Test.csproj.old` 未提交、未修改；未使用 --import 模式触发 SDK 重写 |
 
 完成 B0 的含义：后续技能执行拥有可靠基础服务和明确边界；并不意味着已经完成通用游戏框架、全局顿帧、战斗回放或完整伤害管线。
 

@@ -43,7 +43,7 @@ namespace Core
         /// </summary>
         public void Initialize()
         {
-            if (I != null && GodotObject.IsInstanceValid(I))
+            if (I != null && GodotObject.IsInstanceValid(I) && I != this)
             {
                 Logger2.Error("GameRoot: duplicate root detected, disabling self");
                 _duplicate = true;

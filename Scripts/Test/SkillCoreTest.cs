@@ -12,16 +12,19 @@ namespace Test
     /// <summary>
     /// SkillCoreTest:技能骨架 headless 自检。
     /// 覆盖:技能库加载、SkillInstance 创建/升级不污染模板、冷却服务、实体服务最近N/范围查询。
-    /// 运行方式:godot --headless res://Scenes/SkillCoreTest.tscn --quit-after 240(需全新进程且 EntityService 为空)。
+    /// 运行方式:godot --headless res://Scenes/SkillCoreTest.tscn --quit-after 240。
     /// </summary>
     public partial class SkillCoreTest : Node2D
     {
         private bool _failed;
+        private int _baselineCount;
 
-        public override void _Ready()
+        public override async void _Ready()
         {
             try
             {
+                // 记录起点实体数,退出前恢复到该基线即为真实清理完成
+                _baselineCount = EntityService.Instance.Count;
                 Check("技能库含 FireBallSkill", SkillRegistry.Contains("FireBallSkill"));
                 var def = SkillRegistry.Get("FireBallSkill");
                 Check("技能定义已加载", def != null && def.DeliveryType == "Projectile");
@@ -76,13 +79,20 @@ namespace Test
             }
             finally
             {
-                // 清理测试实体
+                // 清理测试实体并等待 QueueFree 生效,确认索引恢复到起点后才退出
                 foreach (Node child in GetChildren())
                 {
                     if (child is EnemyEntity || child is SkillManager) child.QueueFree();
                 }
+                for (int i = 0; i < 3; i++)
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                if (EntityService.Instance.Count != _baselineCount)
+                {
+                    _failed = true;
+                    Logger2.Error($"SkillCoreTest: entity count {EntityService.Instance.Count} != baseline {_baselineCount} after cleanup");
+                }
                 Logger2.Info(_failed ? "SkillCoreTest: FAIL" : "SkillCoreTest: PASS");
-                GetTree().Quit();
+                GetTree().Quit(_failed ? 1 : 0);
             }
         }
 

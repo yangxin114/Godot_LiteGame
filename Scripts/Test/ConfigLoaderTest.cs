@@ -10,31 +10,41 @@ namespace Test
     /// <summary>
     /// ConfigLoaderTest:WorkshopLoader 控制台自检。
     /// 运行方式:编辑器运行本场景(F6)或 `godot --headless res://Scenes/ConfigLoaderTest.tscn`。
-    /// 全部断言通过打印 PASS 并退出;任一失败打印 FAIL。
+    /// 每轮使用独立临时根 user://tests/config-loader/&lt;GUID&gt;/ 隔离历史数据;
+    /// 全部断言通过打印 PASS 并退出码 0,任一失败/异常打印 FAIL 并退出码 1。
     /// </summary>
     public partial class ConfigLoaderTest : Node2D
     {
         private readonly List<string> _writtenFiles = new();
         private readonly List<string> _createdDirs = new();
         private bool _failed = false;
+        private string _roundRoot = "";
 
         public override void _Ready()
         {
             try
             {
+                _roundRoot = $"user://tests/config-loader/{Guid.NewGuid()}";
+                // 防御:本轮临时目录不得指向真实 workshop 根
+                if (string.Equals(_roundRoot.TrimEnd('/'), WorkshopLoader.UserRoot.TrimEnd('/'), StringComparison.Ordinal))
+                {
+                    _failed = true;
+                    Logger2.Error("ConfigLoaderTest: round root must not point at the real workshop root");
+                }
+
                 SetupFixture();
-                WorkshopLoader.LoadAll();
+                WorkshopLoader.LoadAll(_roundRoot);
 
                 Check("内置玩家 >= 2", WorkshopLoader.AllPlayers().Count >= 2);
                 Check("内置敌人 >= 1", WorkshopLoader.AllEnemies().Count >= 1);
                 Check("技能注册表含 FireBallSkill", SkillRegistry.Contains("FireBallSkill"));
 
-                // 外部覆盖内置:user:// 下 fire_wizard 的 max_health 应为覆盖值 999
+                // 外部覆盖内置:本轮根下 fire_wizard 的 max_health 应为覆盖值 999
                 var overwritten = WorkshopLoader.GetPlayer("fire_wizard");
                 Check("外部覆盖内置玩家生效",
                     overwritten != null && overwritten.Stats.TryGetValue("max_health", out var hp) && Math.Abs(hp - 999f) < 0.001f);
 
-                // 外部覆盖内置:user:// 下 karasu_tengu 的 max_health 应为覆盖值 777(与玩家覆盖对称)
+                // 外部覆盖内置:本轮根下 karasu_tengu 的 max_health 应为覆盖值 777(与玩家覆盖对称)
                 var enemyOverwritten = WorkshopLoader.GetEnemy("karasu_tengu");
                 Check("外部覆盖内置敌人生效",
                     enemyOverwritten != null && enemyOverwritten.Stats.TryGetValue("max_health", out var ehp) && Math.Abs(ehp - 777f) < 0.001f);
@@ -48,29 +58,49 @@ namespace Test
 
                 Logger2.Info($"ConfigLoaderTest: Summary = {WorkshopLoader.LastSummary}");
 
-                // 负向断言:player 目录 2 个坏文件均被计入 skipped;未知技能返回 null
+                // 负向断言:本轮 player 目录 2 个坏文件均被计入 skipped;未知技能返回 null
                 Check("坏文件跳过数=2", WorkshopLoader.LastSummary.Contains("skipped=2"));
                 Check("未知技能返回 null", SkillRegistry.Get("NoSuchSkill") == null);
-
-                Logger2.Info(_failed ? "ConfigLoaderTest: FAIL" : "ConfigLoaderTest: PASS");
+            }
+            catch (Exception ex)
+            {
+                _failed = true;
+                Logger2.Error($"ConfigLoaderTest: exception - {ex}");
             }
             finally
             {
-                // 无论断言失败或抛异常都清理 fixture 并退出,避免污染后续 Demo(user:// 会跨运行保留)
+                // 清理本轮 fixture 并恢复默认加载;默认加载失败同样计为测试失败,
+                // 不能以 finally 的成功退出掩盖,避免测试覆盖缓存带入后续 Demo
                 CleanupFixture();
-                GetTree().Quit();
+                try
+                {
+                    WorkshopLoader.LoadAll();
+                    if (WorkshopLoader.AllPlayers().Count < 2 || WorkshopLoader.AllEnemies().Count < 1)
+                    {
+                        _failed = true;
+                        Logger2.Error("ConfigLoaderTest: default LoadAll restore sanity check failed");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _failed = true;
+                    Logger2.Error($"ConfigLoaderTest: default LoadAll restore failed - {ex.Message}");
+                }
+                Logger2.Info(_failed ? "ConfigLoaderTest: FAIL" : "ConfigLoaderTest: PASS");
+                GetTree().Quit(_failed ? 1 : 0);
             }
         }
 
-        /// <summary>写入 user:// fixture,模拟第三方目录与坏文件(结束后按登记文件清理)</summary>
+        /// <summary>写入本轮临时根 fixture,模拟第三方目录与坏文件(结束后按登记文件清理)</summary>
         private void SetupFixture()
         {
-            var playerRoot = $"{WorkshopLoader.UserRoot}/players";
-            var enemyRoot = $"{WorkshopLoader.UserRoot}/enemies";
+            var playerRoot = $"{_roundRoot}/players";
+            var enemyRoot = $"{_roundRoot}/enemies";
             var playerAbsolute = ProjectSettings.GlobalizePath(playerRoot + "/");
             var enemyAbsolute = ProjectSettings.GlobalizePath(enemyRoot + "/");
             _createdDirs.Add(playerAbsolute);
             _createdDirs.Add(enemyAbsolute);
+            _createdDirs.Add(ProjectSettings.GlobalizePath(_roundRoot + "/"));
             System.IO.Directory.CreateDirectory(playerAbsolute);
             System.IO.Directory.CreateDirectory(enemyAbsolute);
 
@@ -101,7 +131,7 @@ namespace Test
             f.StoreString(content);
         }
 
-        /// <summary>清理自检写入的 fixture:只删登记过的文件,目录非空则保留不动</summary>
+        /// <summary>清理本轮 fixture:只删登记过的文件;目录非空则保留不动,不误删历史数据</summary>
         private void CleanupFixture()
         {
             foreach (var file in _writtenFiles)
@@ -118,7 +148,8 @@ namespace Test
             }
             _writtenFiles.Clear();
 
-            // 仅当目录变空才删除;非空说明含第三方/历史文件,保留以免误删
+            // 注册顺序为子目录在前、本轮根在后:先删子目录再删根;仅当目录为空才删除,
+            // 非空说明含第三方/历史文件,保留以免误删
             foreach (var dir in _createdDirs)
             {
                 if (!System.IO.Directory.Exists(dir)) continue;
@@ -136,6 +167,7 @@ namespace Test
                     Logger2.Warn($"ConfigLoaderTest: failed to delete dir {dir} - {ex.Message}");
                 }
             }
+            _createdDirs.Clear();
         }
 
         private static bool IsDirEmpty(string path)

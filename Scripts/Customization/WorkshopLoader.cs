@@ -26,22 +26,29 @@ namespace Customization
         /// <summary>加载统计(供测试/日志断言)</summary>
         public static string LastSummary { get; private set; } = "";
 
-        /// <summary>解析全部目录(幂等,可重复调用刷新)</summary>
-        public static void LoadAll()
+        /// <summary>解析全部目录(幂等,可重复调用刷新);userRoot 为外部读取根,空值只读内置目录。</summary>
+        public static void LoadAll(string userRoot)
         {
             _players.Clear();
             _enemies.Clear();
 
+            bool hasUserRoot = !string.IsNullOrEmpty(userRoot);
             var (playerBuiltin, playerSkipped1) = LoadPlayerDir($"{BuiltinRoot}/{PlayerDir}", isUser: false);
-            var (playerUser, playerSkipped2) = LoadPlayerDir($"{UserRoot}/{PlayerDir}", isUser: true);
+            var (playerUser, playerSkipped2) = hasUserRoot ? LoadPlayerDir($"{userRoot}/{PlayerDir}", isUser: true) : (0, 0);
             var (enemyBuiltin, enemySkipped1) = LoadEnemyDir($"{BuiltinRoot}/{EnemyDir}", isUser: false);
-            var (enemyUser, enemySkipped2) = LoadEnemyDir($"{UserRoot}/{EnemyDir}", isUser: true);
+            var (enemyUser, enemySkipped2) = hasUserRoot ? LoadEnemyDir($"{userRoot}/{EnemyDir}", isUser: true) : (0, 0);
 
             _loaded = true;
             var skipped = playerSkipped1 + playerSkipped2 + enemySkipped1 + enemySkipped2;
             LastSummary = $"players={_players.Count} (builtin {playerBuiltin}, user {playerUser}), " +
                           $"enemies={_enemies.Count} (builtin {enemyBuiltin}, user {enemyUser}), skipped={skipped}";
             Logger2.Info($"WorkshopLoader.LoadAll: done, {LastSummary}");
+        }
+
+        /// <summary>解析全部目录(外部根为默认 UserRoot)</summary>
+        public static void LoadAll()
+        {
+            LoadAll(UserRoot);
         }
 
         /// <summary>加载单个玩家目录;isUser 为 true 时允许覆盖内置配置。</summary>
