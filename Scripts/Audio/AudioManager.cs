@@ -33,6 +33,8 @@ namespace Audio
         private AudioStreamPlayer _bgmA;
         private AudioStreamPlayer _bgmB;
         private bool _bgmAActive = true; // 指示当前主播放器
+        private Tween _bgmATween;
+        private Tween _bgmBTween;
 
         // 资源缓存
         private readonly Dictionary<string, AudioStream> _cache = new Dictionary<string, AudioStream>();
@@ -65,6 +67,16 @@ namespace Audio
             {
                 var p = CreateSfxPlayer(i);
                 _sfxPool.Enqueue(p);
+            }
+        }
+
+        public override void _ExitTree()
+        {
+            KillBgmTween(_bgmA);
+            KillBgmTween(_bgmB);
+            if (Instance == this)
+            {
+                Instance = null;
             }
         }
 
@@ -145,10 +157,12 @@ namespace Audio
 
                     if (lowest != null && lowest.Priority < priority)
                     {
-                        // 中断低优先级音效并复用播放器
+                        // 中断低优先级音效并复用播放器。
+                        // 先从 active 移除再 Stop：Stop 会同步触发 finished，
+                        // 此时回调找不到 active 项而直接返回，避免重复入池。
+                        _activeSfx.Remove(lowest);
                         lowest.Player.Stop();
                         player = lowest.Player;
-                        _activeSfx.Remove(lowest);
                     }
                     else
                     {
@@ -165,13 +179,11 @@ namespace Audio
 
             var instNew = new SfxInstance { Player = player, Priority = priority };
             _activeSfx.Add(instNew);
-            // 绑定完成回调（通过 bind 传入 player 引用）
-            player.Connect("finished", Callable.From(() => OnSfxFinished(player)));
         }
 
         private void OnSfxFinished(AudioStreamPlayer player)
         {
-            // 查找对应的实例并回收
+            // 只回收当前 active 项；未找到（已被抢占复用等）直接返回，禁止重复入池
             SfxInstance found = null;
             foreach (var inst in _activeSfx)
             {
@@ -181,32 +193,21 @@ namespace Audio
                     break;
                 }
             }
-            if (found != null)
+            if (found == null)
             {
-                _activeSfx.Remove(found);
-                if (_sfxPool.Count < InitialPoolSize)
-                {
-                    // 回收到初始池
-                    _sfxPool.Enqueue(player);
-                }
-                else
-                {
-                    // 若初始池已满，则检查池总量是否小于 MaxPoolSize，再决定保留或释放
-                    var total = _sfxPool.Count + _activeSfx.Count;
-                    if (total < MaxPoolSize)
-                    {
-                        _sfxPool.Enqueue(player);
-                    }
-                    else
-                    {
-                        player.QueueFree();
-                    }
-                }
+                return;
+            }
+            _activeSfx.Remove(found);
+            if (_sfxPool.Count < InitialPoolSize)
+            {
+                // 回收到初始池
+                _sfxPool.Enqueue(player);
             }
             else
             {
-                // 未找到对应项（可能是临时创建的），直接尝试回收
-                if (_sfxPool.Count + _activeSfx.Count < MaxPoolSize)
+                // 若初始池已满，则检查池总量是否小于 MaxPoolSize，再决定保留或释放
+                var total = _sfxPool.Count + _activeSfx.Count;
+                if (total < MaxPoolSize)
                 {
                     _sfxPool.Enqueue(player);
                 }
@@ -225,6 +226,8 @@ namespace Audio
             var p = new AudioStreamPlayer();
             p.Name = "SFXPlayer" + index;
             p.Bus = "SFX";
+            // 创建时一次性订阅 Finished；PlaySFX 不再重复 Connect
+            p.Finished += () => OnSfxFinished(p);
             AddChild(p);
             return p;
         }
@@ -257,15 +260,60 @@ namespace Audio
 
         /// <summary>
         /// 简单的淡入/淡出实现，使用 Tween 对 VolumeDb 做线性插值。
+        /// 只作用于 BGM 播放器，绝不销毁播放器：stopAfterFade=true 时淡出结束仅 Stop，
+        /// 保证交叉淡变与 StopAll 之后仍可重播。
+        /// 每个播放器保存自己的活动 Tween，新淡变先取消旧 Tween，
+        /// 防止快速 A→B→A 切换时旧淡出的停止回调误停新播放。
         /// </summary>
         private void TweenFade(AudioStreamPlayer player, float targetDb, float duration, bool stopAfterFade = false)
         {
             if (player == null) return;
-            var tween = GetTree().CreateTween();
-            float from = player.VolumeDb;
-            tween.TweenProperty(player, "volume_db", targetDb, duration);
-            tween.TweenCallback(Callable.From(player.QueueFree));
+            KillBgmTween(player);
 
+            if (duration <= 0f)
+            {
+                player.VolumeDb = targetDb;
+                if (stopAfterFade)
+                {
+                    player.Stop();
+                }
+                return;
+            }
+
+            var tween = GetTree().CreateTween();
+            tween.TweenProperty(player, "volume_db", targetDb, duration);
+            if (stopAfterFade)
+            {
+                tween.TweenCallback(Callable.From(player.Stop));
+            }
+            if (player == _bgmA)
+            {
+                _bgmATween = tween;
+            }
+            else if (player == _bgmB)
+            {
+                _bgmBTween = tween;
+            }
+        }
+
+        private void KillBgmTween(AudioStreamPlayer player)
+        {
+            Tween tween = player == _bgmA ? _bgmATween : player == _bgmB ? _bgmBTween : null;
+            if (tween != null)
+            {
+                if (GodotObject.IsInstanceValid(tween))
+                {
+                    tween.Kill();
+                }
+                if (player == _bgmA)
+                {
+                    _bgmATween = null;
+                }
+                else if (player == _bgmB)
+                {
+                    _bgmBTween = null;
+                }
+            }
         }
         
         /// <summary>
