@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Components;
+using Core;
 using Logs;
 
 namespace Entities
@@ -178,7 +179,7 @@ namespace Entities
 
             float dt = (float)delta;
 
-            // 更新所有组件
+            // 表现时间域:渲染帧步进仅驱动表现类组件;玩法步进见 _PhysicsProcess
             for (int i = _components.Count - 1; i >= 0; i--)
             {
                 if (i < _components.Count && _components[i].IsEnabled)
@@ -199,16 +200,17 @@ namespace Entities
         {
             if (IsDestroyed || !IsStarted) return;
 
-            float dt = (float)delta;
+            // 玩法时间域:统一消费 TimeService.PhysicsDelta(已乘 TimeScale;暂停/顿帧为 0)
+            double step = TimeService.Instance.PhysicsDelta;
+            if (step <= 0d) return;
 
-            // 物理更新所有组件
             for (int i = _components.Count - 1; i >= 0; i--)
             {
                 if (i < _components.Count && _components[i].IsEnabled)
                 {
                     try
                     {
-                        _components[i].PhysicsUpdate(dt);
+                        _components[i].PhysicsUpdate((float)step);
                     }
                     catch (Exception ex)
                     {

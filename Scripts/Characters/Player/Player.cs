@@ -105,10 +105,7 @@ namespace Characters
 			// 处理移动输入（通过事件驱动）
 			// 移动已经在OnMoveDirectionChanged中处理
 			
-			// 更新状态管理器
-			_stateManager?.Update((float)delta);
-			
-			// 更新动画（基于移动方向和状态）
+			// 表现时间域:状态机在 _PhysicsProcess 用物理步进时间驱动,这里只更新动画
 			UpdateAnimation();
 		}
 
@@ -118,8 +115,12 @@ namespace Characters
 		public override void _PhysicsProcess(double delta)
 		{
 			base._PhysicsProcess(delta);
-			// 组件系统会在CharacterEntity中自动调用PhysicsUpdate
-			// 这里可以添加额外的物理逻辑
+			// 玩法时间域:状态机统一消费 PhysicsDelta(暂停/顿帧为 0,不推进)
+			double step = Core.TimeService.Instance.PhysicsDelta;
+			if (step > 0d)
+			{
+				_stateManager?.Update(step);
+			}
 		}
 
 		/// <summary>
