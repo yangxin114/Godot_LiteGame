@@ -1,4 +1,5 @@
 using Godot;
+using System;
 
 namespace Numerical
 {
@@ -12,6 +13,10 @@ namespace Numerical
     /// 职责分离：
     /// - Compute      返回计算值，不写任何缓存
     /// - RefreshCache 更新无条件基础缓存（FinalValue / Dirty）
+    ///
+    /// 管线（顺序固定）：
+    /// Base → Flat 池(Σ) → Increased 池(1+Σ, 空池 ×1) → More 逐乘 → Override(无视前置)
+    /// → Modifier Clamp(钳到 0 与 Value 之间) → StatDef 最终 Clamp
     /// </summary>
     public static class StatCalculator
     {
@@ -22,7 +27,13 @@ namespace Numerical
         /// </summary>
         public static float Compute(StatInstance stat, StatContext ctx)
         {
-            float value = stat.BaseValue;
+            float flatSum = 0f;
+            float increasedSum = 0f;
+            float moreProduct = 1f;
+            bool hasOverride = false;
+            float overrideValue = 0f;
+            bool hasClampMod = false;
+            float clampModValue = 0f;
 
             foreach (var mod in stat.Sorted)
             {
@@ -35,7 +46,53 @@ namespace Numerical
                         continue;
                 }
 
-                value = ApplyOp(mod.Def.Operation, mod.ResolveValue(null), value);
+                float modValue = mod.ResolveValue(null);
+                switch (mod.Def.Operation)
+                {
+                    case ModifierOp.Flat:
+                        flatSum += modValue;
+                        break;
+
+                    case ModifierOp.Increased:
+                        increasedSum += modValue;
+                        break;
+
+                    case ModifierOp.More:
+                        moreProduct *= modValue;
+                        break;
+
+                    case ModifierOp.Override:
+                        // 排序缓存内最后一个 Override 生效(高优先级后处理者最终生效)
+                        hasOverride = true;
+                        overrideValue = modValue;
+                        break;
+
+                    case ModifierOp.Clamp:
+                        // 单一 Value 语义:钳到 0 与 Value 之间(正值钳上限,负值钳下限)
+                        hasClampMod = true;
+                        clampModValue = modValue;
+                        break;
+
+                    default:
+                        throw new InvalidOperationException(
+                            $"StatCalculator: unknown modifier operation {mod.Def.Operation}");
+                }
+            }
+
+            float value;
+            if (hasOverride)
+            {
+                value = overrideValue;
+            }
+            else
+            {
+                value = (stat.BaseValue + flatSum) * (1f + increasedSum) * moreProduct;
+            }
+
+            if (hasClampMod)
+            {
+                // 先 min 后 max:下界 = min(0, V),上界 = max(0, V)
+                value = Mathf.Clamp(value, Mathf.Min(0f, clampModValue), Mathf.Max(0f, clampModValue));
             }
 
             if (stat.Def.ClampEnabled)
@@ -60,29 +117,6 @@ namespace Numerical
             stat.FinalValue = Compute(stat, null);
             stat.Dirty = false;
             return old;
-        }
-
-        private static float ApplyOp(ModifierOp op, float modValue, float value)
-        {
-            switch (op)
-            {
-                case ModifierOp.Flat:
-                    return value + modValue;
-
-                case ModifierOp.Increased:
-                    return value * (1f + modValue);
-
-                case ModifierOp.More:
-                    return value * modValue;
-
-                case ModifierOp.Override:
-                    return modValue;
-
-                // 未实现运算：StatContainer.AddModifier 已在入口拒绝并报错，此处防御性跳过
-                case ModifierOp.Clamp:
-                default:
-                    return value;
-            }
         }
     }
 

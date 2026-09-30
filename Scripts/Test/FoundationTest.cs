@@ -706,6 +706,49 @@ namespace Test
                 contPipe.AddModifier(NewMod(NewDef(defPipe, 2f, ModifierOp.More, phase: ModifierPhase.More)));
                 Check("公式管线 100+10→×1.5→×2=330", Math.Abs(contPipe.Get(defPipe) - 330f) < 0.001f);
 
+                // Increased 加算池:0.2 + 0.3 → ×1.5(与优先级/插入顺序无关)
+                var defInc = NewStatDef("inc_pool", 100f);
+                var contInc = new StatContainer();
+                contInc.AddModifier(NewMod(NewDef(defInc, 0.2f, ModifierOp.Increased, phase: ModifierPhase.Increase)));
+                contInc.AddModifier(NewMod(NewDef(defInc, 0.3f, ModifierOp.Increased, phase: ModifierPhase.Increase)));
+                Check("Increased 加算池 0.2+0.3→×1.5", Math.Abs(contInc.Get(defInc) - 150f) < 0.001f);
+
+                // 无 Increased 时空池 ×1,More 逐乘不受影响
+                var defNoInc = NewStatDef("no_inc", 100f);
+                var contNoInc = new StatContainer();
+                contNoInc.AddModifier(NewMod(NewDef(defNoInc, 1.5f, ModifierOp.More, phase: ModifierPhase.More)));
+                contNoInc.AddModifier(NewMod(NewDef(defNoInc, 2f, ModifierOp.More, phase: ModifierPhase.More)));
+                Check("空 Increased 池 ×1,More 逐乘", Math.Abs(contNoInc.Get(defNoInc) - 300f) < 0.001f);
+
+                // Override 无视前置阶段
+                var defOv = NewStatDef("override_pipe", 100f);
+                var contOv = new StatContainer();
+                contOv.AddModifier(NewMod(NewDef(defOv, 50f, ModifierOp.Flat, phase: ModifierPhase.Base)));
+                contOv.AddModifier(NewMod(NewDef(defOv, 1f, ModifierOp.Increased, phase: ModifierPhase.Increase)));
+                contOv.AddModifier(NewMod(NewDef(defOv, 3f, ModifierOp.More, phase: ModifierPhase.More)));
+                contOv.AddModifier(NewMod(NewDef(defOv, 50f, ModifierOp.Override, phase: ModifierPhase.Override)));
+                Check("Override 无视前置阶段", Math.Abs(contOv.Get(defOv) - 50f) < 0.001f);
+
+                // Modifier Clamp:钳到 0 与 Value 之间(正值钳上限,负值钳下限)
+                var defClampHi = NewStatDef("clamp_hi", 100f);
+                var contClampHi = new StatContainer();
+                contClampHi.AddModifier(NewMod(NewDef(defClampHi, 30f, ModifierOp.Clamp, phase: ModifierPhase.Clamp)));
+                Check("Clamp 正值钳上限", Math.Abs(contClampHi.Get(defClampHi) - 30f) < 0.001f);
+
+                var defClampLo = NewStatDef("clamp_lo", -100f);
+                var contClampLo = new StatContainer();
+                contClampLo.AddModifier(NewMod(NewDef(defClampLo, -30f, ModifierOp.Clamp, phase: ModifierPhase.Clamp)));
+                Check("Clamp 负值钳下限", Math.Abs(contClampLo.Get(defClampLo) - (-30f)) < 0.001f);
+
+                // 修饰 Clamp 先于最终 Clamp:最终 Clamp 可进一步收窄
+                var defFinal = NewStatDef("final_clamp", 100f);
+                defFinal.ClampEnabled = true;
+                defFinal.MinValue = 0f;
+                defFinal.MaxValue = 20f;
+                var contFinal = new StatContainer();
+                contFinal.AddModifier(NewMod(NewDef(defFinal, 50f, ModifierOp.Clamp, phase: ModifierPhase.Clamp)));
+                Check("修饰 Clamp 先于最终 Clamp", Math.Abs(contFinal.Get(defFinal) - 20f) < 0.001f);
+
                 // 测量分配:稳定查询路径应为 0 字节
                 var defAlloc = NewStatDef("alloc_def", 50f);
                 var contAlloc = new StatContainer();

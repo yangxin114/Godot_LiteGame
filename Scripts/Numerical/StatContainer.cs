@@ -85,13 +85,6 @@ namespace Numerical
                 return;
             }
 
-            // 未实现运算必须明确报错，不能静默视为已支持
-            if (mod.Def.Operation == ModifierOp.Clamp)
-            {
-                Logger2.Error("StatContainer: ModifierOp.Clamp is not implemented, modifier rejected. Def={0}", mod.Def.Target.Id);
-                return;
-            }
-
             var attr = EnsureStat(mod.Def.Target);
 
             // 已过期的旧实例先清掉，再做唯一性判断
