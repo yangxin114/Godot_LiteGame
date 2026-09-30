@@ -55,12 +55,17 @@ namespace Entities
 
         public override void _Ready()
         {
-            // 基类 _Ready:OnSetup + 组件初始化/启动
+            // 基类 _Ready:OnSetup → OnInitializeStats(InitStats) → 组件初始化/启动
             base._Ready();
 
-            InitStats();
             ApplyAppearance();
             ApplyCollision();
+        }
+
+        /// <summary>属性装配:组件 Initialize/Start 之前建立 StatContainer</summary>
+        protected override void OnInitializeStats()
+        {
+            InitStats();
         }
 
         /// <summary>根据 StatBases 建立 StatContainer(未知属性跳过)</summary>

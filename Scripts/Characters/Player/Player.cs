@@ -88,8 +88,15 @@ namespace Characters
 		{
 			base._Ready();
 
-			InitializeSubsystems();
 			SetupConnections();
+		}
+
+		/// <summary>
+		/// 属性装配:在组件 Initialize/Start 之前建立 Stats/State 子系统
+		/// </summary>
+		protected override void OnInitializeStats()
+		{
+			InitializeSubsystems();
 		}
 
 		/// <summary>

@@ -96,6 +96,9 @@ namespace Entities
             // 调用子类的设置方法
             OnSetup();
 
+            // 属性装配:组件 Initialize/Start 之前完成数值容器建立
+            OnInitializeStats();
+
             // 初始化实体（处理所有已添加的组件）
             InitializeEntity();
 
@@ -111,6 +114,16 @@ namespace Entities
         {
             // 子类在这里添加组件
             // 例如：AddComponent<MovementComponent>();
+        }
+
+        /// <summary>
+        /// 子类重写此方法来建立属性容器/子系统
+        /// 在 OnSetup 之后、组件 Initialize/Start 之前调用,
+        /// 保证组件启动时可读取已就绪的数值
+        /// </summary>
+        protected virtual void OnInitializeStats()
+        {
+            // 子类在这里建立 StatContainer 等数值子系统
         }
 
         /// <summary>
