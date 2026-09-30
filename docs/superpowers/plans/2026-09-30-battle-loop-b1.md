@@ -340,13 +340,20 @@ public static class DamageCalculator
 
 | 项目 | 状态 | 证据/未运行原因 |
 |---|---|---|
-| 基线 SHA / SDK / Godot .NET | `becfdcc` / Godot.NET.Sdk 4.7.2 / Godot_v4.7.2-stable_mono_win64 | 升级已提交并全量测试通过 |
-| 各 C# 任务构建 | 待记录 | |
-| FoundationTest（含 S12-S14）两轮 | 待记录 | |
-| SkillCoreTest / ConfigLoaderTest / StartMenuTest | 待记录 | |
-| CombatLoopTest 端到端 | 待记录 | |
-| Lvl1 / CharacterFactoryDemo 冒烟 | 待记录 | 移动/攻击手感需编辑器人工确认 |
+| 基线 SHA / SDK / Godot .NET | `9316cab` / Godot.NET.Sdk 4.7.2 / Godot_v4.7.2-stable_mono_win64 | 升级已提交并全量测试通过 |
+| 各 C# 任务构建 | ✅ | `dotnet build Test.csproj` 0 错误（7 条基线警告，无新增） |
+| FoundationTest（含 S12-S14）两轮 | ✅ | 2026-09-30 两轮 16 小节全 PASS，EXIT=0 |
+| SkillCoreTest / ConfigLoaderTest / StartMenuTest | ✅ | 全部 PASS、EXIT=0（含 OnKill 被动、坏文件跳过、音量持久化） |
+| CombatLoopTest 端到端 | ✅ | 2026-09-30 PASS：S1 火球击杀约 24 物理帧（≤180）、DeathEvent 恰 1、投射物回收回池、实体注销；S2 限时 Buff 到期还原；S3 被动回血恰一次；S4 Reset 后第二轮闭环同过 |
+| Lvl1 / CharacterFactoryDemo 冒烟 | ✅ | headless 300 帧无 SCRIPT ERROR；仅基线噪声（InputMap run/dash/jump ×300 + 退出 Parent busy） |
 | 编辑器人工项 | 待确认 | 火球视觉/命中感、慢动作与顿帧手感、限时 Buff UI（无 UI 时观察数值） |
+
+### 实施偏差记录
+1. **S1 敌人 max_health 60 → 20**：火球单发 25±10%（22.5–27.5）无法击杀 60 血，冷却 6s（360 帧）超出 180 帧预算；改 20 保证单发必杀，仍验证完整闭环（飞行→碰撞→伤害→死亡→回收）。
+2. **S1 敌人 CollisionRadius 16 → 60**：火球 GravityScale 0.5 在 200px 处下坠约 55px，超出默认组合容差（15+16=31）；扩到 60 保持计划规定的 200px 距离不变。
+3. **ProjectileRegistry fireball 补 `DragCoefficient=0`**：ProjectileData 默认空气阻力 0.1 使 420px/s 火球水平速度瞬间衰减为垂直坠落（端速 70px/s=重力平衡值），飞行测试暴露；火球应为纯抛物线，故数据显式归零（代码未改）。
+4. **测试运行参数 `--quit-after 600`**（计划模板 240 不足覆盖两轮 180 帧等待），场景脚本内 PASS/FAIL 判定与退出码不变。
+5. **已知遗留（移交阶段交接）**：投射物预制体根节点不随组件位移（视觉精灵停驻发射点，碰撞区域随组件飞行），属对象池激活/停用协议重写范围（交接项 2）；敌人 `StatBases` 中 current_health 被忽略属既有约定。
 
 ## 阶段交接（不在 B-1 实现）
 

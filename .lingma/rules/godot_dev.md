@@ -7,7 +7,7 @@ trigger: always_on
 目的：为 AI（包括自动代码生成、回答编码问题与代码审查）提供本项目的上下文约束与编码指导，确保产出与现有代码库风格、性能与可维护性一致。
 
 ## 项目上下文（必读）
-- 引擎：Godot 4（.NET / C#）。API 以 **4.6 为准**：仓库已提交的 `Test.csproj` 使用 Godot.NET.Sdk/4.6.0；未提交的 4.7 SDK 升级只有进入基线并通过验证后才允许改为 4.7，在此之前生成代码必须保持 4.6 API 兼容。本机运行引擎版本可能与 SDK 不同，不得据此假定 4.7 API 可用。
+- 引擎：Godot 4（.NET / C#）。API 以 **4.7 为准**：`Test.csproj` 使用 Godot.NET.Sdk/4.7.2，本地引擎 Godot_v4.7.2-stable_mono_win64；不得使用 4.8+/5.x 专属 API，也不再要求 4.6 兼容。
 - 目录约定（实际目录，PascalCase；不进行全仓重命名）：
   - res://Scripts/ — C# 源码（.cs），子目录按领域：Core（纯 C# 服务）、Entities、Skills、Numerical、Components、Characters、Audio、Logs、Test 等
   - res://Scenes/ — 场景文件（.tscn）与场景专用脚本
@@ -27,6 +27,36 @@ trigger: always_on
 - 事件：`EventBus<T>`（T 为 readonly struct）。持有者清理时必须 Unsubscribe，或依赖局重置 ResetAll；分发为同步快照语义，异常向上抛并中止剩余分发。
 - 定义只读：StatDef/ModifierDef/SkillDef 等运行时共享定义一律只读，不得就地修改排序/上下文字段；工具侧确需修改后必须调用 `StatContainer.InvalidateModifiers(def)` 使缓存失效。
 - GameRoot 目前由 AutoLoadStart 创建。迁到独立 autoload 属可选后续迁移，不是依赖 SDK 升级才能正确运行的必需动作。
+
+## 时间域约定（B-1 起）
+- 双时间域：`TimeService.Now` 是服务时钟（缩放后游戏秒），用于冷却/到期/Modifier/状态/投射物寿命等玩法计时；`TimeService.PhysicsDelta` 是当前物理帧战斗步进（已乘 TimeScale，暂停/顿帧为 0），位移与空间步进统一消费它。
+- 实体 `_PhysicsProcess` 与投射物位移只消费 `TimeService.PhysicsDelta`，不得用 Godot 传入的 delta 直接做玩法位移；`_Process` 只做表现类更新。
+- 禁止玩法代码自行推进时间：全部由 GameRoot 泵入（_Process 泵 Tick，_PhysicsProcess 泵 TickPhysics）。
+
+## 战斗服务清单（B-1 起）
+- 伤害/治疗/死亡唯一入口：`Combat.DamageService.Instance`（ApplyDamage/Heal/IsDead；DeathEvent 恰一次，死亡后伤害 no-op）。
+- 状态效果唯一入口：`Combat.StatusService.Instance`（Apply/Update/ClearAll/Reset；由 GameRoot 每帧泵）。
+- 技能施放唯一入口：`SkillSystem.RequestCast(SkillCastRequest)`（经 SkillExecutor：实例→就绪→冷却→目标→资源→触发→投放→效果→冷却启动；失败路径不消耗资源）。
+- 被动触发唯一入口：`Skills.SkillTriggerService`（DeathEvent → 解析 Killer → 逐被动 Roll → 命中经 Executor 应用效果）。
+
+## 能力接口约定
+- `ISkillOwner`：技能持有者（GetNode2D/GetStatContainer），施放来源与被动触发目标。
+- `IDamageable`：伤害目标（EntityId/GetStatContainer/OnDeath），CharacterEntity 基类已实现（默认 OnDeath=Destroy）。
+- `IStatOwner`：属性容器提供者；Modifier 的 Source 需同时可作 IStatOwner 时才参与 UniquePerSource 判定。
+
+## 事件总线订阅约定
+- 战斗事件（DamageService.DamageEvents/DeathEvents）订阅者清理时必须 Unsubscribe；`EventBus.ResetAll` 只在局边界由 GameRoot.Reset 调用。
+- 局边界重订阅契约：GameRoot.Reset 先 Unsubscribe → ResetAll → 各服务 Reset → 最后重新 Subscribe（SkillTriggerService 依此契约在 Reset 后恢复监听）。测试在 Reset 后必须重新订阅自己的事件计数。
+
+## 投射物负载约定
+- 伤害由技能载荷结算：`ProjectilePayload{SkillId, Damage, DamageTypeId, Instance, Owner}`；命中优先 `SkillExecutor.ApplyEffectsTo(Instance, Owner, target, pos)`（Effects 为空时回退 ActualDamage+DamageTypeId），无实例兜底载荷伤害，无载荷才用 Data.BaseDamage。
+- 内置注册表投射物（如 fireball）BaseDamage/ExplosionDamage=0，伤害全由技能载荷驱动；火球无空气阻力（DragCoefficient=0，防止高速下被拖停）。
+- 物理碰撞前提：Area2D BodyEntered 要求目标 PhysicsBody2D 有带形状的 CollisionShape2D 子节点；代码构造的敌人必须 AddChild 前手动挂 `CollisionShape2D` 节点，EnemyEntity.ApplyCollision 才会写入形状。
+
+## 初始化时序约定
+- 实体 `_Ready` 顺序：OnSetup（装配组件）→ OnInitializeStats（建立 StatContainer/技能系统）→ 组件 Initialize/Start。组件 Initialize 中读属性必须已在 OnInitializeStats 就绪。
+- EnemyEntity 当前生命由 max_health 派生（满血开局），配置中的 current_health 被忽略并告警；未知属性跳过并告警。
+- 玩家技能装配：从 SkillSlot 子节点学习；无 Slot 时原型期默认 FireBallSkill（C 阶段改纯数据驱动）。
 
 ## 代码风格与约定
 - 语言：使用 C#，不使用 GDScript。
