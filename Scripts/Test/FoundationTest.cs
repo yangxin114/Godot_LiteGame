@@ -67,6 +67,7 @@ namespace Test
             await Section("Modifier", S9_Modifier);
             await Section("数值缓存", S10_StatCache);
             await Section("局边界", S11_RoundBoundary);
+            await Section("物理时钟", S12_PhysicsClock);
         }
 
         private async Task Section(string name, Func<Task> body)
@@ -93,7 +94,11 @@ namespace Test
         private static void SetAutoProcess(bool enabled)
         {
             var root = GameRoot.I;
-            if (root != null && GodotObject.IsInstanceValid(root)) root.SetProcess(enabled);
+            if (root != null && GodotObject.IsInstanceValid(root))
+            {
+                root.SetProcess(enabled);
+                root.SetPhysicsProcess(enabled);
+            }
         }
 
         private async Task Frames(int count)
@@ -786,6 +791,56 @@ namespace Test
                 time.Reset();
                 SetAutoProcess(true);
             }
+        }
+
+        private Task S12_PhysicsClock()
+        {
+            var time = TimeService.Instance;
+            const double Step = 1.0 / 60.0;
+            SetAutoProcess(false);
+            try
+            {
+                time.Reset();
+                Check("Reset 清零 PhysicsDelta", time.PhysicsDelta == 0d);
+
+                time.Tick(0.5);
+                time.TickPhysics(Step);
+                Check("物理步进 = 步长*TimeScale", Math.Abs(time.PhysicsDelta - Step) < 1e-12);
+                Check("TickPhysics 不推进 Now", Math.Abs(time.Now - 0.5) < 1e-9);
+
+                time.TimeScale = 0.5f;
+                time.TickPhysics(Step);
+                Check("TimeScale 缩放物理步进", Math.Abs(time.PhysicsDelta - Step * 0.5) < 1e-12);
+                time.TimeScale = 1f;
+
+                time.RequestHitstop(0.2);
+                time.TickPhysics(Step);
+                Check("顿帧中物理步进为 0", time.PhysicsDelta == 0d);
+
+                time.Tick(0.1);
+                time.TickPhysics(Step);
+                Check("顿帧未结束物理步进仍为 0", time.HitstopRemaining > 0d && time.PhysicsDelta == 0d);
+
+                time.Tick(0.2);
+                time.TickPhysics(Step);
+                Check("顿帧结束物理步进恢复", Math.Abs(time.PhysicsDelta - Step) < 1e-12);
+
+                time.TickPhysics(Step, paused: true);
+                Check("暂停时物理步进为 0", time.PhysicsDelta == 0d);
+
+                ExpectThrows("TickPhysics 负值拒绝", () => time.TickPhysics(-0.1));
+                ExpectThrows("TickPhysics NaN 拒绝", () => time.TickPhysics(double.NaN));
+                ExpectThrows("TickPhysics Infinity 拒绝", () => time.TickPhysics(double.PositiveInfinity));
+
+                time.TickPhysics(Step);
+                Check("非法入参不改写 PhysicsDelta", Math.Abs(time.PhysicsDelta - Step) < 1e-12);
+            }
+            finally
+            {
+                time.Reset();
+                SetAutoProcess(true);
+            }
+            return Task.CompletedTask;
         }
 
         #endregion

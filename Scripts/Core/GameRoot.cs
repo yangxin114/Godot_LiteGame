@@ -76,6 +76,13 @@ namespace Core
             Time.Tick(delta, GetTree().Paused);
         }
 
+        public override void _PhysicsProcess(double delta)
+        {
+            if (_duplicate) return;
+            // 物理步进时间只随物理帧更新,不推进 Now;暂停/顿帧由 TickPhysics 内部置 0
+            Time.TickPhysics(delta, GetTree().Paused);
+        }
+
         public override void _ExitTree()
         {
             if (I != this) return; // 重复根退出不影响主根

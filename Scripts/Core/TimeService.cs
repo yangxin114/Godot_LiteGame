@@ -24,6 +24,9 @@ namespace Core
         /// <summary>剩余顿帧秒数(未缩放;新请求取 Max 不叠加)</summary>
         public double HitstopRemaining { get; private set; }
 
+        /// <summary>当前物理帧的战斗步进时长(已乘 TimeScale;暂停或顿帧中为 0)。只读。</summary>
+        public double PhysicsDelta { get; private set; }
+
         private float _timeScale = 1f;
 
         /// <summary>时间缩放;拒绝负数/NaN/Infinity,默认 1</summary>
@@ -87,6 +90,23 @@ namespace Core
             HitstopRemaining = Math.Max(HitstopRemaining, seconds);
         }
 
+        /// <summary>
+        /// 计算当前物理帧的战斗步进时长。由 GameRoot 在 _PhysicsProcess 调用;
+        /// 仅更新 PhysicsDelta,不推进 Now。暂停或顿帧中为 0,非法入参抛异常且不更新。
+        /// </summary>
+        public void TickPhysics(double unscaledPhysicsDelta, bool paused = false)
+        {
+            if (double.IsNaN(unscaledPhysicsDelta) || double.IsInfinity(unscaledPhysicsDelta) || unscaledPhysicsDelta < 0d)
+                throw new ArgumentOutOfRangeException(nameof(unscaledPhysicsDelta), "unscaledPhysicsDelta must be a finite non-negative value");
+
+            if (paused || HitstopRemaining > 0d)
+            {
+                PhysicsDelta = 0d;
+                return;
+            }
+            PhysicsDelta = unscaledPhysicsDelta * TimeScale;
+        }
+
         /// <summary>清零全部时间状态(局边界由 GameRoot.Reset 调用)</summary>
         public void Reset()
         {
@@ -94,6 +114,7 @@ namespace Core
             UnscaledNow = 0d;
             Delta = 0d;
             HitstopRemaining = 0d;
+            PhysicsDelta = 0d;
             TimeScale = 1f;
         }
     }
