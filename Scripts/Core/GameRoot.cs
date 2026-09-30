@@ -51,6 +51,8 @@ namespace Core
                 return;
             }
             I = this;
+            // 技能模块注册(幂等):施放形态/投放/效果工厂
+            Skills.SkillModules.Bootstrap();
             ProcessMode = ProcessModeEnum.Always;
             ProcessPriority = -1000;
             SetProcess(true);

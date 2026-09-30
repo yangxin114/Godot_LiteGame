@@ -14,6 +14,8 @@ namespace Skills
         public Node2D TargetNode;
         /// <summary>目标点(地面/朝向落点)</summary>
         public Vector2 TargetPosition;
+        /// <summary>施放朝向(方向型技能/投射物发射用)</summary>
+        public Vector2 Direction;
         /// <summary>解析出的目标集合(投放/效果用)</summary>
         public List<Node2D> Targets = new();
         /// <summary>数值快照预留(Phase B 计算后写入)</summary>

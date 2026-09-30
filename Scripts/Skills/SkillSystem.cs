@@ -46,6 +46,9 @@ namespace Skills
         /// <summary>是否已学</summary>
         public bool HasSkill(string skillId) => Manager?.HasSkill(skillId) ?? false;
 
+        /// <summary>施放技能(委托 SkillManager/Executor)</summary>
+        public CastResult RequestCast(SkillCastRequest request) => Manager?.RequestCast(request) ?? CastResult.NotFound;
+
         /// <summary>状态摘要(调试)</summary>
         public string GetStatus()
         {

@@ -6,12 +6,14 @@ using Skills;
 using Entities;
 using Customization;
 using Numerical;
+using Core;
 
 namespace Test
 {
     /// <summary>
     /// SkillCoreTest:技能骨架 headless 自检。
-    /// 覆盖:技能库加载、SkillInstance 创建/升级不污染模板、冷却服务、实体服务最近N/范围查询。
+    /// 覆盖:技能库加载、SkillInstance 创建/升级不污染模板、冷却服务、实体服务最近N/范围查询、
+    /// 施放执行器(成功/冷却/资源/触发/禁用/回退伤害)。
     /// 运行方式:godot --headless res://Scenes/SkillCoreTest.tscn --quit-after 240。
     /// </summary>
     public partial class SkillCoreTest : Node2D
@@ -71,6 +73,115 @@ namespace Test
                 Check("最近的是 near", nearest.Count == 1 && nearest[0] == near);
                 var inRange = EntityService.Instance.AllInRange(FactionType.Enemy, Vector2.Zero, 100f);
                 Check("范围内含 near 不含 far", inRange.Contains(near) && !inRange.Contains(far));
+
+                // 施放执行器:学习→RequestCast→扣血/冷却/法力;失败路径不扣资源
+                SkillModules.Bootstrap(); // 幂等;headless 场景无 GameRoot 时保证三模块已注册
+                var caster = new EnemyEntity { Name = "ExecutorCaster", Faction = FactionType.Player };
+                caster.StatBases[StatDefDataLoader.CurrentMana] = 100f;
+                caster.StatBases[StatDefDataLoader.CriticalChance] = 0f;
+                var boltTarget = new EnemyEntity { Name = "BoltTarget", Faction = FactionType.Enemy };
+                boltTarget.StatBases[StatDefDataLoader.MaxHealth] = 60f;
+                AddChild(caster);
+                AddChild(boltTarget);
+                boltTarget.Position = new Vector2(1000, 0);
+
+                var dmgCfg = new SkillEffectConfig { Type = "Damage", BaseValue = 25f, DamageTypeId = "Fire" };
+                var boltDef = new SkillData
+                {
+                    SkillId = "TestBolt",
+                    ManaCost = 10f,
+                    Cooldown = 5f,
+                    CastFormType = "Standard",
+                    TriggerType = "OnCast",
+                    TriggerChance = 1f,
+                    DeliveryType = "Instant",
+                    Effects = new Godot.Collections.Array<SkillEffectConfig> { dmgCfg }
+                };
+                var execMgr = new SkillManager();
+                AddChild(execMgr);
+                execMgr.Initialize(caster);
+                Check("Executor 学会 TestBolt", execMgr.LearnSkill(boltDef));
+
+                var hpDef = StatDefDataLoader.Instance.GetStatDefById(StatDefDataLoader.CurrentHealth);
+                var manaDef = StatDefDataLoader.Instance.GetStatDefById(StatDefDataLoader.CurrentMana);
+                float Hp() => boltTarget.GetStatContainer().Get(hpDef);
+                float Mana() => caster.GetStatContainer().Get(manaDef);
+
+                // 确定性:固定种子预读一次方差,重置后 Calculate 抽到同一值(critical_chance=0 不消耗序列)
+                RandomService.Instance.Seed(1234);
+                float variance = RandomService.Instance.Range(-0.1f, 0.1f);
+                RandomService.Instance.Seed(1234);
+
+                var castResult = execMgr.RequestCast(new SkillCastRequest("TestBolt", targetNode: boltTarget));
+                Check("施放返回 Success", castResult == CastResult.Success);
+                Check("目标扣血正确", Math.Abs(Hp() - (60f - 25f * (1f + variance))) < 0.01f);
+                Check("施放后法力 90", Math.Abs(Mana() - 90f) < 0.001f);
+                Check("冷却已启动", !CooldownService.Instance.IsReady(caster, "TestBolt"));
+
+                float hpAfterFirst = Hp();
+                var second = execMgr.RequestCast(new SkillCastRequest("TestBolt", targetNode: boltTarget));
+                Check("二连施放返回 OnCooldown", second == CastResult.OnCooldown);
+                Check("冷却中未重复扣血", Math.Abs(Hp() - hpAfterFirst) < 0.001f);
+
+                // 回退路径:无 Effects → ActualDamage + Def.DamageTypeId
+                RandomService.Instance.Seed(5678);
+                float variance2 = RandomService.Instance.Range(-0.1f, 0.1f);
+                RandomService.Instance.Seed(5678);
+                var fallbackDef = new SkillData
+                {
+                    SkillId = "TestBoltFallback",
+                    Damage = 10f,
+                    DamageTypeId = "Fire",
+                    CastFormType = "Standard",
+                    TriggerType = "OnCast",
+                    TriggerChance = 1f,
+                    DeliveryType = "Instant"
+                };
+                execMgr.LearnSkill(fallbackDef);
+                Check("回退伤害返回 Success",
+                    execMgr.RequestCast(new SkillCastRequest("TestBoltFallback", targetNode: boltTarget)) == CastResult.Success);
+                Check("回退伤害扣血", Math.Abs(Hp() - (hpAfterFirst - 10f * (1f + variance2))) < 0.01f);
+
+                // 法力不足 → NoResource;资源与目标血均不变
+                var costlyDef = new SkillData
+                {
+                    SkillId = "TestCostly",
+                    ManaCost = 500f,
+                    CastFormType = "Standard",
+                    TriggerType = "OnCast",
+                    TriggerChance = 1f,
+                    DeliveryType = "Instant",
+                    Effects = new Godot.Collections.Array<SkillEffectConfig> { dmgCfg }
+                };
+                execMgr.LearnSkill(costlyDef);
+                float manaBefore = Mana();
+                float hpBefore = Hp();
+                Check("法力不足返回 NoResource",
+                    execMgr.RequestCast(new SkillCastRequest("TestCostly", targetNode: boltTarget)) == CastResult.NoResource);
+                Check("失败路径法力不扣", Math.Abs(Mana() - manaBefore) < 0.001f);
+                Check("失败路径无伤害", Math.Abs(Hp() - hpBefore) < 0.001f);
+
+                // 触发概率 0 → NotTriggered,不扣资源
+                var noTrigDef = new SkillData
+                {
+                    SkillId = "TestNoTrig",
+                    ManaCost = 10f,
+                    CastFormType = "Standard",
+                    TriggerType = "OnCast",
+                    TriggerChance = 0f,
+                    DeliveryType = "Instant",
+                    Effects = new Godot.Collections.Array<SkillEffectConfig> { dmgCfg }
+                };
+                execMgr.LearnSkill(noTrigDef);
+                Check("触发失败返回 NotTriggered",
+                    execMgr.RequestCast(new SkillCastRequest("TestNoTrig", targetNode: boltTarget)) == CastResult.NotTriggered);
+                Check("触发失败法力不扣", Math.Abs(Mana() - manaBefore) < 0.001f);
+
+                // 未学习 → NotFound;禁用 → NotReady
+                Check("未学技能返回 NotFound", execMgr.RequestCast(new SkillCastRequest("NotLearned")) == CastResult.NotFound);
+                execMgr.GetSkill("TestNoTrig").State = SkillState.Disabled;
+                Check("禁用技能返回 NotReady",
+                    execMgr.RequestCast(new SkillCastRequest("TestNoTrig", targetNode: boltTarget)) == CastResult.NotReady);
             }
             catch (Exception ex)
             {

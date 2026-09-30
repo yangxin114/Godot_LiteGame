@@ -100,5 +100,12 @@ namespace Skills
 
         /// <summary>是否已学</summary>
         public bool HasSkill(string skillId) => _learned.ContainsKey(skillId);
+
+        /// <summary>施放技能(委托 SkillExecutor 编排;未初始化视为未学)</summary>
+        public CastResult RequestCast(SkillCastRequest request)
+        {
+            if (!_initialized) return CastResult.NotFound;
+            return SkillExecutor.Instance.Execute(this, request);
+        }
     }
 }
