@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using Components;
+using Core;
 using Logs;
 
 namespace Projectiles
@@ -49,14 +50,9 @@ namespace Projectiles
         public int PenetrationCount { get; private set; } = 0;
 
         /// <summary>
-        /// 生存时间计时器
+        /// 激活时间(服务时钟 Now 基准;寿命/爆炸延迟按到期表判定)
         /// </summary>
-        private float _lifetimeTimer = 0f;
-
-        /// <summary>
-        /// 爆炸延迟计时器
-        /// </summary>
-        private float _explosionTimer = 0f;
+        private double _activateTime = 0d;
 
         /// <summary>
         /// 碰撞形状
@@ -107,15 +103,17 @@ namespace Projectiles
             SetupVisuals();
         }
 
-        public override void _Process(double delta)
+        public override void _PhysicsProcess(double delta)
         {
             if (!IsActive || IsExpired) return;
 
-            float deltaTime = (float)delta;
-            
-            UpdatePhysics(deltaTime);
-            UpdateLifetime(deltaTime);
-            UpdateExplosionTimer(deltaTime);
+            // 玩法时间域:位移与到期统一走 PhysicsDelta(暂停/顿帧为 0,直接冻结)
+            double step = TimeService.Instance.PhysicsDelta;
+            if (step <= 0d) return;
+
+            UpdatePhysics((float)step);
+            UpdateLifetime();
+            UpdateExplosionTimer();
             CheckBounds();
         }
 
@@ -162,8 +160,7 @@ namespace Projectiles
 
             IsActive = true;
             IsExpired = false;
-            _lifetimeTimer = 0f;
-            _explosionTimer = 0f;
+            _activateTime = TimeService.Instance.Now;
             
             // 应用初始效果
             ApplyInitialEffects();
@@ -179,8 +176,7 @@ namespace Projectiles
             IsActive = false;
             IsExpired = false;
             PenetrationCount = 0;
-            _lifetimeTimer = 0f;
-            _explosionTimer = 0f;
+            _activateTime = 0d;
             _hitTargets.Clear();
             Velocity = Vector2.Zero;
             Acceleration = Vector2.Zero;
@@ -313,28 +309,24 @@ namespace Projectiles
         #region 生命周期管理
 
         /// <summary>
-        /// 更新生存时间
+        /// 更新生存时间(服务时钟到期表:Now 越过激活时刻+MaxLifetime 即过期)
         /// </summary>
-        private void UpdateLifetime(float deltaTime)
+        private void UpdateLifetime()
         {
-            _lifetimeTimer += deltaTime;
-            
-            if (_lifetimeTimer >= Data.MaxLifetime)
+            if (TimeService.Instance.Now >= _activateTime + Data.MaxLifetime)
             {
                 Expire();
             }
         }
 
         /// <summary>
-        /// 更新爆炸计时器
+        /// 更新爆炸计时器(服务时钟到期表:Now 越过激活时刻+ExplosionDelay 即爆炸)
         /// </summary>
-        private void UpdateExplosionTimer(float deltaTime)
+        private void UpdateExplosionTimer()
         {
             if (!Data.HasExplosion || Data.ExplosionDelay <= 0) return;
-            
-            _explosionTimer += deltaTime;
-            
-            if (_explosionTimer >= Data.ExplosionDelay)
+
+            if (TimeService.Instance.Now >= _activateTime + Data.ExplosionDelay)
             {
                 Explode();
             }
