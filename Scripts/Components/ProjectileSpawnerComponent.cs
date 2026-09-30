@@ -52,6 +52,11 @@ namespace Components
         /// </summary>
         public bool IsSpawning => _pendingSpawns.Count > 0;
 
+        /// <summary>
+        /// 当前激活中的投射物数量(供测试验证回收)
+        /// </summary>
+        public int ActiveProjectileCount => _activeProjectiles.Count;
+
         #endregion
 
         #region 私有字段

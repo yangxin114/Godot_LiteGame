@@ -42,6 +42,8 @@ namespace Projectiles
                 InitialSpeed = 400f,
                 MaxSpeed = 600f,
                 GravityScale = 0.5f,
+                // 火球无空气阻力(默认 0.1 会在 420px/s 下迅速衰减为垂直坠落),只保留抛物线重力
+                DragCoefficient = 0f,
                 MaxLifetime = 3.0f,
                 Trajectory = TrajectoryType.Parabolic,
                 ArcHeight = 100f,
