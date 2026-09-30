@@ -67,7 +67,7 @@ namespace StateMachine.PlayerStates
             }
             
             // 检查攻击输入
-            if (_player?.InputComponent?.IsAttacking == true)
+            if (_player?.StateManager?.HasAttackRequest() == true)
             {
                 GetStateMachine()?.ChangeState("Attack");
                 return;

@@ -4,6 +4,7 @@ using StateMachine;
 using Characters;
 using Logs;
 using Components;
+using Skills;
 
 namespace StateMachine.PlayerStates
 {
@@ -41,17 +42,34 @@ namespace StateMachine.PlayerStates
         }
         
         /// <summary>
-        /// 执行攻击逻辑
+        /// 执行攻击逻辑:消费攻击请求并施放首选技能(失败仅记 Debug 不崩)
         /// </summary>
         private void ExecuteAttack()
         {
             if (_player == null) return;
             
             _hasAttacked = true;
-            
-            // TODO: 实际的攻击逻辑
-            // 可以调用战斗系统或其他组件
-            Logger2.Info("AttackState: 执行攻击");
+
+            if (!_player.ConsumeAttackRequest(out var direction, out var targetPosition))
+            {
+                Logger2.Debug("AttackState: 无攻击请求,跳过施放");
+                return;
+            }
+
+            var skills = _player.SkillSystem?.GetAllSkills();
+            if (skills == null || skills.Length == 0)
+            {
+                Logger2.Debug("AttackState: 未学习任何技能");
+                return;
+            }
+
+            // 首选技能 = 装配列表第一项(原型期 FireBallSkill)
+            var result = _player.SkillSystem.RequestCast(
+                new SkillCastRequest(skills[0].SkillId, direction, targetPosition));
+            if (result != CastResult.Success)
+            {
+                Logger2.Debug("AttackState: 技能施放失败 {0} - {1}", skills[0].SkillId, result);
+            }
         }
 
         public override void Exit()

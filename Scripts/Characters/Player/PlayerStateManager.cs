@@ -194,10 +194,14 @@ namespace Characters
         /// </summary>
         private bool ShouldAttack()
         {
-            // TODO: 从战斗系统获取攻击状态
-            // return _player.CombatSystem?.IsAttacking() ?? false;
-            return false;
+            // 攻击请求由输入置位,AttackState.Enter 消费
+            return _player?.HasAttackRequest() ?? false;
         }
+
+        /// <summary>
+        /// 是否存在待消费的攻击请求(供 Idle/Move 状态检测)
+        /// </summary>
+        public bool HasAttackRequest() => _player?.HasAttackRequest() ?? false;
         
         /// <summary>
         /// 检查是否应该移动

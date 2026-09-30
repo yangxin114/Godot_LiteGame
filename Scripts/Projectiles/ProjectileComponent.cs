@@ -249,9 +249,12 @@ namespace Projectiles
             _visualNode.Name = "Visuals";
             AddChild(_visualNode);
             
-            // 添加一个简单的精灵作为占位符
+            // 占位精灵:纹理缺失时跳过(预制体自带视觉时无需额外精灵)
+            const string placeholderPath = "res://Assets/placeholder_projectile.png";
+            if (!ResourceLoader.Exists(placeholderPath)) return;
+            
             var sprite = new Sprite2D();
-            sprite.Texture = GD.Load<Texture2D>("res://Assets/placeholder_projectile.png"); // 占位符路径
+            sprite.Texture = GD.Load<Texture2D>(placeholderPath);
             _visualNode.AddChild(sprite);
         }
 

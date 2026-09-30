@@ -4,6 +4,9 @@ using Logs;
 using Numerical;
 using Entities;
 using Components;
+using Customization;
+using Projectiles;
+using Skills;
 
 namespace Characters
 {
@@ -19,11 +22,17 @@ namespace Characters
 		// 新的组件系统引用
 		private PlayerStatsManager _statsManager;
 		private PlayerStateManager _stateManager;
+		private SkillSystem _skillSystem;
 		
 		// 组件引用（通过组件系统管理）
 		private AnimationComponent2D _animationComponent;
 		private MovementComponent2D _movementComponent;
 		private InputHandlerComponent _inputComponent;
+
+		// 攻击请求(输入按下置位,AttackState 消费)
+		private bool _attackRequested = false;
+		private Vector2 _attackDirection = Vector2.Right;
+		private Vector2 _attackTargetPosition = Vector2.Zero;
 		
 		// 玩家数据
 		[Export] public PlayerData PlayerData { get; set; }
@@ -31,6 +40,7 @@ namespace Characters
 		// 公共属性访问器
 		public PlayerStatsManager StatsManager => _statsManager;
 		public PlayerStateManager StateManager => _stateManager;
+		public SkillSystem SkillSystem => _skillSystem;
 		
 		// 组件访问器
 		public AnimationComponent2D AnimationComponent => _animationComponent;
@@ -79,6 +89,19 @@ namespace Characters
 			_inputComponent.OnMoveDirectionChanged += OnMoveDirectionChanged;
 			_inputComponent.OnAttackPressed += OnAttackPressed;
 			_inputComponent.OnDashPressed += OnDashPressed;
+
+			// 添加投射物发射组件(技能投射物投放用)
+			var spawnerComponent = AddComponent<ProjectileSpawnerComponent>();
+			var fireballData = ProjectileRegistry.Get("fireball");
+			if (fireballData != null)
+			{
+				spawnerComponent.ProjectileDatas.Add(fireballData);
+				spawnerComponent.SetCurrentProjectile("fireball");
+			}
+			else
+			{
+				Logger2.Warn("Player.OnSetup: 投射物注册表缺少 fireball");
+			}
 		}
 
 		/// <summary>
@@ -97,6 +120,42 @@ namespace Characters
 		protected override void OnInitializeStats()
 		{
 			InitializeSubsystems();
+			InitializeSkillSystem();
+		}
+
+		/// <summary>
+		/// 初始化技能系统:从 SkillSlot 子节点学习技能;
+		/// 无 Slot 时原型期默认 FireBallSkill(C 阶段改为纯数据驱动装配)
+		/// </summary>
+		private void InitializeSkillSystem()
+		{
+			_skillSystem = new SkillSystem();
+			_skillSystem.Name = "SkillSystem";
+			AddChild(_skillSystem);
+			_skillSystem.Initialize(this);
+
+			bool learned = false;
+			foreach (var child in GetChildren())
+			{
+				if (child is SkillSlot slot && slot.Data != null)
+				{
+					_skillSystem.LearnSkill(slot.Data);
+					learned = true;
+				}
+			}
+
+			if (!learned)
+			{
+				var def = SkillRegistry.Get("FireBallSkill");
+				if (def != null)
+				{
+					_skillSystem.LearnSkill(def);
+				}
+				else
+				{
+					Logger2.Warn("Player.InitializeSkillSystem: 技能库缺少 FireBallSkill");
+				}
+			}
 		}
 
 		/// <summary>
@@ -279,10 +338,38 @@ namespace Characters
 		}
 		
 		/// <summary>
-		/// 攻击输入事件处理
+		/// 攻击输入事件处理:置位攻击请求(朝向鼠标;headless 无鼠标时用输入朝向兜底)
 		/// </summary>
 		private void OnAttackPressed()
 		{
+			if (DisplayServer.GetName() != "headless")
+			{
+				_attackTargetPosition = GetGlobalMousePosition();
+				_attackDirection = (_attackTargetPosition - GlobalPosition).Normalized();
+			}
+			else
+			{
+				_attackTargetPosition = Vector2.Zero;
+				_attackDirection = _inputComponent?.LastMoveDirection ?? Vector2.Right;
+			}
+			_attackRequested = true;
+		}
+
+		/// <summary>
+		/// 是否存在待消费的攻击请求(状态机轮询用)
+		/// </summary>
+		public bool HasAttackRequest() => _attackRequested;
+
+		/// <summary>
+		/// 消费攻击请求,返回本次施放朝向与目标点
+		/// </summary>
+		public bool ConsumeAttackRequest(out Vector2 direction, out Vector2 targetPosition)
+		{
+			direction = _attackDirection;
+			targetPosition = _attackTargetPosition;
+			bool had = _attackRequested;
+			_attackRequested = false;
+			return had;
 		}
 		
 		/// <summary>
