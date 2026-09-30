@@ -6,6 +6,7 @@ using Skills;
 using Entities;
 using Customization;
 using Numerical;
+using Combat;
 using Core;
 
 namespace Test
@@ -182,6 +183,66 @@ namespace Test
                 execMgr.GetSkill("TestNoTrig").State = SkillState.Disabled;
                 Check("禁用技能返回 NotReady",
                     execMgr.RequestCast(new SkillCastRequest("TestNoTrig", targetNode: boltTarget)) == CastResult.NotReady);
+
+                // 被动触发:OnKill 回血(每死亡事件每条被动至多执行一次)
+                SkillTriggerService.Instance.Subscribe(); // headless 场景无 GameRoot,手动订阅(幂等)
+                var passiveOwner = new EnemyEntity { Name = "PassiveOwner", Faction = FactionType.Player };
+                passiveOwner.StatBases[StatDefDataLoader.MaxHealth] = 200f;
+                AddChild(passiveOwner);
+                var passiveMgr = new SkillManager();
+                AddChild(passiveMgr);
+                passiveMgr.Initialize(passiveOwner);
+                var healCfg = new SkillEffectConfig { Type = "Heal", BaseValue = 10f };
+                var onKillDef = new SkillData
+                {
+                    SkillId = "TestOnKillHeal",
+                    TriggerType = "OnKill",
+                    TriggerChance = 1f,
+                    Effects = new Godot.Collections.Array<SkillEffectConfig> { healCfg }
+                };
+                Check("学会 OnKill 被动", passiveMgr.LearnSkill(onKillDef));
+
+                float OwnerHp() => passiveOwner.GetStatContainer().Get(hpDef);
+                // 先自伤 80:200 → 120,便于观察回血
+                DamageService.Instance.ApplyDamage(passiveOwner, new DamageInfo(80f, "True", null));
+                Check("被动持有者自伤后 120", Math.Abs(OwnerHp() - 120f) < 0.001f);
+
+                // 击杀一敌 → 回血恰一次;对已死目标再伤害 → 不再触发
+                DamageService.Instance.ApplyDamage(boltTarget, new DamageInfo(9999f, "True", passiveOwner));
+                Check("击杀回血恰一次", Math.Abs(OwnerHp() - 130f) < 0.001f);
+                DamageService.Instance.ApplyDamage(boltTarget, new DamageInfo(9999f, "True", passiveOwner));
+                Check("重复伤害已死目标不再触发", Math.Abs(OwnerHp() - 130f) < 0.001f);
+
+                // 连杀两敌 → 各触发一次
+                var victim1 = new EnemyEntity { Name = "Victim1", Faction = FactionType.Enemy };
+                var victim2 = new EnemyEntity { Name = "Victim2", Faction = FactionType.Enemy };
+                victim1.StatBases[StatDefDataLoader.MaxHealth] = 10f;
+                victim2.StatBases[StatDefDataLoader.MaxHealth] = 10f;
+                AddChild(victim1);
+                AddChild(victim2);
+                victim1.Position = new Vector2(2000, 0);
+                victim2.Position = new Vector2(3000, 0);
+                DamageService.Instance.ApplyDamage(victim1, new DamageInfo(9999f, "True", passiveOwner));
+                Check("连杀第一敌回血", Math.Abs(OwnerHp() - 140f) < 0.001f);
+                DamageService.Instance.ApplyDamage(victim2, new DamageInfo(9999f, "True", passiveOwner));
+                Check("连杀第二敌回血", Math.Abs(OwnerHp() - 150f) < 0.001f);
+
+                // Chance=0 → 不触发(先遗忘 Chance=1 被动,隔离验证)
+                Check("遗忘 OnKill 被动", passiveMgr.ForgetSkill("TestOnKillHeal"));
+                var noChanceDef = new SkillData
+                {
+                    SkillId = "TestOnKillNoChance",
+                    TriggerType = "OnKill",
+                    TriggerChance = 0f,
+                    Effects = new Godot.Collections.Array<SkillEffectConfig> { healCfg }
+                };
+                passiveMgr.LearnSkill(noChanceDef);
+                var victim3 = new EnemyEntity { Name = "Victim3", Faction = FactionType.Enemy };
+                victim3.StatBases[StatDefDataLoader.MaxHealth] = 10f;
+                AddChild(victim3);
+                victim3.Position = new Vector2(4000, 0);
+                DamageService.Instance.ApplyDamage(victim3, new DamageInfo(9999f, "True", passiveOwner));
+                Check("Chance=0 不触发回血", Math.Abs(OwnerHp() - 150f) < 0.001f);
             }
             catch (Exception ex)
             {

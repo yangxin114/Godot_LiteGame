@@ -53,6 +53,8 @@ namespace Core
             I = this;
             // 技能模块注册(幂等):施放形态/投放/效果工厂
             Skills.SkillModules.Bootstrap();
+            // 被动触发订阅死亡事件(幂等;Reset 后退订重订阅)
+            Skills.SkillTriggerService.Instance.Subscribe();
             ProcessMode = ProcessModeEnum.Always;
             ProcessPriority = -1000;
             SetProcess(true);
@@ -108,6 +110,8 @@ namespace Core
 
         private void ResetInternal()
         {
+            // 先退订战斗事件,保证 EventBus.ResetAll 清订阅后 _subscribed 复位可重订阅
+            Skills.SkillTriggerService.Instance.Unsubscribe();
             EventBus.ResetAll();
             Cooldowns.Reset();
             Entities.Reset();
@@ -115,6 +119,9 @@ namespace Core
             Random.Reset();
             Combat.DamageService.Instance.Reset();
             Combat.StatusService.Instance.Reset();
+            Skills.SkillTriggerService.Instance.Reset();
+            // 局边界重订阅契约:重置完成后重新挂接死亡事件
+            Skills.SkillTriggerService.Instance.Subscribe();
             _engineTimeScaleFault = false;
             _engineTimeScaleReported = false;
         }

@@ -52,6 +52,11 @@ namespace Skills
                 return false;
             }
             _learned[def.SkillId] = new SkillInstance(def, SkillOwner);
+            // 被动技能(非 OnCast)登记触发服务,由死亡事件驱动
+            if (!string.IsNullOrEmpty(def.TriggerType) && def.TriggerType != "OnCast")
+            {
+                SkillTriggerService.Instance.Register(SkillOwner, _learned[def.SkillId]);
+            }
             Logger2.Info($"SkillManager: learned skill {def.SkillId}");
             return true;
         }
@@ -62,6 +67,7 @@ namespace Skills
             if (!_initialized) return false;
             if (_learned.Remove(skillId))
             {
+                SkillTriggerService.Instance.Unregister(SkillOwner, skillId);
                 Logger2.Info($"SkillManager: forgot skill {skillId}");
                 return true;
             }

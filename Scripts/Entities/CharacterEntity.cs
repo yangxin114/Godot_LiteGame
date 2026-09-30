@@ -243,6 +243,9 @@ namespace Entities
             // 技能持有者的冷却在任何清理早退前清除(幂等;不只在 Destroy 路径清理)
             if (this is Skills.ISkillOwner skillOwner) Skills.CooldownService.Instance.Clear(skillOwner);
 
+            // 被动触发登记清理(幂等;实体退出即不再响应死亡事件)
+            if (this is Skills.ISkillOwner triggerOwner) Skills.SkillTriggerService.Instance.ClearOwner(triggerOwner);
+
             // 状态效果清理(限时 Buff 修饰器到期还原/DoT/HoT 挂载,幂等)
             Combat.StatusService.Instance.ClearAll(this);
 
