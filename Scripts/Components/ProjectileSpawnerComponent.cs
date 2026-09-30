@@ -246,13 +246,13 @@ namespace Components
                 return false;
             }
 
-            return SpawnProjectileData(CurrentProjectileData, targetPosition, direction);
+            return SpawnProjectileData(CurrentProjectileData, targetPosition, direction, null);
         }
 
         /// <summary>
         /// 发射指定类型的投射物
         /// </summary>
-        public bool SpawnProjectile(string projectileId, Vector2? targetPosition = null, Vector2? direction = null)
+        public bool SpawnProjectile(string projectileId, Vector2? targetPosition = null, Vector2? direction = null, ProjectilePayload payload = null)
         {
             var data = ProjectileDatas.FirstOrDefault(p => p.ProjectileId == projectileId);
             if (data == null || !data.IsValid())
@@ -261,13 +261,21 @@ namespace Components
                 return false;
             }
 
-            return SpawnProjectileData(data, targetPosition, direction);
+            return SpawnProjectileData(data, targetPosition, direction, payload);
+        }
+
+        /// <summary>
+        /// 发射指定数据的投射物(技能投放用;数据可来自 ProjectileRegistry 或克隆)
+        /// </summary>
+        public bool SpawnProjectile(ProjectileData data, Vector2? targetPosition = null, Vector2? direction = null, ProjectilePayload payload = null)
+        {
+            return SpawnProjectileData(data, targetPosition, direction, payload);
         }
 
         /// <summary>
         /// 按模式同步发起发射(核心方法;间隔发射走 _pendingSpawns 队列)
         /// </summary>
-        private bool SpawnProjectileData(ProjectileData data, Vector2? targetPosition = null, Vector2? direction = null)
+        private bool SpawnProjectileData(ProjectileData data, Vector2? targetPosition = null, Vector2? direction = null, ProjectilePayload payload = null)
         {
             if (!data.IsValid())
             {
@@ -281,25 +289,25 @@ namespace Components
             switch (data.Pattern)
             {
                 case SpawnPattern.Single:
-                    return SpawnSingleProjectile(data, spawnParams);
+                    return SpawnSingleProjectile(data, spawnParams, payload);
                     
                 case SpawnPattern.Spread:
-                    return SpawnSpreadProjectiles(data, spawnParams);
+                    return SpawnSpreadProjectiles(data, spawnParams, payload);
                     
                 case SpawnPattern.Circle:
-                    return SpawnCircleProjectiles(data, spawnParams);
+                    return SpawnCircleProjectiles(data, spawnParams, payload);
                     
                 case SpawnPattern.Cone:
-                    return SpawnConeProjectiles(data, spawnParams);
+                    return SpawnConeProjectiles(data, spawnParams, payload);
                     
                 case SpawnPattern.Volley:
-                    return SpawnVolleyProjectiles(data, spawnParams);
+                    return SpawnVolleyProjectiles(data, spawnParams, payload);
                     
                 case SpawnPattern.Rain:
-                    return SpawnRainProjectiles(data, spawnParams);
+                    return SpawnRainProjectiles(data, spawnParams, payload);
                     
                 default:
-                    return SpawnSingleProjectile(data, spawnParams);
+                    return SpawnSingleProjectile(data, spawnParams, payload);
             }
         }
 
@@ -310,12 +318,12 @@ namespace Components
         /// <summary>
         /// 单发射击
         /// </summary>
-        private bool SpawnSingleProjectile(ProjectileData data, SpawnParameters parameters)
+        private bool SpawnSingleProjectile(ProjectileData data, SpawnParameters parameters, ProjectilePayload payload = null)
         {
             var projectile = GetProjectileFromPool(data);
             if (projectile == null) return false;
 
-            ConfigureProjectile(projectile, data, parameters.Direction, parameters.StartPosition);
+            ConfigureProjectile(projectile, data, parameters.Direction, parameters.StartPosition, payload);
             ActivateProjectile(projectile, data);
             
             OnProjectileSpawned?.Invoke(new ProjectileSpawnEventArgs
@@ -332,7 +340,7 @@ namespace Components
         /// <summary>
         /// 散射模式
         /// </summary>
-        private bool SpawnSpreadProjectiles(ProjectileData data, SpawnParameters parameters)
+        private bool SpawnSpreadProjectiles(ProjectileData data, SpawnParameters parameters, ProjectilePayload payload)
         {
             _sequenceActive = true;
             double now = TimeService.Instance.Now;
@@ -346,7 +354,7 @@ namespace Components
                 {
                     StartPosition = parameters.StartPosition,
                     Direction = spreadDirection
-                }, now + data.SpawnInterval * i);
+                }, now + data.SpawnInterval * i, payload);
             }
             
             DrainDueSpawns();
@@ -356,7 +364,7 @@ namespace Components
         /// <summary>
         /// 圆形发射
         /// </summary>
-        private bool SpawnCircleProjectiles(ProjectileData data, SpawnParameters parameters)
+        private bool SpawnCircleProjectiles(ProjectileData data, SpawnParameters parameters, ProjectilePayload payload)
         {
             float angleStep = 2 * Mathf.Pi / data.SpawnCount;
             
@@ -369,7 +377,7 @@ namespace Components
                 {
                     StartPosition = parameters.StartPosition + circleDirection * data.CircleRadius,
                     Direction = circleDirection
-                });
+                }, payload);
             }
             
             OnSpawnComplete?.Invoke();
@@ -379,7 +387,7 @@ namespace Components
         /// <summary>
         /// 锥形发射
         /// </summary>
-        private bool SpawnConeProjectiles(ProjectileData data, SpawnParameters parameters)
+        private bool SpawnConeProjectiles(ProjectileData data, SpawnParameters parameters, ProjectilePayload payload)
         {
             float coneAngle = Mathf.DegToRad(data.SpreadAngle);
             float angleStep = coneAngle / Mathf.Max(1, data.SpawnCount - 1);
@@ -394,7 +402,7 @@ namespace Components
                 {
                     StartPosition = parameters.StartPosition,
                     Direction = coneDirection
-                });
+                }, payload);
             }
             
             OnSpawnComplete?.Invoke();
@@ -404,7 +412,7 @@ namespace Components
         /// <summary>
         /// 齐射模式(与散射相同,按 SpawnInterval 排队)
         /// </summary>
-        private bool SpawnVolleyProjectiles(ProjectileData data, SpawnParameters parameters)
+        private bool SpawnVolleyProjectiles(ProjectileData data, SpawnParameters parameters, ProjectilePayload payload)
         {
             _sequenceActive = true;
             double now = TimeService.Instance.Now;
@@ -418,7 +426,7 @@ namespace Components
                 {
                     StartPosition = parameters.StartPosition,
                     Direction = spreadDirection
-                }, now + data.SpawnInterval * i);
+                }, now + data.SpawnInterval * i, payload);
             }
             
             DrainDueSpawns();
@@ -428,7 +436,7 @@ namespace Components
         /// <summary>
         /// 雨点式发射
         /// </summary>
-        private bool SpawnRainProjectiles(ProjectileData data, SpawnParameters parameters)
+        private bool SpawnRainProjectiles(ProjectileData data, SpawnParameters parameters, ProjectilePayload payload)
         {
             // 从上方随机位置发射
             _sequenceActive = true;
@@ -446,7 +454,7 @@ namespace Components
                 {
                     StartPosition = startPosition,
                     Direction = rainDirection
-                }, now + data.SpawnInterval * i);
+                }, now + data.SpawnInterval * i, payload);
             }
             
             DrainDueSpawns();
@@ -456,13 +464,14 @@ namespace Components
         /// <summary>
         /// 排队一次发射(服务时钟时刻触发)
         /// </summary>
-        private void EnqueuePendingSpawn(ProjectileData data, SpawnParameters parameters, double fireTime)
+        private void EnqueuePendingSpawn(ProjectileData data, SpawnParameters parameters, double fireTime, ProjectilePayload payload)
         {
             _pendingSpawns.Enqueue(new PendingSpawn
             {
                 FireTime = fireTime,
                 Data = data,
-                Params = parameters
+                Params = parameters,
+                Payload = payload
             });
         }
 
@@ -475,7 +484,7 @@ namespace Components
             while (_pendingSpawns.Count > 0 && _pendingSpawns.Peek().FireTime <= now)
             {
                 var pending = _pendingSpawns.Dequeue();
-                SpawnSingleProjectile(pending.Data, pending.Params);
+                SpawnSingleProjectile(pending.Data, pending.Params, pending.Payload);
             }
 
             if (_sequenceActive && _pendingSpawns.Count == 0)
@@ -543,14 +552,14 @@ namespace Components
         /// <summary>
         /// 配置投射物
         /// </summary>
-        private void ConfigureProjectile(Node2D projectile, ProjectileData data, Vector2 direction, Vector2 startPosition)
+        private void ConfigureProjectile(Node2D projectile, ProjectileData data, Vector2 direction, Vector2 startPosition, ProjectilePayload payload = null)
         {
             if (projectile.HasMeta("ProjectileComponent"))
             {
                 var componentVariant = projectile.GetMeta("ProjectileComponent");
                 if (componentVariant.As<ProjectileComponent>() is ProjectileComponent component)
                 {
-                    component.Configure(data, Entity, direction, startPosition);
+                    component.Configure(data, Entity, direction, startPosition, payload);
                 }
             }
             
@@ -672,6 +681,7 @@ namespace Components
         public double FireTime;
         public ProjectileData Data;
         public SpawnParameters Params;
+        public ProjectilePayload Payload;
     }
 
     /// <summary>

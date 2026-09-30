@@ -8,6 +8,7 @@ SkillId = "FireBallSkill"
 SkillName = "火球术"
 Description = "释放一个火球对敌人造成伤害。"
 ManaCost = 5.0
+Damage = 25.0
 RequireTarget = true
 DamageTypeId = "Fire"
 CastFormType = "Standard"

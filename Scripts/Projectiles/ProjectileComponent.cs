@@ -1,8 +1,10 @@
 using Godot;
 using System;
 using Components;
+using Combat;
 using Core;
 using Logs;
+using Skills;
 
 namespace Projectiles
 {
@@ -23,6 +25,11 @@ namespace Projectiles
         /// 发射者
         /// </summary>
         public Node2D Caster { get; private set; }
+
+        /// <summary>
+        /// 技能载荷(技能发射时注入;命中时转交 SkillExecutor 结算)
+        /// </summary>
+        public ProjectilePayload Payload { get; private set; }
 
         /// <summary>
         /// 当前速度
@@ -129,10 +136,14 @@ namespace Projectiles
         /// <summary>
         /// 配置投射物
         /// </summary>
-        public void Configure(ProjectileData data, Node2D caster, Vector2 direction, Vector2 startPosition)
+        public void Configure(ProjectileData data, Node2D caster, Vector2 direction, Vector2 startPosition, ProjectilePayload payload = null)
         {
             Data = data ?? throw new ArgumentNullException(nameof(data));
             Caster = caster;
+            
+            // 重置状态(含载荷)后再写入本次发射参数
+            ResetState();
+            Payload = payload;
             
             // 设置初始位置和方向
             GlobalPosition = startPosition;
@@ -140,9 +151,6 @@ namespace Projectiles
             
             // 设置碰撞形状
             SetupCollisionShape();
-            
-            // 重置状态
-            ResetState();
             
             Logger2.Debug($"ProjectileComponent: 配置投射物 {data.Name}");
         }
@@ -178,6 +186,7 @@ namespace Projectiles
             PenetrationCount = 0;
             _activateTime = 0d;
             _hitTargets.Clear();
+            Payload = null;
             Velocity = Vector2.Zero;
             Acceleration = Vector2.Zero;
         }
@@ -447,8 +456,21 @@ namespace Projectiles
         /// </summary>
         private void ApplyImpactEffects(Node2D target)
         {
-            // 应用直接伤害
-            ApplyDirectDamage(target);
+            // 技能载荷优先:命中转交技能执行器结算效果列表
+            if (Payload != null && Payload.Instance != null && Payload.Owner != null)
+            {
+                Skills.SkillExecutor.Instance.ApplyEffectsTo(Payload.Instance, Payload.Owner, target, target.GlobalPosition);
+            }
+            else if (Payload != null && Payload.Damage > 0f)
+            {
+                // 无实例兜底:直接按载荷伤害结算
+                ApplyPayloadDamage(target);
+            }
+            else
+            {
+                // 无载荷:回退 Data.BaseDamage 直接结算
+                ApplyDirectDamage(target);
+            }
             
             // 应用状态效果
             ApplyStatusEffects(target);
@@ -461,14 +483,35 @@ namespace Projectiles
         }
 
         /// <summary>
+        /// 应用载荷伤害(技能未挂效果时的兜底路径)
+        /// </summary>
+        private void ApplyPayloadDamage(Node2D target)
+        {
+            if (target is not IDamageable damageable)
+            {
+                Logger2.Warn($"ProjectileComponent: 目标 {target.Name} 不可伤害");
+                return;
+            }
+
+            DamageService.Instance.ApplyDamage(damageable, new DamageInfo(
+                Payload.Damage, Payload.DamageTypeId, Payload.Owner, Payload.SkillId));
+        }
+
+        /// <summary>
         /// 应用直接伤害
         /// </summary>
         private void ApplyDirectDamage(Node2D target)
         {
             if (Data.BaseDamage <= 0) return;
-            
-            // 这里应该调用实际的伤害系统
-            Logger2.Debug($"ProjectileComponent: 对 {target.Name} 造成 {Data.BaseDamage} 点 {Data.DamageType} 伤害");
+
+            if (target is not IDamageable damageable)
+            {
+                Logger2.Warn($"ProjectileComponent: 目标 {target.Name} 不可伤害");
+                return;
+            }
+
+            DamageService.Instance.ApplyDamage(damageable, new DamageInfo(
+                Data.BaseDamage, Data.DamageType.ToString(), Caster as ISkillOwner));
         }
 
         /// <summary>
@@ -484,7 +527,7 @@ namespace Projectiles
         }
 
         /// <summary>
-        /// 应用击退效果
+        /// 应用击退效果(日志桩;C 阶段接入实际位移)
         /// </summary>
         private void ApplyKnockback(Node2D target)
         {
