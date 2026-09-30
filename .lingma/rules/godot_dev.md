@@ -20,6 +20,28 @@ trigger: always_on
 - 可参考游戏内容：肉鸽游戏，流放之路，土豆兄弟，吸血鬼幸存者等类游戏。
 - 游戏类型：俯视角，2D游戏
 
+## 模块索引（新会话先读这里，按图索骥，避免全仓探索）
+- 生命周期入口：`Scripts/AutoLoadStart.cs` → 创建 `Scripts/Core/GameRoot.cs`（服务托管/局重置/时间泵）
+- Core（纯 C# 服务，GameRoot 是唯一允许引用引擎的类）：
+  - `Core/TimeService.cs` — 双时间域 Now/PhysicsDelta；`Core/RandomService.cs` — 玩法随机；`Core/EventBus.cs` — `EventBus<T>`（readonly struct）
+- Combat（战斗服务，B-1 起）：`Combat/DamageService.cs`（伤害/治疗/死亡唯一入口）、`Combat/StatusService.cs`（状态效果唯一入口）、`Combat/DamageCalculator.cs`、`Combat/DamageInfo.cs`、`Combat/FactionRelations.cs`、`Combat/CombatEvents.cs`、`Combat/IDamageable.cs`
+- Entities：`Entities/EntityService.cs`（实体索引，局重置前置 Count==0）、`Entities/CharacterEntity.cs`（实体基类：属性/组件/技能装配、OnDeath 默认 Destroy）；`Characters/Enemies/EnemyEntity.cs`（敌人，碰撞层 1）、`Characters/Player/Player.cs`（玩家，碰撞层 2）
+- 玩家状态机：`Characters/StateMachine/`（State/StateMachine 基类）+ `Characters/Player/PlayerStates/`（Idle/Move/Attack/Hurt/Dead）+ `PlayerStateManager.cs`
+- Skills：
+  - 施放入口：`Skills/SkillSystem.cs`（RequestCast）→ `Skills/SkillExecutor.cs`（实例→就绪→冷却→目标→资源→触发→投放→效果→冷却启动）
+  - 定义/实例：`Skills/SkillManager.cs`、`SkillInstance.cs`、`SkillData.cs`、`SkillRegistries.cs`、`SkillModules.cs`（工厂 Bootstrap）、`SkillCastRequest.cs`、`SkillContexts.cs`、`SkillEnums.cs`
+  - 服务：`Skills/CooldownService.cs`、`SkillTriggerService.cs`（被动）、`TriggerEvaluator.cs`
+  - 可插拔件：`Skills/Forms/StandardCastForm.cs`；`Skills/Delivery/InstantDelivery.cs`、`ProjectileDelivery.cs`；`Skills/Effects/DamageEffect.cs`、`HealEffect.cs`、`BuffEffect.cs`
+- Numerical：`Numerical/StatContainer.cs`（Modifier 缓存，改定义后须 InvalidateModifiers）、`StatDef.cs`、`ModifierDef.cs`、`ModifierInstance.cs`、`StatInstance.cs`、`StatCalculator.cs`、`StatContext.cs`、`StatOwner.cs`、`StatDefDataLoader.cs`（内置属性定义）
+- Components：`Components/ProjectileSpawnerComponent.cs`（对象池发射，ActiveProjectileCount）、`MovementComponent2D.cs`、`InputHandlerComponent.cs`、`AnimationComponent2D.cs`、`SkillTargetingComponent.cs`、`SkillAudioComponent.cs`、`SkillVFXComponent.cs`、`IComponent.cs`
+- Projectiles：`Projectiles/ProjectileComponent.cs`（Area2D 运动/命中）、`ProjectileData.cs`、`ProjectilePayload.cs`、`ProjectileRegistry.cs`（内置注册表）
+- Scenes 切换：`Scripts/Scenes/SceneManager.cs`、`SceneTransition.cs`、`SceneUtils.cs`；UI：`Scripts/UI/StartMenu.cs`（开始→`Scenes/Lvl1.tscn`）、`GameLoad.cs`、`GameSettings.cs`
+- Customization：`Customization/PlayerFactory.cs`、`EnemyFactory.cs`、`PlayerConfig.cs`、`EnemyConfig.cs`、`JsonConfigLoader.cs`、`WorkshopLoader.cs`、`SkillRegistry.cs`、`VisualApplier.cs`
+- Audio/Logs：`Audio/AudioManager.cs`；`Logs/Logger2.cs`（统一日志，内容英文）
+- 测试：`Scripts/Test/*.cs` + `Scenes/*Test.tscn`（headless 自检）
+- 资源：`Data/DefaultPlayer.tres`、`Scenes/SKills/FireBallSkill/FireBallSkillData.tres`（技能数据）、`Prefabs/Projectiles/Fireball.tscn`、`Asserts/`（玩家/敌人/地图素材）
+- 场景流：`Scenes/StartMenu.tscn`（主场景）→ 开始按钮 → `Scenes/Lvl1.tscn`；`Scenes/GameLoad.tscn` 为直入 Lvl1 的调试入口
+
 ## 运行时服务与数值约定（项目基建，必读）
 - 时间权威：玩法计时统一读 `Core.TimeService.Instance.Now`（缩放后游戏秒）；逐帧推进由 `Core.GameRoot._Process` 泵入，禁止玩法代码自行驱动时间。随机统一走 `Core.RandomService.Instance`，禁止直接 new System.Random 或 GD.Rand 做玩法随机。
 - 服务分层：Core 中除 GameRoot 外均为纯 C# 服务（TimeService/RandomService/EventBus），由 GameRoot 持有实例并执行局重置；GameRoot 是 Core 中唯一允许引用引擎的类。EntityService/CooldownService 同为实例化服务，Reset 只清数据、不替换引用。
