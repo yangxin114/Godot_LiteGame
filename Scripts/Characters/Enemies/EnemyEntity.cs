@@ -34,8 +34,8 @@ namespace Entities
         private StatContainer _statContainer;
         private MovementComponent2D _movementComponent;
 
-        /// <summary>属性容器访问器(IStatOwner)</summary>
-        public StatContainer GetStatContainer() => _statContainer;
+        /// <summary>属性容器访问器(IStatOwner/IDamageable)</summary>
+        public override StatContainer GetStatContainer() => _statContainer;
 
         // ISkillOwner:技能持有者适配
         public Godot.Node2D GetNode2D() => this;

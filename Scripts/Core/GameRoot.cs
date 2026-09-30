@@ -109,6 +109,7 @@ namespace Core
             Entities.Reset();
             Time.Reset();
             Random.Reset();
+            Combat.DamageService.Instance.Reset();
             _engineTimeScaleFault = false;
             _engineTimeScaleReported = false;
         }

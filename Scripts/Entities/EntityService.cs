@@ -139,6 +139,17 @@ namespace Entities
         /// <summary>当前注册实体数(测试/调试)</summary>
         public int Count => _all.Count;
 
+        /// <summary>按实体 Id 线性查找(无则 null;死亡事件解析施法者等用)</summary>
+        public CharacterEntity FindById(string entityId)
+        {
+            if (string.IsNullOrEmpty(entityId)) return null;
+            foreach (var e in _all)
+            {
+                if (e.EntityId == entityId) return e;
+            }
+            return null;
+        }
+
         /// <summary>清空全部索引与归属(局边界由 GameRoot.Reset 调用)</summary>
         public void Reset()
         {

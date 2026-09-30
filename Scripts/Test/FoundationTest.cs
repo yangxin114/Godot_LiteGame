@@ -7,6 +7,7 @@ using Core;
 using Skills;
 using Entities;
 using Numerical;
+using Combat;
 
 namespace Test
 {
@@ -68,6 +69,7 @@ namespace Test
             await Section("数值缓存", S10_StatCache);
             await Section("局边界", S11_RoundBoundary);
             await Section("物理时钟", S12_PhysicsClock);
+            await Section("伤害", S13_Damage);
         }
 
         private async Task Section(string name, Func<Task> body)
@@ -886,15 +888,73 @@ namespace Test
             return Task.CompletedTask;
         }
 
+        private Task S13_Damage()
+        {
+            var svc = DamageService.Instance;
+            var healthDef = StatDefDataLoader.Instance.GetStatDefById(StatDefDataLoader.CurrentHealth);
+            var maxDef = StatDefDataLoader.Instance.GetStatDefById(StatDefDataLoader.MaxHealth);
+            Check("数值定义就绪", healthDef != null && maxDef != null);
+
+            svc.Reset();
+            int damageEvents = 0;
+            int deathEvents = 0;
+            Action<DamageEvent> onDamage = _ => damageEvents++;
+            Action<DeathEvent> onDeath = _ => deathEvents++;
+            DamageService.DamageEvents.Subscribe(onDamage);
+            DamageService.DeathEvents.Subscribe(onDeath);
+            try
+            {
+                var target = new TestDamageable("dmg_target");
+                target.Container.SetBase(healthDef, 100f);
+                target.Container.SetBase(maxDef, 100f);
+
+                var result = svc.ApplyDamage(target, new DamageInfo(30f, "Physical"));
+                Check("扣血成功", result == DamageResult.Applied);
+                Check("扣血后血量正确", Math.Abs(target.Container.Get(healthDef) - 70f) < 0.001f);
+                Check("DamageEvent 发布一次", damageEvents == 1);
+
+                svc.ApplyDamage(target, new DamageInfo(70f, "Physical"));
+                Check("致死血量钳到 0", Math.Abs(target.Container.Get(healthDef) - 0f) < 0.001f);
+                Check("DeathEvent 恰好一次", deathEvents == 1);
+                Check("OnDeath 恰好一次", target.DeathCount == 1);
+
+                result = svc.ApplyDamage(target, new DamageInfo(10f, "Physical"));
+                Check("死亡后伤害 no-op", result == DamageResult.AlreadyDead && damageEvents == 2);
+
+                svc.Heal(target, 50f, null);
+                Check("死亡后治疗 no-op", Math.Abs(target.Container.Get(healthDef) - 0f) < 0.001f);
+
+                var target2 = new TestDamageable("heal_target");
+                target2.Container.SetBase(healthDef, 60f);
+                target2.Container.SetBase(maxDef, 100f);
+                svc.Heal(target2, 30f, null);
+                Check("治疗累加", Math.Abs(target2.Container.Get(healthDef) - 90f) < 0.001f);
+                svc.Heal(target2, 50f, null);
+                Check("治疗钳到 max_health", Math.Abs(target2.Container.Get(healthDef) - 100f) < 0.001f);
+                Check("IsDead 反映状态", !svc.IsDead(target2) && svc.IsDead(target));
+
+                // Reset 无残留:死亡集合清空,同目标可再次死亡
+                svc.Reset();
+                Check("Reset 清空死亡集合", !svc.IsDead(target) && !svc.IsDead(target2));
+                svc.ApplyDamage(target, new DamageInfo(5f, "Physical"));
+                Check("Reset 后同目标可再次结算", target.DeathCount == 2 && svc.IsDead(target));
+            }
+            finally
+            {
+                DamageService.DamageEvents.Unsubscribe(onDamage);
+                DamageService.DeathEvents.Unsubscribe(onDeath);
+                svc.Reset();
+            }
+            return Task.CompletedTask;
+        }
+
         #endregion
 
         private readonly struct TestEvent
         {
             public readonly int Value;
             public TestEvent(int value) => Value = value;
-        }
-
-        private readonly struct TestEvent2
+        }        private readonly struct TestEvent2
         {
             public readonly int Value;
             public TestEvent2(int value) => Value = value;
@@ -909,6 +969,28 @@ namespace Test
         private sealed class TestStatOwner : IStatOwner
         {
             public StatContainer GetStatContainer() => null;
+        }
+
+        private sealed class TestDamageable : IDamageable
+        {
+            public string EntityId { get; }
+            public StatContainer Container { get; }
+            public int DeathCount;
+            public DamageInfo LastDeathInfo;
+
+            public TestDamageable(string id)
+            {
+                EntityId = id;
+                Container = new StatContainer();
+            }
+
+            public StatContainer GetStatContainer() => Container;
+
+            public void OnDeath(DamageInfo info)
+            {
+                DeathCount++;
+                LastDeathInfo = info;
+            }
         }
     }
 }

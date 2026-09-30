@@ -2,9 +2,11 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Combat;
 using Components;
 using Core;
 using Logs;
+using Numerical;
 
 namespace Entities
 {
@@ -18,7 +20,7 @@ namespace Entities
     /// 游戏实体基类 - 管理纯逻辑组件
     /// 2D俯视角游戏专用
     /// </summary>
-    public partial class CharacterEntity : CharacterBody2D
+    public partial class CharacterEntity : CharacterBody2D, IDamageable
     {
         #region 实体属性
 
@@ -547,6 +549,16 @@ namespace Entities
             IsDestroyed = true;
             QueueFree();
         }
+
+        /// <summary>
+        /// IDamageable:属性容器(基类默认无,子类装配数值后重写)
+        /// </summary>
+        public virtual StatContainer GetStatContainer() => null;
+
+        /// <summary>
+        /// IDamageable:死亡回调(默认销毁实体;Player 等可重写为状态切换)
+        /// </summary>
+        public virtual void OnDeath(DamageInfo info) => Destroy();
 
         #endregion
     }

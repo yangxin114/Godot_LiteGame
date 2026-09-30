@@ -243,13 +243,25 @@ namespace Characters
 
 		#region 属性系统接口
 
-		public StatContainer GetStatContainer()
+		public override StatContainer GetStatContainer()
 		{
 			return _statsManager.statContainer;
 		}
 
 		// ISkillOwner:技能持有者适配
 		public Godot.Node2D GetNode2D() => this;
+
+		#endregion
+
+		#region 死亡处理
+
+		/// <summary>
+		/// 玩家死亡不销毁实体,切到 Dead 状态(表现层后续处理)
+		/// </summary>
+		public override void OnDeath(Combat.DamageInfo info)
+		{
+			SetState("Dead");
+		}
 
 		#endregion
 
