@@ -243,6 +243,9 @@ namespace Entities
             // 技能持有者的冷却在任何清理早退前清除(幂等;不只在 Destroy 路径清理)
             if (this is Skills.ISkillOwner skillOwner) Skills.CooldownService.Instance.Clear(skillOwner);
 
+            // 状态效果清理(限时 Buff 修饰器到期还原/DoT/HoT 挂载,幂等)
+            Combat.StatusService.Instance.ClearAll(this);
+
             // 组件清理恰好一次:清理完成标记与 IsDestroyed 分离,
             // 普通 QueueFree / Destroy 后 QueueFree / 重复 Destroy 三条路径统一在此收尾
             if (_cleanupDone) return;

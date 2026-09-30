@@ -13,7 +13,7 @@ namespace Test
 {
     /// <summary>
     /// FoundationTest:地基服务 headless 自检。
-    /// 同进程完整跑两轮,每轮 11 个小节:启动/时间/暂停集成/随机/事件/实体/生命周期/冷却/Modifier/数值缓存/局边界。
+    /// 同进程完整跑两轮,每轮 14 个小节:启动/时间/暂停集成/随机/事件/实体/生命周期/冷却/Modifier/数值缓存/局边界/物理时钟/伤害/状态。
     /// 手动推进时间的小节关闭 GameRoot 自动 Process,finally 恢复;结束前恢复 Paused/TimeScale,确认清理完成后才打印 PASS。
     /// 运行方式:godot --headless res://Scenes/FoundationTest.tscn --quit-after 240。
     /// </summary>
@@ -70,6 +70,7 @@ namespace Test
             await Section("局边界", S11_RoundBoundary);
             await Section("物理时钟", S12_PhysicsClock);
             await Section("伤害", S13_Damage);
+            await Section("状态", S14_Status);
         }
 
         private async Task Section(string name, Func<Task> body)
@@ -162,6 +163,23 @@ namespace Test
 
         /// <summary>以共享 ModifierDef 创建实例;叠加/唯一性规则按 Def 实例身份判定,复用规则必须传同一 def</summary>
         private static ModifierInstance NewMod(ModifierDef def) => new ModifierInstance { Def = def };
+
+        /// <summary>构造状态效果定义(tick&lt;=0 表示非周期效果)</summary>
+        private static StatusEffectData NewStatusDef(string id, StatusEffectType type, float power = 0f,
+            float duration = 0f, float tick = 0f, int maxStacks = 1, string statId = "", bool usePercent = false)
+        {
+            return new StatusEffectData
+            {
+                EffectId = id,
+                EffectType = type,
+                Power = power,
+                Duration = duration,
+                TickInterval = tick,
+                MaxStacks = maxStacks,
+                StatId = statId,
+                UsePercent = usePercent
+            };
+        }
 
         /// <summary>测量 body 在预热后 10000 次执行的托管分配字节数</summary>
         private static long MeasureAlloc(Action body)
@@ -948,6 +966,129 @@ namespace Test
             return Task.CompletedTask;
         }
 
+        private Task S14_Status()
+        {
+            var time = TimeService.Instance;
+            var status = StatusService.Instance;
+            var dmg = DamageService.Instance;
+            var healthDef = StatDefDataLoader.Instance.GetStatDefById(StatDefDataLoader.CurrentHealth);
+            var maxDef = StatDefDataLoader.Instance.GetStatDefById(StatDefDataLoader.MaxHealth);
+            var speedDef = StatDefDataLoader.Instance.GetStatDefById(StatDefDataLoader.MoveSpeed);
+            Check("状态数值定义就绪", healthDef != null && maxDef != null && speedDef != null);
+
+            SetAutoProcess(false);
+            try
+            {
+                time.Reset();
+                status.Reset();
+                dmg.Reset();
+                // 模拟 GameRoot:先推进服务时钟,再泵状态层
+                void Advance(double dt)
+                {
+                    time.Tick(dt);
+                    status.Update(time.Now);
+                }
+
+                // 限时 Buff:+10 move_speed 2s → 到期主动移除还原
+                var src = new TestStatusSource();
+                var buffTarget = new TestDamageable("buff_target");
+                buffTarget.Container.SetBase(speedDef, 100f);
+                var buffDef = NewStatusDef("buff_speed", StatusEffectType.StatModifier,
+                    power: 10f, duration: 2f, statId: StatDefDataLoader.MoveSpeed);
+                status.Apply(buffTarget, buffDef, src);
+                Check("Buff 应用后生效", Math.Abs(buffTarget.Container.Get(speedDef) - 110f) < 0.001f);
+                Advance(1.0);
+                Check("Buff 未到期保持", Math.Abs(buffTarget.Container.Get(speedDef) - 110f) < 0.001f);
+                Advance(1.0);
+                Check("Buff 恰好到期边界还原", Math.Abs(buffTarget.Container.Get(speedDef) - 100f) < 0.001f);
+
+                // 永久 Buff:Duration=0 不过期
+                var permDef = NewStatusDef("buff_perm", StatusEffectType.StatModifier,
+                    power: 5f, duration: 0f, statId: StatDefDataLoader.MoveSpeed);
+                status.Apply(buffTarget, permDef, src);
+                Advance(1000.0);
+                Check("永久 Buff 不过期", Math.Abs(buffTarget.Container.Get(speedDef) - 105f) < 0.001f);
+                status.ClearAll(buffTarget);
+                Check("ClearAll 移除永久 Buff", Math.Abs(buffTarget.Container.Get(speedDef) - 100f) < 0.001f);
+
+                // 重复应用:同 Id+Target+Source 刷新时长/叠层
+                var refreshTarget = new TestDamageable("refresh_target");
+                refreshTarget.Container.SetBase(speedDef, 100f);
+                var refreshDef = NewStatusDef("buff_refresh", StatusEffectType.StatModifier,
+                    power: 10f, duration: 2f, maxStacks: 3, statId: StatDefDataLoader.MoveSpeed);
+                var r1 = status.Apply(refreshTarget, refreshDef, src);
+                Advance(0.5);
+                var r2 = status.Apply(refreshTarget, refreshDef, src);
+                Check("重复应用返回同实例", ReferenceEquals(r1, r2));
+                Check("重复应用叠层+1", r1.Stacks == 2);
+                Advance(1.4); // now=1.9,刷新后到期 2.5 → 仍生效
+                Check("重复应用刷新时长", Math.Abs(refreshTarget.Container.Get(speedDef) - 110f) < 0.001f);
+                Advance(0.7); // now=2.6 → 到期
+                Check("刷新后到期还原", Math.Abs(refreshTarget.Container.Get(speedDef) - 100f) < 0.001f);
+                var r3 = status.Apply(refreshTarget, refreshDef, src);
+                Check("到期后重应用为新实例", !ReferenceEquals(r1, r3) && r3.Stacks == 1);
+
+                // MaxStacks 上限
+                var capDef = NewStatusDef("buff_cap", StatusEffectType.StatModifier,
+                    power: 1f, duration: 10f, maxStacks: 2, statId: StatDefDataLoader.MoveSpeed);
+                var c1 = status.Apply(refreshTarget, capDef, src);
+                var c2 = status.Apply(refreshTarget, capDef, src);
+                var c3 = status.Apply(refreshTarget, capDef, src);
+                Check("叠层上限 MaxStacks",
+                    ReferenceEquals(c1, c2) && ReferenceEquals(c2, c3) && c1.Stacks == 2);
+
+                // DoT:Power 5 / Tick 1s / 3s → 恰好 3 tick 共 15(含到期边界 tick)
+                var dotTarget = new TestDamageable("dot_target");
+                dotTarget.Container.SetBase(healthDef, 100f);
+                dotTarget.Container.SetBase(maxDef, 100f);
+                var dotDef = NewStatusDef("dot_burn", StatusEffectType.DamageOverTime,
+                    power: 5f, duration: 3f, tick: 1f);
+                status.Apply(dotTarget, dotDef, src, "Fire");
+                Advance(1.0);
+                Advance(1.0);
+                Advance(1.0);
+                Check("DoT 恰好 3 tick 共 15", Math.Abs(dotTarget.Container.Get(healthDef) - 85f) < 0.001f);
+                Advance(1.0);
+                Check("DoT 到期后不再 tick", Math.Abs(dotTarget.Container.Get(healthDef) - 85f) < 0.001f);
+                Check("DoT 未致死目标存活", !dmg.IsDead(dotTarget));
+
+                // HoT:Power 5 / Tick 1s / 2s → 恰好 2 tick 治疗 10
+                var hotTarget = new TestDamageable("hot_target");
+                hotTarget.Container.SetBase(healthDef, 50f);
+                hotTarget.Container.SetBase(maxDef, 100f);
+                var hotDef = NewStatusDef("hot_regen", StatusEffectType.HealOverTime,
+                    power: 5f, duration: 2f, tick: 1f);
+                status.Apply(hotTarget, hotDef, src);
+                Advance(1.0);
+                Advance(1.0);
+                Check("HoT 恰好 2 tick 治疗 10", Math.Abs(hotTarget.Container.Get(healthDef) - 60f) < 0.001f);
+                Advance(1.0);
+                Check("HoT 到期后不再 tick", Math.Abs(hotTarget.Container.Get(healthDef) - 60f) < 0.001f);
+
+                // 不同来源同效果叠加;Reset 清空全部并移除已挂修饰器
+                var multiTarget = new TestDamageable("multi_target");
+                multiTarget.Container.SetBase(speedDef, 100f);
+                var multiDef = NewStatusDef("buff_multi", StatusEffectType.StatModifier,
+                    power: 10f, duration: 10f, statId: StatDefDataLoader.MoveSpeed);
+                status.Apply(multiTarget, multiDef, src);
+                status.Apply(multiTarget, multiDef, new TestStatusSource());
+                Check("不同来源同效果叠加", Math.Abs(multiTarget.Container.Get(speedDef) - 120f) < 0.001f);
+                status.Reset();
+                Check("Reset 后已挂修饰器移除", Math.Abs(multiTarget.Container.Get(speedDef) - 100f) < 0.001f);
+                var after = status.Apply(multiTarget, multiDef, src);
+                Check("Reset 后重应用为新实例", after.Stacks == 1);
+                status.ClearAll(multiTarget);
+            }
+            finally
+            {
+                time.Reset();
+                status.Reset();
+                dmg.Reset();
+                SetAutoProcess(true);
+            }
+            return Task.CompletedTask;
+        }
+
         #endregion
 
         private readonly struct TestEvent
@@ -968,6 +1109,12 @@ namespace Test
 
         private sealed class TestStatOwner : IStatOwner
         {
+            public StatContainer GetStatContainer() => null;
+        }
+
+        private sealed class TestStatusSource : ISkillOwner, IStatOwner
+        {
+            public Node2D GetNode2D() => null;
             public StatContainer GetStatContainer() => null;
         }
 

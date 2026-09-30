@@ -435,6 +435,16 @@ namespace Skills
         /// 对于周期性效果，每次触发的时间间隔
         /// </summary>
         [Export] public float TickInterval { get; set; } = 1f;
+
+        /// <summary>
+        /// StatModifier 目标属性 StatDef id(空=无属性修饰)
+        /// </summary>
+        [Export] public string StatId { get; set; } = "";
+
+        /// <summary>
+        /// StatModifier 是否按百分比(Increased);false=Flat 加算
+        /// </summary>
+        [Export] public bool UsePercent { get; set; } = false;
     }
 
     /// <summary>

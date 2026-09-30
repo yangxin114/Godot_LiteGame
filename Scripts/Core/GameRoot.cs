@@ -74,6 +74,8 @@ namespace Core
             _engineTimeScaleReported = false;
             // ProcessMode=Always 保证树暂停时仍泵入未缩放时间;游戏时间按 SceneTree.Paused 冻结
             Time.Tick(delta, GetTree().Paused);
+            // 状态层泵:服务时钟推进后结算到期/DoT/HoT;暂停时 Now 冻结,状态自然停走
+            Combat.StatusService.Instance.Update(Time.Now);
         }
 
         public override void _PhysicsProcess(double delta)
@@ -110,6 +112,7 @@ namespace Core
             Time.Reset();
             Random.Reset();
             Combat.DamageService.Instance.Reset();
+            Combat.StatusService.Instance.Reset();
             _engineTimeScaleFault = false;
             _engineTimeScaleReported = false;
         }
