@@ -40,3 +40,8 @@ bin/
 Thumbs.db
 # Superpowers worktrees
 .worktrees/
+
+# Local tool/agent config and generated experiments
+.qoder/
+.superpowers/
+.gpt-test/
