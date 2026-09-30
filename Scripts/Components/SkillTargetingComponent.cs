@@ -67,7 +67,9 @@ namespace Components
 
         private List<CharacterEntity> _detectedTargets = new();
         private List<CharacterEntity> _validTargets = new();
-        private Timer _updateTimer;
+
+        /// <summary>下次扫描的服务时钟时刻(Now 基准,每 0.1s 扫描一次)</summary>
+        private double _nextScanTime = 0d;
 
         #endregion
 
@@ -95,7 +97,6 @@ namespace Components
         public override void Initialize(CharacterEntity entity)
         {
             base.Initialize(entity);
-            SetupUpdateTimer();
             InitializePriorityWeights();
             Logger2.Info("SkillTargetingComponent: 目标选择组件初始化完成");
         }
@@ -103,13 +104,13 @@ namespace Components
         public override void Update(float delta)
         {
             if (!IsEnabled) return;
-            
-            // 定期更新目标列表
-            if (_updateTimer.IsStopped())
-            {
-                _updateTimer.Start(0.1f); // 每0.1秒更新一次
-                UpdateTargetDetection();
-            }
+
+            // 周期扫描走服务时钟:未到扫描时刻早退,不依赖渲染帧
+            double now = TimeService.Instance.Now;
+            if (now < _nextScanTime) return;
+
+            UpdateTargetDetection();
+            _nextScanTime = now + 0.1;
         }
 
         public override void Cleanup()
@@ -118,23 +119,13 @@ namespace Components
             _detectedTargets.Clear();
             _validTargets.Clear();
             CustomFilters.Clear();
-            _updateTimer?.QueueFree();
+            _nextScanTime = 0d;
             Logger2.Info("SkillTargetingComponent: 目标选择组件清理完成");
         }
 
         #endregion
 
         #region 初始化
-
-        /// <summary>
-        /// 设置更新计时器
-        /// </summary>
-        private void SetupUpdateTimer()
-        {
-            _updateTimer = new Timer();
-            _updateTimer.OneShot = true;
-            Entity.AddChild(_updateTimer);
-        }
 
         /// <summary>
         /// 初始化优先级权重

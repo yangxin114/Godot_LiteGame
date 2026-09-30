@@ -19,7 +19,10 @@ namespace Projectiles
         private Player _player;
         private ProjectileSpawnerComponent _spawner;
         private Label _statusLabel;
-        private Timer _autoFireTimer;
+
+        /// <summary>自动发射开关与下次发射的服务时钟时刻</summary>
+        private bool _autoFire = false;
+        private double _nextAutoFireTime = 0d;
 
         #endregion
 
@@ -30,7 +33,6 @@ namespace Projectiles
             SetupPlayer();
             SetupSpawner();
             SetupUI();
-            SetupAutoFire();
             
             Logger2.Info("ProjectileUsageExample: 示例场景初始化完成");
         }
@@ -39,6 +41,7 @@ namespace Projectiles
         {
             UpdateStatusDisplay();
             HandleInput();
+            UpdateAutoFire();
         }
 
         #endregion
@@ -116,18 +119,6 @@ namespace Projectiles
             instructionLabel.AddThemeFontSizeOverride("font_size", 14);
             instructionLabel.AddThemeColorOverride("font_color", Colors.Yellow);
             AddChild(instructionLabel);
-        }
-
-        /// <summary>
-        /// 设置自动发射
-        /// </summary>
-        private void SetupAutoFire()
-        {
-            _autoFireTimer = new Timer();
-            _autoFireTimer.WaitTime = 0.5f;
-            _autoFireTimer.OneShot = false;
-            _autoFireTimer.Timeout += OnAutoFireTimeout;
-            AddChild(_autoFireTimer);
         }
 
         #endregion
@@ -274,16 +265,9 @@ namespace Projectiles
             // 自动连续发射切换
             if (Input.IsKeyPressed(Key.Space))
             {
-                if (_autoFireTimer.IsStopped())
-                {
-                    _autoFireTimer.Start();
-                    Logger2.Info("ProjectileUsageExample: 开始自动发射");
-                }
-                else
-                {
-                    _autoFireTimer.Stop();
-                    Logger2.Info("ProjectileUsageExample: 停止自动发射");
-                }
+                _autoFire = !_autoFire;
+                _nextAutoFireTime = TimeService.Instance.Now + 0.5;
+                Logger2.Info($"ProjectileUsageExample: {(_autoFire ? "开始" : "停止")}自动发射");
             }
 
             // 重置场景
@@ -291,6 +275,20 @@ namespace Projectiles
             {
                 GetTree().ReloadCurrentScene();
             }
+        }
+
+        /// <summary>
+        /// 自动发射(服务时钟节拍,演示路径;不接顿帧断言)
+        /// </summary>
+        private void UpdateAutoFire()
+        {
+            if (!_autoFire) return;
+
+            double now = TimeService.Instance.Now;
+            if (now < _nextAutoFireTime) return;
+
+            _nextAutoFireTime = now + 0.5;
+            OnAutoFireTimeout();
         }
 
         /// <summary>

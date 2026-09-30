@@ -48,9 +48,9 @@ namespace Components
         public ProjectileData CurrentProjectileData { get; private set; }
 
         /// <summary>
-        /// 是否正在发射中
+        /// 是否正在发射中(存在未到发射时刻的排队项)
         /// </summary>
-        public bool IsSpawning { get; private set; } = false;
+        public bool IsSpawning => _pendingSpawns.Count > 0;
 
         #endregion
 
@@ -59,8 +59,12 @@ namespace Components
         private Node2D _spawnPoint;
         private Dictionary<string, Queue<Node2D>> _projectilePools = new();
         private List<Node2D> _activeProjectiles = new();
-        private Timer _spawnTimer;
-        private int _currentSpawnIndex = 0;
+
+        /// <summary>按服务时钟排队的待发射项(Spread/Volley/Rain 的间隔发射)</summary>
+        private Queue<PendingSpawn> _pendingSpawns = new();
+
+        /// <summary>发射序列进行中标记(队列清空时触发一次 OnSpawnComplete)</summary>
+        private bool _sequenceActive = false;
 
         #endregion
 
@@ -91,7 +95,6 @@ namespace Components
             
             SetupSpawnPoint();
             InitializePools();
-            SetupTimer();
             
             Logger2.Info("ProjectileSpawnerComponent: 初始化完成");
         }
@@ -100,6 +103,7 @@ namespace Components
         {
             if (!IsEnabled) return;
             
+            DrainDueSpawns();
             UpdateActiveProjectiles(delta);
         }
 
@@ -110,6 +114,8 @@ namespace Components
             ClearAllProjectiles();
             _projectilePools.Clear();
             _activeProjectiles.Clear();
+            _pendingSpawns.Clear();
+            _sequenceActive = false;
             
             Logger2.Info("ProjectileSpawnerComponent: 清理完成");
         }
@@ -202,17 +208,6 @@ namespace Components
             return null;
         }
 
-        /// <summary>
-        /// 设置发射计时器
-        /// </summary>
-        private void SetupTimer()
-        {
-            _spawnTimer = new Timer();
-            _spawnTimer.OneShot = true;
-            _spawnTimer.Timeout += OnSpawnTimerTimeout;
-            Entity.AddChild(_spawnTimer);
-        }
-
         #endregion
 
         #region 公共接口
@@ -235,7 +230,7 @@ namespace Components
         }
 
         /// <summary>
-        /// 发射投射物
+        /// 发射当前投射物
         /// </summary>
         public bool SpawnProjectile(Vector2? targetPosition = null, Vector2? direction = null)
         {
@@ -251,7 +246,7 @@ namespace Components
                 return false;
             }
 
-            return SpawnProjectileAsync(CurrentProjectileData, targetPosition, direction).Result;
+            return SpawnProjectileData(CurrentProjectileData, targetPosition, direction);
         }
 
         /// <summary>
@@ -266,13 +261,13 @@ namespace Components
                 return false;
             }
 
-            return SpawnProjectileAsync(data, targetPosition, direction).Result;
+            return SpawnProjectileData(data, targetPosition, direction);
         }
 
         /// <summary>
-        /// 异步发射投射物（核心方法）
+        /// 按模式同步发起发射(核心方法;间隔发射走 _pendingSpawns 队列)
         /// </summary>
-        private async System.Threading.Tasks.Task<bool> SpawnProjectileAsync(ProjectileData data, Vector2? targetPosition = null, Vector2? direction = null)
+        private bool SpawnProjectileData(ProjectileData data, Vector2? targetPosition = null, Vector2? direction = null)
         {
             if (!data.IsValid())
             {
@@ -289,7 +284,7 @@ namespace Components
                     return SpawnSingleProjectile(data, spawnParams);
                     
                 case SpawnPattern.Spread:
-                    return await SpawnSpreadProjectiles(data, spawnParams);
+                    return SpawnSpreadProjectiles(data, spawnParams);
                     
                 case SpawnPattern.Circle:
                     return SpawnCircleProjectiles(data, spawnParams);
@@ -301,7 +296,7 @@ namespace Components
                     return SpawnVolleyProjectiles(data, spawnParams);
                     
                 case SpawnPattern.Rain:
-                    return await SpawnRainProjectiles(data, spawnParams);
+                    return SpawnRainProjectiles(data, spawnParams);
                     
                 default:
                     return SpawnSingleProjectile(data, spawnParams);
@@ -337,34 +332,24 @@ namespace Components
         /// <summary>
         /// 散射模式
         /// </summary>
-        private async System.Threading.Tasks.Task<bool> SpawnSpreadProjectiles(ProjectileData data, SpawnParameters parameters)
+        private bool SpawnSpreadProjectiles(ProjectileData data, SpawnParameters parameters)
         {
-            IsSpawning = true;
-            _currentSpawnIndex = 0;
+            _sequenceActive = true;
+            double now = TimeService.Instance.Now;
             
             for (int i = 0; i < data.SpawnCount; i++)
             {
                 var spreadAngle = data.GetRandomSpread();
                 var spreadDirection = parameters.Direction.Rotated(spreadAngle);
                 
-                if (data.SpawnInterval > 0 && i > 0)
-                {
-                    // 延迟发射
-                    _spawnTimer.Start(data.SpawnInterval * i);
-                    await _spawnTimer.ToSignal(_spawnTimer, "timeout");
-                }
-                
-                SpawnSingleProjectile(data, new SpawnParameters
+                EnqueuePendingSpawn(data, new SpawnParameters
                 {
                     StartPosition = parameters.StartPosition,
                     Direction = spreadDirection
-                });
-                
-                _currentSpawnIndex++;
+                }, now + data.SpawnInterval * i);
             }
             
-            IsSpawning = false;
-            OnSpawnComplete?.Invoke();
+            DrainDueSpawns();
             return true;
         }
 
@@ -373,8 +358,6 @@ namespace Components
         /// </summary>
         private bool SpawnCircleProjectiles(ProjectileData data, SpawnParameters parameters)
         {
-            IsSpawning = true;
-            
             float angleStep = 2 * Mathf.Pi / data.SpawnCount;
             
             for (int i = 0; i < data.SpawnCount; i++)
@@ -389,7 +372,6 @@ namespace Components
                 });
             }
             
-            IsSpawning = false;
             OnSpawnComplete?.Invoke();
             return true;
         }
@@ -399,8 +381,6 @@ namespace Components
         /// </summary>
         private bool SpawnConeProjectiles(ProjectileData data, SpawnParameters parameters)
         {
-            IsSpawning = true;
-            
             float coneAngle = Mathf.DegToRad(data.SpreadAngle);
             float angleStep = coneAngle / Mathf.Max(1, data.SpawnCount - 1);
             float startAngle = -coneAngle / 2;
@@ -417,43 +397,42 @@ namespace Components
                 });
             }
             
-            IsSpawning = false;
             OnSpawnComplete?.Invoke();
             return true;
         }
 
         /// <summary>
-        /// 齐射模式
+        /// 齐射模式(与散射相同,按 SpawnInterval 排队)
         /// </summary>
         private bool SpawnVolleyProjectiles(ProjectileData data, SpawnParameters parameters)
         {
-            // 类似散射，但同时发射所有投射物
-            IsSpawning = true;
+            _sequenceActive = true;
+            double now = TimeService.Instance.Now;
             
             for (int i = 0; i < data.SpawnCount; i++)
             {
                 var spreadAngle = data.GetRandomSpread();
                 var spreadDirection = parameters.Direction.Rotated(spreadAngle);
                 
-                SpawnSingleProjectile(data, new SpawnParameters
+                EnqueuePendingSpawn(data, new SpawnParameters
                 {
                     StartPosition = parameters.StartPosition,
                     Direction = spreadDirection
-                });
+                }, now + data.SpawnInterval * i);
             }
             
-            IsSpawning = false;
-            OnSpawnComplete?.Invoke();
+            DrainDueSpawns();
             return true;
         }
 
         /// <summary>
         /// 雨点式发射
         /// </summary>
-        private async System.Threading.Tasks.Task<bool> SpawnRainProjectiles(ProjectileData data, SpawnParameters parameters)
+        private bool SpawnRainProjectiles(ProjectileData data, SpawnParameters parameters)
         {
             // 从上方随机位置发射
-            IsSpawning = true;
+            _sequenceActive = true;
+            double now = TimeService.Instance.Now;
             
             var spawnArea = new Rect2(-200, -300, 400, 100); // 随机生成区域
             
@@ -463,22 +442,47 @@ namespace Components
                 var startPosition = new Vector2(randomX, spawnArea.Position.Y);
                 var rainDirection = Vector2.Down;
                 
-                if (data.SpawnInterval > 0)
-                {
-                    _spawnTimer.Start(data.SpawnInterval * i);
-                    await _spawnTimer.ToSignal(_spawnTimer, "timeout");
-                }
-                
-                SpawnSingleProjectile(data, new SpawnParameters
+                EnqueuePendingSpawn(data, new SpawnParameters
                 {
                     StartPosition = startPosition,
                     Direction = rainDirection
-                });
+                }, now + data.SpawnInterval * i);
             }
             
-            IsSpawning = false;
-            OnSpawnComplete?.Invoke();
+            DrainDueSpawns();
             return true;
+        }
+
+        /// <summary>
+        /// 排队一次发射(服务时钟时刻触发)
+        /// </summary>
+        private void EnqueuePendingSpawn(ProjectileData data, SpawnParameters parameters, double fireTime)
+        {
+            _pendingSpawns.Enqueue(new PendingSpawn
+            {
+                FireTime = fireTime,
+                Data = data,
+                Params = parameters
+            });
+        }
+
+        /// <summary>
+        /// 发射所有已到时刻的排队项;队列清空且序列激活时触发一次 OnSpawnComplete
+        /// </summary>
+        private void DrainDueSpawns()
+        {
+            double now = TimeService.Instance.Now;
+            while (_pendingSpawns.Count > 0 && _pendingSpawns.Peek().FireTime <= now)
+            {
+                var pending = _pendingSpawns.Dequeue();
+                SpawnSingleProjectile(pending.Data, pending.Params);
+            }
+
+            if (_sequenceActive && _pendingSpawns.Count == 0)
+            {
+                _sequenceActive = false;
+                OnSpawnComplete?.Invoke();
+            }
         }
 
         #endregion
@@ -655,18 +659,20 @@ namespace Components
             return parameters;
         }
 
-        /// <summary>
-        /// 计时器超时回调
-        /// </summary>
-        private void OnSpawnTimerTimeout()
-        {
-            // 计时器超时处理
-        }
-
         #endregion
     }
 
     #region 数据结构
+
+    /// <summary>
+    /// 待发射队列项(服务时钟 FireTime 到期时发射)
+    /// </summary>
+    internal struct PendingSpawn
+    {
+        public double FireTime;
+        public ProjectileData Data;
+        public SpawnParameters Params;
+    }
 
     /// <summary>
     /// 发射参数结构
