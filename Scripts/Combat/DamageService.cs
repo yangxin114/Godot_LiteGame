@@ -16,7 +16,8 @@ namespace Combat
 
     /// <summary>
     /// DamageService:唯一伤害/治疗入口(纯 C# 单例,Godot 无关)。
-    /// 生命读写仅经 current_health SetBase(唯一写入点);死亡判定一次、DeathEvent 恰好一次;
+    /// 生命读写在本服务内经 current_health SetBase(伤害/治疗路径);成长路径另由
+    /// Player.ApplyGrowth 在升级回血时写 current_health;死亡判定一次、DeathEvent 恰好一次;
     /// 死亡后伤害与治疗均 no-op。局边界由 GameRoot.Reset 调用 Reset 清空死亡集合。
     /// </summary>
     public class DamageService

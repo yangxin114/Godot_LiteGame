@@ -226,6 +226,7 @@ namespace Characters
 					continue;
 				}
 				spawner.ProjectileDatas.Add(data);
+				spawner.EnsurePool(data);
 			}
 		}
 

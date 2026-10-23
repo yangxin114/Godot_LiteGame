@@ -148,7 +148,7 @@ namespace Components
         {
             foreach (var projectileData in ProjectileDatas)
             {
-                if (projectileData.IsValid())
+                if (projectileData.IsValid() && !_projectilePools.ContainsKey(projectileData.ProjectileId))
                 {
                     InitializePoolForProjectile(projectileData);
                 }
@@ -175,6 +175,23 @@ namespace Components
             
             _projectilePools[data.ProjectileId] = pool;
             Logger2.Debug($"ProjectileSpawnerComponent: 初始化对象池 {data.Name} (数量: {pool.Count})");
+        }
+
+        /// <summary>
+        /// 确保指定投射物已建池(初始化后新增的投射物数据调用;已建池或组件未初始化则跳过)。
+        /// 未初始化时跳过:此时 Entity 尚未注入,建池交给随后的 InitializePools(其按 id 幂等跳过)。
+        /// </summary>
+        public void EnsurePool(ProjectileData data)
+        {
+            if (!IsInitialized || Entity == null)
+            {
+                return;
+            }
+            if (data == null || !data.IsValid() || _projectilePools.ContainsKey(data.ProjectileId))
+            {
+                return;
+            }
+            InitializePoolForProjectile(data);
         }
 
         /// <summary>
