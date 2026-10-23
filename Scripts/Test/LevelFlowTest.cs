@@ -46,6 +46,7 @@ namespace Test
                 await L0_ConfigParsing();
                 await L2_ExitDoor();
                 await L1_StartRun();
+                await L3_AdvanceChain();
             }
             catch (Exception ex)
             {
@@ -180,6 +181,60 @@ namespace Test
             Check("L1 场景切换到 Lvl1",
                 SceneManager.Instance.GetCurrentScenePath() == "res://Scenes/Lvl1.tscn");
             Check("L1 关卡开始事件", startedIndex == 0);
+        }
+
+        private async Task L3_AdvanceChain()
+        {
+            Logger2.Info("LevelFlowTest: -- section L3 清波推进 --");
+            var lm = LevelManager.Instance;
+            var root = GetTree().CurrentScene;
+            var spawner = FindRecursive<WaveSpawner>(root);
+            Check("L3 找到 WaveSpawner", spawner != null);
+            if (spawner == null) return;
+
+            int clearedIndex = -1;
+            lm.LevelCleared += i => clearedIndex = i;
+
+            // 清空全部波次:循环杀敌直到 AllWavesCleared
+            int safety = 0;
+            while (!spawner.IsFinished && safety++ < 600)
+            {
+                foreach (var e in EntityService.Instance.AllInRange(
+                    FactionType.Enemy, Vector2.Zero, float.MaxValue))
+                {
+                    if (!DamageService.Instance.IsDead(e))
+                        DamageService.Instance.ApplyDamage(e, new DamageInfo(99999f, "Physical"));
+                }
+                await PhysicsFrames(10);
+            }
+            Check("L3 全波次清空", spawner.IsFinished);
+            await PhysicsFrames(6);
+            Check("L3 清波事件", clearedIndex == 0);
+            Check("L3 出口解锁", lm.State == LevelManager.LevelFlowState.LevelCleared
+                && FindRecursive<ExitDoor>(GetTree().CurrentScene)?.IsUnlocked == true);
+
+            // 玩家走进出口 → 推进到 Lvl2
+            var players = EntityService.Instance.AllInRange(FactionType.Player, Vector2.Zero, float.MaxValue);
+            Check("L3 玩家存在", players.Count > 0);
+            if (players.Count == 0) return;
+            var door = FindRecursive<ExitDoor>(GetTree().CurrentScene);
+            players[0].GlobalPosition = door.GlobalPosition;
+            await PhysicsFrames(12);
+
+            Check("L3 推进到 Lvl2", lm.CurrentLevelIndex == 1
+                && lm.State == LevelManager.LevelFlowState.Running
+                && SceneManager.Instance.GetCurrentScenePath() == "res://Scenes/Lvl2.tscn");
+        }
+
+        private static T FindRecursive<T>(Node root) where T : Node
+        {
+            if (root is T match) return match;
+            foreach (Node child in root.GetChildren())
+            {
+                var found = FindRecursive<T>(child);
+                if (found != null) return found;
+            }
+            return null;
         }
     }
 }

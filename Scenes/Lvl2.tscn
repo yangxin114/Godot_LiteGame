@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://d4ji8qy12l670" path="res://Scenes/CameraFollow.cs" id="5_k7aja"]
 [ext_resource type="Script" path="res://Scripts/Scenes/WaveSpawner.cs" id="20_wavespawner"]
 [ext_resource type="Resource" path="res://Data/Levels/Lvl2Waves.tres" id="21_wavedata"]
+[ext_resource type="PackedScene" path="res://Scenes/ExitDoor.tscn" id="22_exitdoor"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_k7aja"]
 texture = ExtResource("4_ywfrw")
@@ -578,3 +579,6 @@ position = Vector2(240, 840)
 
 [node name="SpawnPoint4" type="Marker2D" parent="WaveSpawner"]
 position = Vector2(1680, 840)
+
+[node name="ExitDoor" parent="." instance=ExtResource("22_exitdoor")]
+position = Vector2(1760, 540)
