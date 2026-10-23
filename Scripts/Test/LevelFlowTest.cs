@@ -45,6 +45,7 @@ namespace Test
                 Skills.SkillModules.Bootstrap();
                 await L0_ConfigParsing();
                 await L2_ExitDoor();
+                await L1_StartRun();
             }
             catch (Exception ex)
             {
@@ -74,9 +75,8 @@ namespace Test
         private async Task Teardown()
         {
             // 回主菜单:场景切换回收关卡实体,并让 LevelManager 回到 Idle
-            // Task 3 恢复
-            // if (LevelManager.Instance != null)
-            //     await LevelManager.Instance.BackToMenu();
+            if (LevelManager.Instance != null)
+                await LevelManager.Instance.BackToMenu();
             for (int i = 0; i < 120 && EntityService.Instance.Count != 0; i++)
                 await PhysicsFrames(2);
             if (EntityService.Instance.Count != 0)
@@ -160,6 +160,26 @@ namespace Test
             player.QueueFree();
             door.QueueFree();
             await PhysicsFrames(2);
+        }
+
+        private async Task L1_StartRun()
+        {
+            Logger2.Info("LevelFlowTest: -- section L1 开局 --");
+            var lm = LevelManager.Instance;
+            Check("L1 LevelManager 就绪", lm != null);
+            if (lm == null) return;
+            lm.TransitionDuration = 0f;
+
+            int startedIndex = -1;
+            lm.LevelStarted += i => startedIndex = i;
+            await lm.StartRun();
+            await PhysicsFrames(4);
+
+            Check("L1 开局状态", lm.State == LevelManager.LevelFlowState.Running);
+            Check("L1 关卡下标", lm.CurrentLevelIndex == 0);
+            Check("L1 场景切换到 Lvl1",
+                SceneManager.Instance.GetCurrentScenePath() == "res://Scenes/Lvl1.tscn");
+            Check("L1 关卡开始事件", startedIndex == 0);
         }
     }
 }

@@ -29,6 +29,14 @@ public partial class AutoLoadStart : Node
 			GetTree().Root.CallDeferred("add_child", sm);
 		}
 
+		// 初始化 LevelManager（关卡推进状态机,常驻根节点）
+		if (Scenes.LevelManager.Instance == null)
+		{
+			var lm = new Scenes.LevelManager();
+			lm.Name = "LevelManager";
+			GetTree().Root.CallDeferred("add_child", lm);
+		}
+
 		// 这里可以加入其它启动初始化逻辑
 	}
 
