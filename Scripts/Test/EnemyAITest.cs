@@ -141,8 +141,11 @@ namespace Test
             Check("A1 AI 组件挂载", enemy.GetComponent<EnemyAIComponent>() != null);
 
             var sprite = enemy.GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
-            Check("A1 帧资源加载(idle/dead 可用)", sprite != null
+            Check("A1 帧资源加载(五动画契约)", sprite != null
                 && sprite.SpriteFrames.HasAnimation("idle")
+                && sprite.SpriteFrames.HasAnimation("walk")
+                && sprite.SpriteFrames.HasAnimation("attack1")
+                && sprite.SpriteFrames.HasAnimation("hurt")
                 && sprite.SpriteFrames.HasAnimation("dead"));
 
             // 泄漏修复:不释放会残留到后续小节,AI 会持续追打各节玩家,污染伤害断言
@@ -372,8 +375,14 @@ namespace Test
             {
                 DamageService.Instance.ApplyDamage(enemy, new DamageInfo(999f, "Physical"));
                 Check("A6 DeathEvent 恰一次", deaths == 1);
-                await PhysicsFrames(110); // dead 动画实际时长(Knight 6帧@4fps=1.5s≈90帧)取代 0.8s 兜底,留余量
-                Check("A6 实体已移除", EntityService.Instance.FindById(id) == null);
+                // 轮询实体移除:移除时延由 dead 动画长度驱动,固定帧数会随美术变化失配
+                bool removed = EntityService.Instance.FindById(id) == null;
+                for (int i = 0; i < 180 && !removed; i++)
+                {
+                    await PhysicsFrames(1);
+                    removed = EntityService.Instance.FindById(id) == null;
+                }
+                Check("A6 实体已移除", removed);
             }
             finally
             {

@@ -52,6 +52,10 @@ namespace Tools
         private static SpriteFrames BuildFrames(string dir)
         {
             var frames = new SpriteFrames();
+            // 移除内置空 default 动画,保证 .tres 只含五动画契约,避免 FirstAnimation 兜底选到空动画
+            if (frames.HasAnimation("default"))
+                frames.RemoveAnimation("default");
+            bool complete = true;
             foreach (var (anim, files, speed) in Actions)
             {
                 string path = null;
@@ -62,12 +66,18 @@ namespace Tools
                 }
                 if (path == null)
                 {
-                    Logger2.Warn($"EnemySpriteFramesGenerator: missing {dir}/{files[0]}, animation {anim} skipped");
+                    Logger2.Warn($"EnemySpriteFramesGenerator: missing {string.Join("/", files)} in {dir}, animation {anim} skipped");
+                    complete = false;
                     continue;
                 }
                 var texture = ResourceLoader.Load<Texture2D>(path);
                 int count = (int)(texture.GetWidth() / CellSize);
-                if (count <= 0) continue;
+                if (count <= 0)
+                {
+                    Logger2.Warn($"EnemySpriteFramesGenerator: zero frames for {anim} ({path}, width={texture.GetWidth()}), animation skipped");
+                    complete = false;
+                    continue;
+                }
                 frames.AddAnimation(anim);
                 frames.SetAnimationSpeed(anim, speed);
                 frames.SetAnimationLoop(anim, anim != "dead" && anim != "hurt");
@@ -79,7 +89,8 @@ namespace Tools
                     });
                 Logger2.Info($"EnemySpriteFramesGenerator: {dir} {anim} = {count} frames ({path})");
             }
-            return frames.HasAnimation("idle") ? frames : null;
+            // 契约完整性:五动画任一缺失(文件缺失或零帧)即视为失败,让退出码真实把关
+            return complete ? frames : null;
         }
     }
 }
