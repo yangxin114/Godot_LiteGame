@@ -27,6 +27,14 @@ namespace UI
 
         private Font _font;
 
+        // 技能栏:槽位面板/冷却遮罩/技能 id 平行列表(重建时同步清空)
+        private VBoxContainer _skillBarRoot;
+        private readonly System.Collections.Generic.List<Panel> _slotPanels = new();
+        private readonly System.Collections.Generic.List<ColorRect> _slotMasks = new();
+        private readonly System.Collections.Generic.List<string> _slotSkillIds = new();
+        private StyleBoxFlat _slotStyleNormal;
+        private StyleBoxFlat _slotStyleEquipped;
+
         public HudLayer()
         {
             Layer = 32;
@@ -62,6 +70,11 @@ namespace UI
             RefreshMana();
         }
 
+        public override void _Process(double delta)
+        {
+            RefreshSkillBarFrame();
+        }
+
         /// <summary>绑定玩家(换关重载后重绑;旧订阅先退订)</summary>
         public void BindPlayer(Characters.Player player)
         {
@@ -76,6 +89,7 @@ namespace UI
             RefreshHealth();
             RefreshMana();
             RefreshXp();
+            RebuildSkillBar();
         }
 
         private void UnbindPlayerStatEvents()
@@ -96,7 +110,11 @@ namespace UI
 
         private void OnXpChanged(int newXp, int threshold) => RefreshXp();
 
-        private void OnLevelUp(int newLevel) => RefreshXp();
+        private void OnLevelUp(int newLevel)
+        {
+            RefreshXp();
+            RebuildSkillBar(); // 升级可能解锁新技能,槽位随已学列表重建
+        }
 
         private void RefreshHealth()
         {
@@ -144,6 +162,7 @@ namespace UI
             root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
             AddChild(root);
             BuildStatusPanel(root);
+            BuildSkillBar(root);
         }
 
         private void BuildStatusPanel(Control root)
@@ -170,6 +189,95 @@ namespace UI
 
             _xpBar = MakeBar(new Color(0.95f, 0.8f, 0.2f), new Vector2(260, 8));
             panel.AddChild(_xpBar);
+        }
+
+        /// <summary>技能栏容器:屏幕左下角(与右上状态面板对角布局)</summary>
+        private void BuildSkillBar(Control root)
+        {
+            _slotStyleNormal = new StyleBoxFlat
+            {
+                BgColor = new Color(0.12f, 0.13f, 0.16f, 0.85f),
+                BorderColor = new Color(0.4f, 0.4f, 0.45f),
+                BorderWidthBottom = 1, BorderWidthTop = 1, BorderWidthLeft = 1, BorderWidthRight = 1,
+                CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4,
+                ContentMarginLeft = 8, ContentMarginRight = 8, ContentMarginTop = 4, ContentMarginBottom = 4
+            };
+            _slotStyleEquipped = new StyleBoxFlat
+            {
+                BgColor = new Color(0.2f, 0.16f, 0.1f, 0.9f),
+                BorderColor = new Color(0.95f, 0.8f, 0.2f),
+                BorderWidthBottom = 2, BorderWidthTop = 2, BorderWidthLeft = 2, BorderWidthRight = 2,
+                CornerRadiusTopLeft = 4, CornerRadiusTopRight = 4, CornerRadiusBottomLeft = 4, CornerRadiusBottomRight = 4,
+                ContentMarginLeft = 8, ContentMarginRight = 8, ContentMarginTop = 4, ContentMarginBottom = 4
+            };
+            _skillBarRoot = new VBoxContainer { Name = "SkillBar" };
+            // BottomLeft + Minsize + 边距 24:最小尺寸矩形贴左下,随内容向上生长
+            _skillBarRoot.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft,
+                Control.LayoutPresetMode.Minsize, 24);
+            root.AddChild(_skillBarRoot);
+        }
+
+        /// <summary>按当前已学技能重建槽位(绑定/升级时调用;不逐帧重建)</summary>
+        private void RebuildSkillBar()
+        {
+            if (_player?.SkillSystem == null) return;
+            foreach (var panel in _slotPanels) panel.QueueFree();
+            _slotPanels.Clear();
+            _slotMasks.Clear();
+            _slotSkillIds.Clear();
+
+            var skills = _player.SkillSystem.GetAllSkills();
+            int count = Math.Min(skills.Length, Components.InputHandlerComponent.SkillSlotCount);
+            if (skills.Length > Components.InputHandlerComponent.SkillSlotCount)
+                Logger2.Warn("HudLayer.RebuildSkillBar: learned skills {0} exceed slots {1}, truncated", skills.Length, Components.InputHandlerComponent.SkillSlotCount);
+            for (int i = 0; i < count; i++)
+            {
+                var def = skills[i].Def;
+                if (def == null) continue;
+                var panel = new Panel { CustomMinimumSize = new Vector2(150, 30) };
+                panel.AddThemeStyleboxOverride("panel", _slotStyleNormal);
+                _skillBarRoot.AddChild(panel);
+
+                var label = MakeLabel(14, Colors.White);
+                label.Text = $"{i + 1}  {def.SkillName}";
+                label.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+                label.HorizontalAlignment = HorizontalAlignment.Left;
+                label.VerticalAlignment = VerticalAlignment.Center;
+                panel.AddChild(label);
+
+                var mask = new ColorRect
+                {
+                    Color = new Color(0, 0, 0, 0.55f),
+                    MouseFilter = Control.MouseFilterEnum.Ignore
+                };
+                mask.SetAnchorsPreset(Control.LayoutPreset.BottomWide);
+                mask.OffsetLeft = 0; mask.OffsetRight = 0; mask.OffsetTop = 0; mask.OffsetBottom = 0;
+                panel.AddChild(mask);
+
+                _slotPanels.Add(panel);
+                _slotMasks.Add(mask);
+                _slotSkillIds.Add(def.SkillId);
+            }
+        }
+
+        /// <summary>逐帧刷新冷却遮罩与装备高亮(CooldownService 无变更事件,轮询)</summary>
+        private void RefreshSkillBarFrame()
+        {
+            if (_player?.SkillSystem == null) return;
+            string equipped = _player.SkillSystem.EquippedSkillId;
+            for (int i = 0; i < _slotSkillIds.Count; i++)
+            {
+                float total = 0f, remaining = 0f;
+                var inst = _player.SkillSystem.GetSkill(_slotSkillIds[i]);
+                if (inst != null) total = inst.ActualCooldown;
+                if (total > 0f) remaining = Skills.CooldownService.Instance.Remaining(_player, _slotSkillIds[i]);
+                float fraction = total > 0f ? Math.Clamp(remaining / total, 0f, 1f) : 0f;
+                // 遮罩自下而上:高度=槽高×剩余比例
+                float maskHeight = _slotPanels[i].Size.Y * fraction;
+                _slotMasks[i].Size = new Vector2(_slotPanels[i].Size.X, maskHeight);
+                _slotPanels[i].AddThemeStyleboxOverride("panel",
+                    _slotSkillIds[i] == equipped ? _slotStyleEquipped : _slotStyleNormal);
+            }
         }
 
         private Label MakeLabel(int fontSize, Color color)
@@ -210,6 +318,26 @@ namespace UI
         public string ManaText => _manaText?.Text ?? "";
         public float XpFraction => BarFraction(_xpBar);
         public string LevelText => _levelLabel?.Text ?? "";
+
+        public int SkillSlotCount => _slotSkillIds.Count;
+        public string GetSlotSkillName(int index) =>
+            index >= 0 && index < _slotSkillIds.Count ? _slotSkillIds[index] : null;
+
+        public bool IsSlotEquipped(int index)
+        {
+            if (index < 0 || index >= _slotSkillIds.Count) return false;
+            return _slotSkillIds[index] == _player?.SkillSystem?.EquippedSkillId;
+        }
+
+        public float GetSlotCooldownFraction(int index)
+        {
+            if (index < 0 || index >= _slotSkillIds.Count || _player?.SkillSystem == null) return 0f;
+            var inst = _player.SkillSystem.GetSkill(_slotSkillIds[index]);
+            float total = inst?.ActualCooldown ?? 0f;
+            if (total <= 0f) return 0f;
+            float remaining = Skills.CooldownService.Instance.Remaining(_player, _slotSkillIds[index]);
+            return Math.Clamp(remaining / total, 0f, 1f);
+        }
 
         private static float BarFraction(ProgressBar bar)
         {

@@ -22,6 +22,7 @@ namespace Test
                 await H1_HealthBar();
                 await H2_ManaBar();
                 await H3_XpBar();
+                await H4_SkillBar();
             }
             catch (Exception ex)
             {
@@ -258,6 +259,55 @@ namespace Test
             Growth.GrowthService.Instance.GainXp(7); // 2→3 级需 14,进 7 → 半条
             await PhysicsFrames(1);
             Check("H3 经验条 50%", Math.Abs(hud.XpFraction - 0.5f) < 0.001f);
+
+            hud.QueueFree();
+            player.QueueFree();
+            Growth.GrowthService.Instance.Unsubscribe();
+            await PhysicsFrames(3);
+        }
+
+        /// <summary>H4: 技能栏槽位/冷却/装备高亮</summary>
+        private async System.Threading.Tasks.Task H4_SkillBar()
+        {
+            Logger2.Info("HudTest: -- section H4 技能栏 --");
+            Growth.GrowthService.Instance.Reset();
+            Growth.GrowthService.Instance.Subscribe();
+            var hud = new UI.HudLayer();
+            AddChild(hud);
+            var player = Customization.PlayerFactory.CreatePlayer(new Customization.PlayerConfig
+            {
+                Id = "SkillBarPlayer",
+                Name = "SkillBarPlayer",
+                Stats = new Dictionary<string, float>
+                {
+                    [Numerical.StatDefDataLoader.MaxHealth] = 100f,
+                    [Numerical.StatDefDataLoader.MoveSpeed] = 200f
+                }
+            });
+            if (player == null) { Check("H4 玩家壳加载", false); hud.QueueFree(); Growth.GrowthService.Instance.Unsubscribe(); return; }
+            AddChild(player);
+            await PhysicsFrames(2);
+            hud.BindPlayer(player);
+
+            Check("H4 初始 1 槽(火球)", hud.SkillSlotCount == 1 && hud.GetSlotSkillName(0) == "FireBallSkill");
+            Check("H4 初始 0 槽装备", hud.IsSlotEquipped(0));
+            Check("H4 待机无冷却", hud.GetSlotCooldownFraction(0) < 0.001f);
+
+            Growth.GrowthService.Instance.GainXp(10); // 升 2 级解锁旋风斩
+            await PhysicsFrames(2);
+            Check("H4 升级后 2 槽", hud.SkillSlotCount == 2 && hud.GetSlotSkillName(1) == "WhirlSlash");
+
+            player.SkillSystem.SetEquipped("WhirlSlash");
+            await PhysicsFrames(2);
+            Check("H4 高亮切到 1 槽", !hud.IsSlotEquipped(0) && hud.IsSlotEquipped(1));
+
+            Skills.CooldownService.Instance.Clear(player);
+            var result = player.SkillSystem.RequestCast(
+                new Skills.SkillCastRequest("WhirlSlash", direction: Vector2.Right));
+            await PhysicsFrames(2);
+            Check("H4 施放成功", result == Skills.CastResult.Success);
+            float fraction = hud.GetSlotCooldownFraction(1);
+            Check("H4 冷却遮罩遮蔽中", fraction > 0.01f && fraction <= 1f);
 
             hud.QueueFree();
             player.QueueFree();
