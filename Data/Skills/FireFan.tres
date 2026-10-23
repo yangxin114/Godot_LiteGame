@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Skills/SkillEffectConfig.cs" id="1_effect"]
+[ext_resource type="Script" path="res://Scripts/Skills/SkillData.cs" id="2_skill"]
+
+[sub_resource type="Resource" id="Effect_fan"]
+script = ExtResource("1_effect")
+Type = "Damage"
+DamageTypeId = "Fire"
+BaseValue = 20.0
+PerLevelValue = 4.0
+
+[resource]
+script = ExtResource("2_skill")
+SkillId = "FireFan"
+SkillName = "烈焰扇"
+Description = "同时掷出三个火球,呈扇形飞出。"
+ManaCost = 15.0
+Damage = 20.0
+Cooldown = 8.0
+CastRange = 300.0
+RequiredLevel = 4
+CastFormType = "Standard"
+TriggerType = "OnCast"
+TargetingType = "Direction"
+DeliveryType = "Projectile"
+ProjectileId = "fireball"
+ProjectileCount = 3
+ProjectileSpeed = 420.0
+Effects = Array[ExtResource("1_effect")]([SubResource("Effect_fan")])

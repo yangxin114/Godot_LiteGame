@@ -60,6 +60,15 @@ namespace Test
             Check("L0 物理层常量",
                 PhysicsLayers.Environment == 1u && PhysicsLayers.Player == 2u
                 && PhysicsLayers.Enemy == 4u && PhysicsLayers.Projectile == 8u);
+            Check("L0 旋风斩已注册", Customization.SkillRegistry.Contains("WhirlSlash")
+                && Customization.SkillRegistry.Get("WhirlSlash").RequiredLevel == 2);
+            Check("L0 疾风步已注册", Customization.SkillRegistry.Contains("SwiftStep")
+                && Customization.SkillRegistry.Get("SwiftStep").RequiredLevel == 3);
+            Check("L0 烈焰扇已注册", Customization.SkillRegistry.Contains("FireFan")
+                && Customization.SkillRegistry.Get("FireFan").DeliveryType == "Projectile"
+                && Customization.SkillRegistry.Get("FireFan").ProjectileCount == 3);
+            Check("L0 生机涌动已注册", Customization.SkillRegistry.Contains("VitalSurge")
+                && Customization.SkillRegistry.Get("VitalSurge").RequiredLevel == 5);
         }
 
         /// <summary>L1: 经验累积/逐级事件/封顶(直灌 GainXp 路径)</summary>

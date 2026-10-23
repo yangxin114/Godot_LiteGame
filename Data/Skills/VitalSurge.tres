@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Skills/SkillEffectConfig.cs" id="1_effect"]
+[ext_resource type="Script" path="res://Scripts/Skills/SkillData.cs" id="2_skill"]
+
+[sub_resource type="Resource" id="Effect_vital"]
+script = ExtResource("1_effect")
+Type = "Heal"
+BaseValue = 30.0
+PerLevelValue = 6.0
+
+[resource]
+script = ExtResource("2_skill")
+SkillId = "VitalSurge"
+SkillName = "生机涌动"
+Description = "汲取自然之力,立即恢复 30 点生命。"
+ManaCost = 20.0
+Cooldown = 12.0
+CastRange = 0.0
+RequiredLevel = 5
+CastFormType = "Standard"
+TriggerType = "OnCast"
+TargetingType = "Self"
+DeliveryType = "Instant"
+Effects = Array[ExtResource("1_effect")]([SubResource("Effect_vital")])

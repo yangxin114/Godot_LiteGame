@@ -19,7 +19,11 @@ namespace Customization
             "res://Data/Skills/EnemyMeleeStrike.tres",
             "res://Data/Skills/EnemyBolt.tres",
             "res://Data/Skills/EnemyEliteStrike.tres",
-            "res://Data/Skills/EnemyEliteFrenzy.tres"
+            "res://Data/Skills/EnemyEliteFrenzy.tres",
+            "res://Data/Skills/WhirlSlash.tres",
+            "res://Data/Skills/SwiftStep.tres",
+            "res://Data/Skills/FireFan.tres",
+            "res://Data/Skills/VitalSurge.tres"
         };
 
         private static readonly Dictionary<string, SkillData> _cache = new();
