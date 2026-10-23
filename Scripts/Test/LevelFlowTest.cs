@@ -47,6 +47,8 @@ namespace Test
                 await L2_ExitDoor();
                 await L1_StartRun();
                 await L3_AdvanceChain();
+                await L4_DeathRestart();
+                await L5_Stats();
             }
             catch (Exception ex)
             {
@@ -225,6 +227,52 @@ namespace Test
             Check("L3 推进到 Lvl2", lm.CurrentLevelIndex == 1
                 && lm.State == LevelManager.LevelFlowState.Running
                 && SceneManager.Instance.GetCurrentScenePath() == "res://Scenes/Lvl2.tscn");
+        }
+
+        private async Task L4_DeathRestart()
+        {
+            Logger2.Info("LevelFlowTest: -- section L4 死亡重开 --");
+            var lm = LevelManager.Instance;
+            Check("L4 前置在 Lvl2", SceneManager.Instance.GetCurrentScenePath() == "res://Scenes/Lvl2.tscn");
+
+            bool defeated = false;
+            lm.PlayerDefeated += () => defeated = true;
+
+            // 等待 Lvl2 玩家实体注册:场景切换后实体 _Ready 晚于帧等待完成,headless 下有竞态
+            var players = EntityService.Instance.AllInRange(FactionType.Player, Vector2.Zero, float.MaxValue);
+            for (int i = 0; i < 300 && players.Count == 0; i++)
+            {
+                await PhysicsFrames(2);
+                players = EntityService.Instance.AllInRange(FactionType.Player, Vector2.Zero, float.MaxValue);
+            }
+            Check("L4 玩家存在", players.Count > 0);
+            if (players.Count == 0) return;
+
+            // 第一时间击杀玩家:避免 Lvl2 残敌在等待期先行击杀造成时序扰动
+            // (若等待期已被击杀则不再补刀,断言仍然成立)
+            if (!defeated && !DamageService.Instance.IsDead(players[0]))
+                DamageService.Instance.ApplyDamage(players[0], new DamageInfo(99999f, "Physical"));
+            await PhysicsFrames(6);
+
+            Check("L4 死亡事件", defeated);
+            Check("L4 失败态", lm.State == LevelManager.LevelFlowState.Defeat);
+            Check("L4 结算显示", lm.SettlementActive);
+
+            await lm.RestartLevel();
+            await PhysicsFrames(4);
+            Check("L4 重试回到 Lvl2", lm.State == LevelManager.LevelFlowState.Running
+                && SceneManager.Instance.GetCurrentScenePath() == "res://Scenes/Lvl2.tscn");
+            Check("L4 结算关闭", !lm.SettlementActive);
+        }
+
+        private Task L5_Stats()
+        {
+            Logger2.Info("LevelFlowTest: -- section L5 结算统计 --");
+            var lm = LevelManager.Instance;
+            Check("L5 击杀数累计", lm.KillCount > 0);
+            Check("L5 用时累计", lm.RunElapsed > 0);
+            Check("L5 关卡下标", lm.CurrentLevelIndex == 1);
+            return Task.CompletedTask;
         }
 
         private static T FindRecursive<T>(Node root) where T : Node

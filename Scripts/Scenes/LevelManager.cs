@@ -46,10 +46,15 @@ namespace Scenes
         public double RunEndTime { get; private set; }
         public double RunElapsed => RunEndTime - RunStartTime;
 
+        /// <summary>结算界面当前是否显示(测试观测点)</summary>
+        public bool SettlementActive =>
+            _settlementScreen != null && GodotObject.IsInstanceValid(_settlementScreen);
+
         private LevelProgressionData _progression;
         private WaveSpawner _activeSpawner;
         private ExitDoor _activeDoor;
         private string _playerEntityId;
+        private Node _settlementScreen;
         private int _attachRetries;
         private readonly Action<DeathEvent> _onDeath;
 
@@ -82,6 +87,7 @@ namespace Scenes
         /// <summary>开始新一轮(从 Progression.StartLevelIndex 起)</summary>
         public async Task StartRun()
         {
+            HideSettlement();
             LoadProgression();
             if (_progression == null) return;
             CurrentLevelIndex = Mathf.Clamp(_progression.StartLevelIndex, 0, _progression.LevelPaths.Count - 1);
@@ -95,6 +101,7 @@ namespace Scenes
         /// <summary>重试当前关(死亡重开/结算重试共用)</summary>
         public async Task RestartLevel()
         {
+            HideSettlement();
             if (CurrentLevelIndex < 0) return;
             State = LevelFlowState.Running;
             await LoadCurrentLevel();
@@ -112,9 +119,33 @@ namespace Scenes
             return Error.Busy;
         }
 
+        private void ShowSettlement(bool victory)
+        {
+            if (SettlementActive) return;
+            var sm = SceneManager.Instance;
+            if (sm == null) return;
+            _settlementScreen = sm.LoadAdditive("res://Scenes/SettlementScreen.tscn");
+            if (_settlementScreen is UI.SettlementScreen screen)
+                screen.SetMode(victory);
+            else
+            {
+                Logger2.Error("LevelManager: settlement scene failed to load");
+                _settlementScreen = null;
+            }
+        }
+
+        private void HideSettlement()
+        {
+            if (_settlementScreen == null) return;
+            if (GodotObject.IsInstanceValid(_settlementScreen))
+                SceneManager.Instance?.UnloadAdditive(_settlementScreen);
+            _settlementScreen = null;
+        }
+
         /// <summary>返回主菜单并复位流程</summary>
         public async Task BackToMenu()
         {
+            HideSettlement();
             DetachLevelHooks();
             State = LevelFlowState.Idle;
             CurrentLevelIndex = -1;
@@ -241,6 +272,7 @@ namespace Scenes
                 RunEndTime = TimeService.Instance.Now;
                 State = LevelFlowState.Victory;
                 RunVictory?.Invoke();
+                ShowSettlement(true);
             }
             else
             {
@@ -262,6 +294,7 @@ namespace Scenes
                 if (_activeSpawner != null && GodotObject.IsInstanceValid(_activeSpawner))
                     _activeSpawner.Stop();
                 PlayerDefeated?.Invoke();
+                ShowSettlement(false);
             }
             else if (victim.Faction == FactionType.Enemy)
             {
