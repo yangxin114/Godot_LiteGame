@@ -29,6 +29,8 @@ namespace Test
                 Skills.SkillModules.Bootstrap();
                 await A0_ConfigParsing();
                 await A1_SpawnAssembly();
+                await A2_Chase();
+                await A3_MeleeAttack();
                 await A5_FactionFilter();
                 await A6_DeathFlow();
             }
@@ -133,6 +135,81 @@ namespace Test
             Check("A1 学会主攻技能", enemy.SkillSystem.GetSkill("EnemyMeleeStrike") != null);
             Check("A1 投射物发射器挂载", enemy.GetComponent<ProjectileSpawnerComponent>() != null);
             Check("A1 AI 组件挂载", enemy.GetComponent<EnemyAIComponent>() != null);
+        }
+
+        private async Task A2_Chase()
+        {
+            Logger2.Info("EnemyAITest: -- section A2 追击 --");
+            var player = PlayerFactory.CreatePlayer(new PlayerConfig
+            {
+                Id = "A2Player", Name = "A2Player",
+                Stats = new Dictionary<string, float>
+                {
+                    [StatDefDataLoader.MaxHealth] = 200f,
+                    [StatDefDataLoader.MoveSpeed] = 0f
+                }
+            });
+            if (player == null) { Check("A2 玩家生成", false); return; }
+            AddChild(player);
+            player.Position = Vector2.Zero;
+
+            var enemy = EnemyFactory.CreateEnemy(WorkshopLoader.GetEnemy("enemy_knight"));
+            if (enemy == null) { Check("A2 敌人生成", false); player.QueueFree(); return; }
+            AddChild(enemy);
+            enemy.Position = new Vector2(300, 0); // aggro 320 内
+            await PhysicsFrames(2);
+
+            float before = enemy.GlobalPosition.DistanceTo(player.GlobalPosition);
+            await PhysicsFrames(240); // 4s,移速 80 → 走完 ~266px 到停驻距离
+            float after = enemy.GlobalPosition.DistanceTo(player.GlobalPosition);
+            Check("A2 追击使距离缩短", after < before - 80f);
+            Check("A2 停在攻击距离内不再贴脸", after <= 42f + 20f);
+
+            player.QueueFree();
+            enemy.QueueFree();
+            await PhysicsFrames(3);
+        }
+
+        private async Task A3_MeleeAttack()
+        {
+            Logger2.Info("EnemyAITest: -- section A3 近战攻击 --");
+            var player = PlayerFactory.CreatePlayer(new PlayerConfig
+            {
+                Id = "A3Player", Name = "A3Player",
+                Stats = new Dictionary<string, float>
+                {
+                    [StatDefDataLoader.MaxHealth] = 200f,
+                    [StatDefDataLoader.MoveSpeed] = 0f
+                }
+            });
+            if (player == null) { Check("A3 玩家生成", false); return; }
+            AddChild(player);
+            player.Position = Vector2.Zero;
+
+            var enemy = EnemyFactory.CreateEnemy(WorkshopLoader.GetEnemy("enemy_knight"));
+            if (enemy == null) { Check("A3 敌人生成", false); player.QueueFree(); return; }
+            AddChild(enemy);
+            enemy.Position = new Vector2(60, 0);
+            await PhysicsFrames(2);
+
+            string pid = player.EntityId;
+            int hits = 0;
+            Action<DamageEvent> onDamage = e => { if (e.TargetEntityId == pid) hits++; };
+            DamageService.DamageEvents.Subscribe(onDamage);
+            try
+            {
+                await PhysicsFrames(150); // 冷却 1.2s 内至少一次攻击
+                Check("A3 玩家受到近战伤害", hits >= 1);
+                Check("A3 玩家血量下降", GetStat(player, StatDefDataLoader.CurrentHealth) < 200f);
+            }
+            finally
+            {
+                DamageService.DamageEvents.Unsubscribe(onDamage);
+            }
+
+            player.QueueFree();
+            enemy.QueueFree();
+            await PhysicsFrames(3);
         }
 
         private async Task A5_FactionFilter()
