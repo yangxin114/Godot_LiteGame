@@ -18,6 +18,7 @@ namespace Test
             try
             {
                 await H0_Foundation();
+                await H7_SkillHotkeys();
             }
             catch (Exception ex)
             {
@@ -91,6 +92,62 @@ namespace Test
         {
             for (int i = 0; i < count; i++)
                 await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+        }
+
+        /// <summary>H7: 数字键切换装备技能</summary>
+        private async System.Threading.Tasks.Task H7_SkillHotkeys()
+        {
+            Logger2.Info("HudTest: -- section H7 技能快捷键 --");
+            Growth.GrowthService.Instance.Reset();
+            Growth.GrowthService.Instance.Subscribe();
+            try
+            {
+                var player = Customization.PlayerFactory.CreatePlayer(new Customization.PlayerConfig
+                {
+                    Id = "HotkeyPlayer",
+                    Name = "HotkeyPlayer",
+                    Stats = new Dictionary<string, float>
+                    {
+                        [Numerical.StatDefDataLoader.MaxHealth] = 100f,
+                        [Numerical.StatDefDataLoader.MoveSpeed] = 200f
+                    }
+                });
+                if (player == null) { Check("H7 玩家壳加载", false); return; }
+                AddChild(player);
+                await PhysicsFrames(2);
+
+                Check("H7 skill 动作已注册",
+                    Godot.InputMap.HasAction("skill_1") && Godot.InputMap.HasAction("skill_6"));
+                Check("H7 初始装备火球", player.SkillSystem.EquippedSkillId == "FireBallSkill");
+
+                Growth.GrowthService.Instance.GainXp(10); // 2 级解锁旋风斩
+                await PhysicsFrames(1);
+                Check("H7 旋风斩已解锁", player.SkillSystem.HasSkill("WhirlSlash"));
+
+                Godot.Input.ActionPress("skill_2");
+                await PhysicsFrames(3);
+                Godot.Input.ActionRelease("skill_2");
+                await PhysicsFrames(1);
+                Check("H7 skill_2 切换装备旋风斩", player.SkillSystem.EquippedSkillId == "WhirlSlash");
+
+                Godot.Input.ActionPress("skill_1");
+                await PhysicsFrames(3);
+                Godot.Input.ActionRelease("skill_1");
+                Check("H7 skill_1 切回火球", player.SkillSystem.EquippedSkillId == "FireBallSkill");
+
+                Godot.Input.ActionPress("skill_9"); // 不存在的动作:不应抛异常
+                await PhysicsFrames(2);
+                Godot.Input.ActionRelease("skill_9");
+                Check("H7 越界槽位无副作用", player.SkillSystem.EquippedSkillId == "FireBallSkill");
+            }
+            finally
+            {
+                Growth.GrowthService.Instance.Unsubscribe();
+            }
+
+            foreach (Node child in GetChildren())
+                if (child is Characters.Player) child.QueueFree();
+            await PhysicsFrames(3);
         }
     }
 }

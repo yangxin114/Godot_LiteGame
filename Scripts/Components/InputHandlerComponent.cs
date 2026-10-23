@@ -127,6 +127,11 @@ namespace Components
         /// </summary>
         public event Action<Vector2> OnDashPressed;
 
+        /// <summary>
+        /// 技能槽快捷键输入触发时触发(参数为槽位号 1-6)
+        /// </summary>
+        public event Action<int> SkillSlotPressed;
+
         #endregion
 
         #region 生命周期
@@ -252,6 +257,28 @@ namespace Components
             else
             {
                 IsJumping = false;
+            }
+        }
+
+        /// <summary>
+        /// 物理帧更新:技能槽快捷键轮询
+        /// </summary>
+        public override void PhysicsUpdate(float delta)
+        {
+            if (!IsEnabled || !InputEnabled)
+            {
+                return;
+            }
+
+            // 技能槽快捷键(按下瞬间触发)。物理时间域轮询:测试/无头环境下
+            // ActionPress 多在物理帧回调内发生,若在渲染域(_Process)轮询,
+            // 物理帧突发时整个等待窗口内可能没有渲染帧,错过 just_pressed 窗口。
+            for (int slot = 1; slot <= 6; slot++)
+            {
+                if (Input.IsActionJustPressed("skill_" + slot))
+                {
+                    SkillSlotPressed?.Invoke(slot);
+                }
             }
         }
 

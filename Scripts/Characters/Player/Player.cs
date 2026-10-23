@@ -94,6 +94,7 @@ namespace Characters
 			_inputComponent.OnMoveDirectionChanged += OnMoveDirectionChanged;
 			_inputComponent.OnAttackPressed += OnAttackPressed;
 			_inputComponent.OnDashPressed += OnDashPressed;
+			_inputComponent.SkillSlotPressed += OnSkillSlotPressed;
 
 			// 添加投射物发射组件(技能投射物投放用;注册内容由 InitializeSkillSystem 后的
 			// RegisterSkillProjectiles 按已学技能动态填充)
@@ -271,6 +272,9 @@ namespace Characters
 			// 退订成长回调:局内等级事件不应指向已释放实体
 			GrowthService.Instance.LevelUp -= OnGrowthLevelUp;
 
+			// 退订技能槽快捷键:组件随实体清理,但显式退订保证对称
+			_inputComponent.SkillSlotPressed -= OnSkillSlotPressed;
+
 			// 调用基类以确保实体从 EntityService 注销并清理组件(幂等;重写此方法不能跳过基类逻辑)
 			base._ExitTree();
 
@@ -440,6 +444,17 @@ namespace Characters
 			}
 			Logger2.Info("Player: attack request set target={0} dir={1}", targetPosition, direction);
 			RequestAttack(direction, targetPosition);
+		}
+
+		/// <summary>技能槽快捷键:按已学技能顺序切换装备(越界静默忽略)</summary>
+		private void OnSkillSlotPressed(int slot)
+		{
+			var skills = _skillSystem?.GetAllSkills();
+			if (skills == null || slot < 1 || slot > skills.Length) return;
+			var def = skills[slot - 1].Def;
+			if (def == null) return;
+			if (_skillSystem.SetEquipped(def.SkillId))
+				Logger2.Info("Player: skill slot {0} equipped {1}", slot, def.SkillId);
 		}
 
 		/// <summary>
