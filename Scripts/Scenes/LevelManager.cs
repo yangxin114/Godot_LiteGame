@@ -100,6 +100,18 @@ namespace Scenes
             await LoadCurrentLevel();
         }
 
+        /// <summary>切场景(对 Error.Busy 有界重试:并发的推进/结算切换可能占用过渡通道)</summary>
+        private async Task<Error> ChangeSceneWithRetry(string path)
+        {
+            for (int attempt = 0; attempt < 60; attempt++)
+            {
+                var err = await SceneManager.Instance.ChangeSceneAsync(path, TransitionDuration);
+                if (err != Error.Busy) return err;
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            return Error.Busy;
+        }
+
         /// <summary>返回主菜单并复位流程</summary>
         public async Task BackToMenu()
         {
@@ -107,7 +119,7 @@ namespace Scenes
             State = LevelFlowState.Idle;
             CurrentLevelIndex = -1;
             if (SceneManager.Instance != null)
-                await SceneManager.Instance.ChangeSceneAsync(StartMenuPath, TransitionDuration);
+                await ChangeSceneWithRetry(StartMenuPath);
         }
 
         private void LoadProgression()
@@ -136,7 +148,7 @@ namespace Scenes
                 State = LevelFlowState.Idle;
                 return;
             }
-            var err = await SceneManager.Instance.ChangeSceneAsync(path, TransitionDuration);
+            var err = await ChangeSceneWithRetry(path);
             if (err != Error.Ok)
             {
                 Logger2.Warn("LevelManager: scene change failed - {0} ({1})", path, err);

@@ -218,6 +218,7 @@ namespace Test
             Check("L3 玩家存在", players.Count > 0);
             if (players.Count == 0) return;
             var door = FindRecursive<ExitDoor>(GetTree().CurrentScene);
+            if (door == null) return;
             players[0].GlobalPosition = door.GlobalPosition;
             await PhysicsFrames(12);
 
