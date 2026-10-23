@@ -61,7 +61,7 @@
 | P2 关卡线 | 已完成 | spec: 2026-10-23-p2-level-line-design.md；LevelManager/ExitDoor/结算/3 关骨架,LevelFlowTest 全绿 |
 | P3-P8 | 未开始 | |
 
-## 7. P1 遗留技术债
+## 7. 遗留技术债（按子项目累积）
 
 - BuildCollisionMask 对 Neutral 施法者与 FactionRelations 不一致（掩码 env+玩家 vs 敌对表 [玩家,敌人]），待统一；
 - 碰撞层魔数散落代码与场景，待提取 PhysicsLayers 常量类；
