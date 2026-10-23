@@ -64,6 +64,9 @@ namespace Characters
 		protected override void OnSetup()
 		{
 			base.OnSetup();
+
+			// 玩家阵营固定(基类默认 Neutral;投射物阵营过滤/命中掩码与敌对查询依赖此值)
+			Faction = FactionType.Player;
 			
 			// 添加动画组件
 			_animationComponent = AddComponent<AnimationComponent2D>();

@@ -1,8 +1,10 @@
 using Godot;
 using System;
+using System.Linq;
 using Components;
 using Combat;
 using Core;
+using Entities;
 using Logs;
 using Skills;
 
@@ -81,6 +83,9 @@ namespace Projectiles
         /// </summary>
         private Godot.Collections.Array<Node2D> _hitTargets = new();
 
+        /// <summary>命中掩码(按发射方阵营动态决定;约定 bit0=环境 bit1=玩家 bit2=敌人)</summary>
+        private uint _collisionMask = (1u << 0) | (1u << 2);
+
         #endregion
 
         #region 事件
@@ -140,6 +145,9 @@ namespace Projectiles
         {
             Data = data ?? throw new ArgumentNullException(nameof(data));
             Caster = caster;
+            _collisionMask = BuildCollisionMask(caster);
+            if (_collisionBody != null)
+                _collisionBody.CollisionMask = _collisionMask;
             
             // 重置状态(含载荷)后再写入本次发射参数
             ResetState();
@@ -202,14 +210,25 @@ namespace Projectiles
             AddChild(area);
             
             // 设置碰撞层和遮罩
-            area.CollisionLayer = 1 << 1; // 投射物层
-            area.CollisionMask = 1 << 0 | 1 << 2; // 玩家层 + 环境层
+            area.CollisionLayer = 1u << 3; // 投射物层
+            area.CollisionMask = _collisionMask; // 按发射方阵营
             
             // 连接碰撞事件
             area.AreaEntered += OnAreaEntered;
             area.BodyEntered += OnBodyEntered;
             
             _collisionBody = area;
+        }
+
+        /// <summary>按发射方阵营构建命中掩码:玩家方→敌人+环境;敌方→玩家+环境</summary>
+        private static uint BuildCollisionMask(Node2D caster)
+        {
+            const uint environment = 1u << 0;
+            if (caster is CharacterEntity entity)
+                return entity.Faction == FactionType.Player
+                    ? environment | (1u << 2)
+                    : environment | (1u << 1);
+            return environment | (1u << 2);
         }
 
         /// <summary>
@@ -449,8 +468,10 @@ namespace Projectiles
         {
             // 避免命中发射者自己
             if (target == Caster) return false;
-            
-            // 可以添加更多的过滤逻辑，比如阵营检查等
+
+            // 阵营过滤:实体目标必须与发射方敌对;墙/装饰等非实体保持可命中
+            if (Caster is CharacterEntity source && target is CharacterEntity targetEntity)
+                return FactionRelations.HostileTo(source.Faction).Contains(targetEntity.Faction);
             return true;
         }
 
@@ -596,7 +617,7 @@ namespace Projectiles
             var query = new PhysicsShapeQueryParameters2D();
             query.Transform = new Transform2D(0, GlobalPosition);
             query.Shape = new CircleShape2D { Radius = Data.ExplosionRadius };
-            query.CollisionMask = 1 << 0 | 1 << 2; // 玩家层 + 环境层
+            query.CollisionMask = _collisionMask;
             
             var results = spaceState.IntersectShape(query);
             

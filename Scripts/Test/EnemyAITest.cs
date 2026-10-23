@@ -29,6 +29,7 @@ namespace Test
                 Skills.SkillModules.Bootstrap();
                 await A0_ConfigParsing();
                 await A1_SpawnAssembly();
+                await A5_FactionFilter();
                 await A6_DeathFlow();
             }
             catch (Exception ex)
@@ -132,6 +133,55 @@ namespace Test
             Check("A1 学会主攻技能", enemy.SkillSystem.GetSkill("EnemyMeleeStrike") != null);
             Check("A1 投射物发射器挂载", enemy.GetComponent<ProjectileSpawnerComponent>() != null);
             Check("A1 AI 组件挂载", enemy.GetComponent<EnemyAIComponent>() != null);
+        }
+
+        private async Task A5_FactionFilter()
+        {
+            Logger2.Info("EnemyAITest: -- section A5 阵营过滤 --");
+            var player = PlayerFactory.CreatePlayer(new PlayerConfig
+            {
+                Id = "A5Player", Name = "A5Player",
+                Stats = new Dictionary<string, float>
+                {
+                    [StatDefDataLoader.MaxHealth] = 200f,
+                    [StatDefDataLoader.MoveSpeed] = 0f
+                }
+            });
+            if (player == null) { Check("A5 玩家生成", false); return; }
+            AddChild(player);
+            player.Position = Vector2.Zero;
+
+            // 鸦天狗(280,0) 朝玩家放弹;路线上有友军骑士(140,0),敌弹必须掠过不命中
+            var karasuCfg = WorkshopLoader.GetEnemy("enemy_karasu");
+            var allyCfg = WorkshopLoader.GetEnemy("enemy_knight");
+            var karasu = EnemyFactory.CreateEnemy(karasuCfg);
+            var ally = EnemyFactory.CreateEnemy(allyCfg);
+            Check("A5 敌人生成", karasu != null && ally != null);
+            if (karasu == null || ally == null) { player.QueueFree(); return; }
+
+            AddChild(ally);
+            ally.Position = new Vector2(140, 0);
+            AddChild(karasu);
+            karasu.Position = new Vector2(280, 0);
+            await PhysicsFrames(2);
+
+            float allyHp = GetStat(ally, StatDefDataLoader.CurrentHealth);
+            await PhysicsFrames(150); // >2 个鸦羽弹冷却周期(2s)
+
+            float allyHpAfter = GetStat(ally, StatDefDataLoader.CurrentHealth);
+            Check("A5 敌弹不误伤友军", Math.Abs(allyHpAfter - allyHp) < 0.01f);
+
+            // 玩家火球沿 +X 命中敌人
+            float karasuHpBefore = GetStat(karasu, StatDefDataLoader.CurrentHealth);
+            var r = player.SkillSystem.RequestCast(new SkillCastRequest("FireBallSkill", direction: Vector2.Right));
+            await PhysicsFrames(120);
+            float karasuHpAfterCast = GetStat(karasu, StatDefDataLoader.CurrentHealth);
+            float allyHpAfterCast = GetStat(ally, StatDefDataLoader.CurrentHealth);
+            Check("A5 玩家投射物命中敌阵", r == CastResult.Success
+                && (karasuHpAfterCast < karasuHpBefore || allyHpAfterCast < allyHpAfter));
+
+            foreach (Node n in new Node[] { player, ally, karasu }) n.QueueFree();
+            await PhysicsFrames(3);
         }
 
         private async Task A6_DeathFlow()
