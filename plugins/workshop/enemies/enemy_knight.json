@@ -2,6 +2,7 @@
   "Id": "enemy_knight",
   "Name": "尸鬼武士",
   "CollisionRadius": 16,
+  "XpReward": 8,
   "SpriteFramesPath": "res://UI/EnemyKnightSpriteFrames.tres",
   "Stats": {
     "max_health": 40,

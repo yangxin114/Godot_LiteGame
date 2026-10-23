@@ -11,6 +11,8 @@ namespace Customization
         public string Name { get; set; } = "";
         /// <summary>碰撞体半径(默认16)</summary>
         public float CollisionRadius { get; set; } = 16f;
+        /// <summary>击杀经验产出(默认 0)</summary>
+        public int XpReward { get; set; } = 0;
         /// <summary>外观 SpriteFrames 资源路径(res://)</summary>
         public string SpriteFramesPath { get; set; } = "";
         /// <summary>外观占位色</summary>

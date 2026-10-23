@@ -41,7 +41,8 @@ namespace Scenes
 
         public LevelFlowState State { get; private set; } = LevelFlowState.Idle;
         public int CurrentLevelIndex { get; private set; } = -1;
-        public int KillCount { get; private set; }
+        /// <summary>杀敌数(唯一来源 GrowthService)</summary>
+        public int KillCount => Growth.GrowthService.Instance.KillCount;
         public double RunStartTime { get; private set; }
         public double RunEndTime { get; private set; }
         public double RunElapsed => RunEndTime - RunStartTime;
@@ -92,7 +93,7 @@ namespace Scenes
             LoadProgression();
             if (_progression == null) return;
             CurrentLevelIndex = Mathf.Clamp(_progression.StartLevelIndex, 0, _progression.LevelPaths.Count - 1);
-            KillCount = 0;
+            Growth.GrowthService.Instance.Reset(); // 新局:等级/经验/杀敌全部清零
             RunStartTime = TimeService.Instance.Now;
             RunEndTime = RunStartTime;
             State = LevelFlowState.Running;
@@ -300,10 +301,6 @@ namespace Scenes
                     _activeSpawner.Stop();
                 PlayerDefeated?.Invoke();
                 ShowSettlement(false);
-            }
-            else if (victim.Faction == FactionType.Enemy)
-            {
-                KillCount++;
             }
         }
     }

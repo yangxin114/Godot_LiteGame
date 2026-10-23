@@ -2,6 +2,7 @@
   "Id": "enemy_yamabushi",
   "Name": "山武法师",
   "CollisionRadius": 18,
+  "XpReward": 20,
   "SpriteFramesPath": "res://UI/EnemyYamabushiSpriteFrames.tres",
   "Stats": {
     "max_health": 150,

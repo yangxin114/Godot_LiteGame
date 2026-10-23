@@ -2,6 +2,7 @@
   "Id": "enemy_karasu",
   "Name": "鸦天狗",
   "CollisionRadius": 14,
+  "XpReward": 5,
   "SpriteFramesPath": "res://UI/EnemyKarasuSpriteFrames.tres",
   "Stats": {
     "max_health": 25,

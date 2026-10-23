@@ -55,6 +55,8 @@ namespace Core
             Skills.SkillModules.Bootstrap();
             // 被动触发订阅死亡事件(幂等;Reset 后退订重订阅)
             Skills.SkillTriggerService.Instance.Subscribe();
+            // 成长服务订阅死亡事件(幂等;Reset 后退订重订阅)
+            Growth.GrowthService.Instance.Subscribe();
             ProcessMode = ProcessModeEnum.Always;
             ProcessPriority = -1000;
             SetProcess(true);
@@ -112,6 +114,7 @@ namespace Core
         {
             // 先退订战斗事件,保证 EventBus.ResetAll 清订阅后 _subscribed 复位可重订阅
             Skills.SkillTriggerService.Instance.Unsubscribe();
+            Growth.GrowthService.Instance.Unsubscribe();
             EventBus.ResetAll();
             Cooldowns.Reset();
             Entities.Reset();
@@ -120,8 +123,10 @@ namespace Core
             Combat.DamageService.Instance.Reset();
             Combat.StatusService.Instance.Reset();
             Skills.SkillTriggerService.Instance.Reset();
+            Growth.GrowthService.Instance.Reset();
             // 局边界重订阅契约:重置完成后重新挂接死亡事件
             Skills.SkillTriggerService.Instance.Subscribe();
+            Growth.GrowthService.Instance.Subscribe();
             _engineTimeScaleFault = false;
             _engineTimeScaleReported = false;
         }

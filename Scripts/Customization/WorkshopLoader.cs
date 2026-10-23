@@ -189,6 +189,8 @@ namespace Customization
                 };
                 if (JsonConfigLoader.TryGetFloat(root, "CollisionRadius", out var radius) && radius > 0)
                     cfg.CollisionRadius = radius;
+                if (JsonConfigLoader.TryGetFloat(root, "XpReward", out var xp) && xp > 0)
+                    cfg.XpReward = (int)xp;
                 ParseStats(root, cfg.Stats);
                 ParseBehavior(root, cfg);
                 ParseAbilities(root, cfg.Abilities);

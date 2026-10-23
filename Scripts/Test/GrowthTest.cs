@@ -21,7 +21,10 @@ namespace Test
             try
             {
                 L0_StaticChecks();
-                // L1/L2/L6 由后续任务追加;L4 装备 API 与 L3/L5 玩家链路同
+                // L3/L4/L5 由后续任务追加
+                L1_XpAndLevels();
+                L2_KillSource();
+                L6_ResetAndConsolidation();
             }
             catch (Exception ex)
             {
@@ -56,6 +59,106 @@ namespace Test
             Check("L0 物理层常量",
                 PhysicsLayers.Environment == 1u && PhysicsLayers.Player == 2u
                 && PhysicsLayers.Enemy == 4u && PhysicsLayers.Projectile == 8u);
+        }
+
+        /// <summary>L1: 经验累积/逐级事件/封顶(直灌 GainXp 路径)</summary>
+        private void L1_XpAndLevels()
+        {
+            Logger2.Info("GrowthTest: -- section L1 经验与升级 --");
+            GrowthService.Instance.Reset();
+            int levelUps = 0;
+            int lastLevel = 0;
+            Action<int> onLevelUp = lv => { levelUps++; lastLevel = lv; };
+            GrowthService.Instance.LevelUp += onLevelUp;
+            try
+            {
+                Check("L1 初始 1 级 0 经验", GrowthService.Instance.Level == 1 && GrowthService.Instance.Xp == 0);
+                Check("L1 1→2 级阈值 10", GrowthService.Instance.XpIntoLevelThreshold == 10);
+
+                GrowthService.Instance.GainXp(9);
+                Check("L1 差 1 点不升级", GrowthService.Instance.Level == 1 && GrowthService.Instance.Xp == 9 && levelUps == 0);
+
+                GrowthService.Instance.GainXp(1);
+                Check("L1 升到 2 级", GrowthService.Instance.Level == 2 && levelUps == 1 && lastLevel == 2);
+                Check("L1 本级经验清零", GrowthService.Instance.Xp == 0);
+
+                // 连跳:2 级需 14,3 级需 20;一次灌 14+20+5 → 连升 2 级且逐级发事件
+                levelUps = 0;
+                GrowthService.Instance.GainXp(39);
+                Check("L1 连跳到 4 级", GrowthService.Instance.Level == 4 && levelUps == 2);
+                Check("L1 连跳后本级剩 5", GrowthService.Instance.Xp == 5);
+
+                // 封顶:直灌到满级,再灌不再升级
+                GrowthService.Instance.GainXp(100000);
+                Check("L1 封顶 8 级", GrowthService.Instance.Level == 8);
+                levelUps = 0;
+                GrowthService.Instance.GainXp(100000);
+                Check("L1 满级后不再升级", GrowthService.Instance.Level == 8 && levelUps == 0);
+            }
+            finally
+            {
+                GrowthService.Instance.LevelUp -= onLevelUp;
+            }
+        }
+
+        /// <summary>L2: 击杀敌人(DeathEvent 路径)产出杀敌数与经验</summary>
+        private void L2_KillSource()
+        {
+            Logger2.Info("GrowthTest: -- section L2 击杀来源 --");
+            GrowthService.Instance.Reset();
+            GrowthService.Instance.Subscribe(); // headless 场景无 GameRoot,手动订阅(幂等)
+            try
+            {
+                var victim = new Entities.EnemyEntity { Name = "GrowthVictim", Faction = Entities.FactionType.Enemy };
+                victim.StatBases[Numerical.StatDefDataLoader.MaxHealth] = 10f;
+                victim.XpReward = 8;
+                AddChild(victim);
+                int kills = GrowthService.Instance.KillCount;
+                int xp = GrowthService.Instance.Xp;
+                Combat.DamageService.Instance.ApplyDamage(victim,
+                    new Combat.DamageInfo(9999f, "True", null));
+                Check("L2 击杀后 KillCount +1", GrowthService.Instance.KillCount == kills + 1);
+                Check("L2 击杀获得 8 XP", GrowthService.Instance.Xp == xp + 8 && GrowthService.Instance.Level == 1);
+
+                // XpReward=0 的敌人:计数增加但无经验
+                var dull = new Entities.EnemyEntity { Name = "DullVictim", Faction = Entities.FactionType.Enemy };
+                dull.StatBases[Numerical.StatDefDataLoader.MaxHealth] = 10f;
+                AddChild(dull);
+                xp = GrowthService.Instance.Xp;
+                Combat.DamageService.Instance.ApplyDamage(dull,
+                    new Combat.DamageInfo(9999f, "True", null));
+                Check("L2 零经验敌不产 XP", GrowthService.Instance.Xp == xp && GrowthService.Instance.KillCount == 2);
+            }
+            finally
+            {
+                GrowthService.Instance.Unsubscribe();
+            }
+        }
+
+        /// <summary>L6: Reset 清零;LevelManager.KillCount 与 GrowthService 一致</summary>
+        private void L6_ResetAndConsolidation()
+        {
+            Logger2.Info("GrowthTest: -- section L6 计数合并 --");
+            GrowthService.Instance.Reset();
+            Check("L6 重置回 1 级", GrowthService.Instance.Level == 1 && GrowthService.Instance.Xp == 0);
+            GrowthService.Instance.Subscribe();
+            try
+            {
+                var victim = new Entities.EnemyEntity { Name = "ConsolidateVictim", Faction = Entities.FactionType.Enemy };
+                victim.StatBases[Numerical.StatDefDataLoader.MaxHealth] = 10f;
+                victim.XpReward = 5;
+                AddChild(victim);
+                Combat.DamageService.Instance.ApplyDamage(victim,
+                    new Combat.DamageInfo(9999f, "True", null));
+                Check("L6 LevelManager 读同一计数",
+                    Scenes.LevelManager.Instance != null
+                        ? Scenes.LevelManager.Instance.KillCount == GrowthService.Instance.KillCount
+                        : GrowthService.Instance.KillCount == 1);
+            }
+            finally
+            {
+                GrowthService.Instance.Unsubscribe();
+            }
         }
 
         private void Check(string label, bool condition)

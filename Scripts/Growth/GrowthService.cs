@@ -1,5 +1,6 @@
 using System;
 using Combat;
+using Entities;
 using Godot;
 using Logs;
 
@@ -116,7 +117,12 @@ namespace Growth
 
         private void HandleDeath(DeathEvent e)
         {
-            // Task 3 实现:击杀计数 + XP 结算
+            // 击杀计数唯一来源;敌人才产经验(按实体类型判定,非阵营)
+            var victim = EntityService.Instance.FindById(e.VictimEntityId);
+            if (victim is not EnemyEntity enemy) return;
+            KillCount++;
+            if (enemy.XpReward > 0)
+                GainXp(enemy.XpReward);
         }
     }
 }

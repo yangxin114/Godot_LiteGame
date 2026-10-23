@@ -28,6 +28,9 @@ namespace Entities
         /// <summary>碰撞体半径</summary>
         public float CollisionRadius { get; set; } = 16f;
 
+        /// <summary>击杀经验产出(工厂注入;GrowthService 消费)</summary>
+        public int XpReward { get; set; } = 0;
+
         /// <summary>外观 SpriteFrames 路径(空则用 ColorHex)</summary>
         public string SpriteFramesPath { get; set; } = "";
 

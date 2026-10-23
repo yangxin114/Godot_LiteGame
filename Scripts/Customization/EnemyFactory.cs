@@ -26,6 +26,7 @@ namespace Customization
             enemy.Name = cfg.Id;
             enemy.StatBases = cfg.Stats;
             enemy.CollisionRadius = cfg.CollisionRadius;
+            enemy.XpReward = cfg.XpReward;
             enemy.SpriteFramesPath = cfg.SpriteFramesPath;
             enemy.ColorHex = cfg.ColorHex;
             enemy.Faction = Entities.FactionType.Enemy;
