@@ -89,6 +89,7 @@ trigger: always_on
 - 结算界面走 SceneManager.LoadAdditive 挂根 CanvasLayer,由 LevelManager 负责显示/卸载,UI 不持有流程逻辑。
 - 生产侧禁止调用 GameRoot.Reset（仅测试用）；场景切换依赖实体 _ExitTree 自注销,LevelManager 切关前先 DetachLevelHooks。
 - 玩家死亡即整局失败（Defeat）：WaveSpawner.Stop 止刷,结算后 RestartLevel 重载当前关。
+- 重试本关不清零击杀/用时统计（整局视角），StartRun 才开新局统计。
 
 ## 初始化时序约定
 - 实体 `_Ready` 顺序：OnSetup（装配组件）→ OnInitializeStats（建立 StatContainer/技能系统）→ 组件 Initialize/Start。组件 Initialize 中读属性必须已在 OnInitializeStats 就绪。

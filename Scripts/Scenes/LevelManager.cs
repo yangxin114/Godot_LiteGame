@@ -53,7 +53,6 @@ namespace Scenes
         private LevelProgressionData _progression;
         private WaveSpawner _activeSpawner;
         private ExitDoor _activeDoor;
-        private string _playerEntityId;
         private Node _settlementScreen;
         private int _attachRetries;
         private readonly Action<DeathEvent> _onDeath;
@@ -172,26 +171,35 @@ namespace Scenes
 
         private async Task LoadCurrentLevel()
         {
-            DetachLevelHooks();
-            _attachRetries = 0;
-            if (_progression == null || CurrentLevelIndex < 0
-                || CurrentLevelIndex >= _progression.LevelPaths.Count) return;
-            var path = _progression.LevelPaths[CurrentLevelIndex];
-            if (!SceneManager.Instance.SceneExists(path))
+            // fire-and-forget 调用方(进门推进/结算按钮)不观察异常:兜底捕获防止状态机卡死在 Running
+            try
             {
-                Logger2.Error("LevelManager: level scene missing - {0}", path);
-                State = LevelFlowState.Idle;
-                return;
+                DetachLevelHooks();
+                _attachRetries = 0;
+                if (_progression == null || CurrentLevelIndex < 0
+                    || CurrentLevelIndex >= _progression.LevelPaths.Count) return;
+                var path = _progression.LevelPaths[CurrentLevelIndex];
+                if (!SceneManager.Instance.SceneExists(path))
+                {
+                    Logger2.Error("LevelManager: level scene missing - {0}", path);
+                    State = LevelFlowState.Idle;
+                    return;
+                }
+                var err = await ChangeSceneWithRetry(path);
+                if (err != Error.Ok)
+                {
+                    Logger2.Warn("LevelManager: scene change failed - {0} ({1})", path, err);
+                    State = LevelFlowState.Idle;
+                    return;
+                }
+                // 切换完成后再挂接钩子:本引擎 SceneChanged 事件触发时新场景尚未入树
+                AttachLevelHooks();
             }
-            var err = await ChangeSceneWithRetry(path);
-            if (err != Error.Ok)
+            catch (Exception ex)
             {
-                Logger2.Warn("LevelManager: scene change failed - {0} ({1})", path, err);
+                Logger2.Error("LevelManager: load level failed - {0}", ex.Message);
                 State = LevelFlowState.Idle;
-                return;
             }
-            // 切换完成后再挂接钩子:本引擎 SceneChanged 事件触发时新场景尚未入树
-            AttachLevelHooks();
         }
 
         private void AttachLevelHooks()
@@ -216,14 +224,18 @@ namespace Scenes
             _activeSpawner = FindNodeRecursive<WaveSpawner>(root);
             _activeDoor = FindNodeRecursive<ExitDoor>(root);
             if (_activeSpawner != null)
+            {
                 _activeSpawner.AllWavesCleared += HandleWavesCleared;
+                // 空波次数据永远不会触发 AllWavesCleared(出口静默锁死):显式告警而非无声卡关
+                if (_activeSpawner.Data == null || _activeSpawner.Data.Waves.Count == 0)
+                    Logger2.Error("LevelManager: level {0} has empty wave data, exit will never unlock", CurrentLevelIndex);
+            }
             else
                 Logger2.Warn("LevelManager: level {0} has no WaveSpawner", CurrentLevelIndex);
             if (_activeDoor != null)
                 _activeDoor.PlayerEntered += HandlePlayerEnteredExit;
             else
                 Logger2.Warn("LevelManager: level {0} has no ExitDoor", CurrentLevelIndex);
-            ResolvePlayer();
             LevelStarted?.Invoke(CurrentLevelIndex);
         }
 
@@ -235,7 +247,6 @@ namespace Scenes
             if (_activeDoor != null && GodotObject.IsInstanceValid(_activeDoor))
                 _activeDoor.PlayerEntered -= HandlePlayerEnteredExit;
             _activeDoor = null;
-            _playerEntityId = null;
         }
 
         private static T FindNodeRecursive<T>(Node root) where T : Node
@@ -247,16 +258,6 @@ namespace Scenes
                 if (found != null) return found;
             }
             return null;
-        }
-
-        private void ResolvePlayer()
-        {
-            _playerEntityId = null;
-            var players = EntityService.Instance.AllInRange(FactionType.Player, Vector2.Zero, float.MaxValue);
-            if (players.Count > 0)
-                _playerEntityId = players[0].EntityId;
-            else
-                Logger2.Warn("LevelManager: no player entity in level {0}", CurrentLevelIndex);
         }
 
         private void HandleWavesCleared()

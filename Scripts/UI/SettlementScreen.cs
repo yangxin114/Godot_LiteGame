@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using Logs;
 using Scenes;
@@ -91,23 +92,38 @@ namespace UI
 
         private void OnPrimaryPressed()
         {
-            var lm = LevelManager.Instance;
-            if (lm == null)
+            // 丢弃返回值的异步推进:兜底捕获防止异常静默丢失(状态机由 LevelManager 自行复位)
+            try
             {
-                Logger2.Error("SettlementScreen: LevelManager missing, primary button ignored");
-                return;
+                var lm = LevelManager.Instance;
+                if (lm == null)
+                {
+                    Logger2.Error("SettlementScreen: LevelManager missing, primary button ignored");
+                    return;
+                }
+                if (_victory)
+                    _ = lm.StartRun();
+                else
+                    _ = lm.RestartLevel();
             }
-            if (_victory)
-                _ = lm.StartRun();
-            else
-                _ = lm.RestartLevel();
+            catch (Exception ex)
+            {
+                Logger2.Error("SettlementScreen: primary action failed - {0}", ex.Message);
+            }
         }
 
         private void OnMenuPressed()
         {
-            var lm = LevelManager.Instance;
-            if (lm == null) return;
-            _ = lm.BackToMenu();
+            try
+            {
+                var lm = LevelManager.Instance;
+                if (lm == null) return;
+                _ = lm.BackToMenu();
+            }
+            catch (Exception ex)
+            {
+                Logger2.Error("SettlementScreen: back to menu failed - {0}", ex.Message);
+            }
         }
     }
 }
