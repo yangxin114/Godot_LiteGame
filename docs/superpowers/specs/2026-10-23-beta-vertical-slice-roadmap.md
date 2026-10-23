@@ -65,17 +65,17 @@
 ## 7. 遗留技术债（按子项目累积）
 
 - BuildCollisionMask 对 Neutral 施法者与 FactionRelations 不一致（掩码 env+玩家 vs 敌对表 [玩家,敌人]），待统一；
-- 碰撞层魔数散落代码与场景，待提取 PhysicsLayers 常量类；
+- 碰撞层魔数散落代码与场景，待提取 PhysicsLayers 常量类——部分已修正（P3）：PhysicsLayers 常量已落地代码侧（Scripts/Core/PhysicsLayers.cs），场景 .tscn 数字待 P8 统一；
 - Skills 命名空间与 Projectiles 各有一个同名 StatusEffectData（.tres 无法按名加载），待拆分去重；
 - ProjectileSpawnerComponent 无惰性建池，敌人需在 Initialize 前完成投射物注册，待改为惰性创建；
-- Player 的 "fireball" 硬编码注册应迁移到通用 RegisterSkillProjectiles 流程。
+- Player 的 "fireball" 硬编码注册应迁移到通用 RegisterSkillProjectiles 流程——已修正（P3）：Player 装配改成长档案驱动（StartingSkills/UnlockableSkills），无火球硬编码。
 - 结算界面用时格式超 59:59 会回绕(分钟数应取 TotalMinutes)；
 - SettlementScreen 按钮无防重复点击(过渡期禁用),依赖 LevelManager 重入守卫兜底；
 - StartMenu 双击开始依赖 StartRun 重入守卫,按钮本体未禁用。
 - CombatLoopTest/EnemyAITest 的物理帧等待与 --quit-after 进程帧预算存在耦合(依赖墙钟节奏),待改为测试内显式超时判定。
 
 P1+P2 跨阶段审查新增（2026-10-23）：
-- AttackState 直接取 skills[0] 作为攻击技能，缺"已装备/激活技能"概念（P3 随技能解锁一并解决）；
+- AttackState 直接取 skills[0] 作为攻击技能，缺"已装备/激活技能"概念（P3 随技能解锁一并解决）——已解决（P3）：AttackState 改施放 SkillSystem.EquippedSkillId；
 - 墙体 collision_mask=2 仅玩家：敌人不与墙物理碰撞，Boss/大体型敌人（P5）需复核；
-- LevelManager.KillCount 与未来 XP 来源应统一为单一杀敌计数服务（P3 GrowthService 吸收，LevelManager 改读它）；
+- LevelManager.KillCount 与未来 XP 来源应统一为单一杀敌计数服务（P3 GrowthService 吸收，LevelManager 改读它）——已解决（P3）：KillCount 统一为 GrowthService 唯一来源，LevelManager 只读转发；
 - 规则文档模块索引 EnemyEntity 碰撞层行已过期（已修正：bit2/值4）。

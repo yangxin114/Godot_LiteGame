@@ -96,9 +96,9 @@ trigger: always_on
 ## 成长线约定（P3 成长线起）
 - 杀敌计数/经验/等级唯一来源：`Growth/GrowthService.cs`（纯 C# 单例，订阅 DeathEvent；LevelManager.KillCount 只读它）。
 - 成长档案：`Data/Growth/PlayerGrowth.tres`（GrowthData：XpTable 逐级消耗、StatGrowth 每级 Flat、StartingSkills/UnlockableSkills 显式技能清单——不扫全库，避免误学敌人技能）。
-- 玩家成长应用在 Player 侧：LevelUp 事件 → ApplyGrowth（基础值增量，max_health 同步补 current_health）+ LearnUnlockedSkills + RegisterSkillProjectiles；初始化路径(1→当前等级)覆盖关卡重载补齐，幂等。
+- 玩家成长应用在 Player 侧：LevelUp 事件 → ApplyGrowth（基础值增量，max_health 同步补 current_health）+ LearnUnlockedSkills + RegisterSkillProjectiles；初始化路径（1→当前等级）覆盖关卡重载补齐，幂等。
 - 攻击技能 = SkillSystem.EquippedSkillId（学习首个主动技能自动装备；SetEquipped 显式切换；被动不可装备）。AttackState 只施放装备技能。
-- 局边界：GameRoot.ResetInternal 对 GrowthService 走 Unsubscribe → Reset → Subscribe（同 SkillTriggerService 契约）；LevelManager.StartRun 调 GrowthService.Reset 开新局。
+- 局边界：GameRoot.Reset 对 GrowthService 走 Unsubscribe → Reset → Subscribe（同 SkillTriggerService 契约）；LevelManager.StartRun 调 GrowthService.Reset 开新局。
 
 ## 初始化时序约定
 - 实体 `_Ready` 顺序：OnSetup（装配组件）→ OnInitializeStats（建立 StatContainer/技能系统）→ 组件 Initialize/Start。组件 Initialize 中读属性必须已在 OnInitializeStats 就绪。
