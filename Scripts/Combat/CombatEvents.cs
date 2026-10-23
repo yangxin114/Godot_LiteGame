@@ -23,6 +23,25 @@ namespace Combat
     }
 
     /// <summary>
+    /// 治疗结算事件(局边界由 EventBus.ResetAll 清订阅)。
+    /// </summary>
+    public readonly struct HealEvent
+    {
+        public readonly string TargetEntityId;
+        public readonly string SourceEntityId;
+        public readonly float Amount;
+        public readonly float HealthAfter;
+
+        public HealEvent(string targetEntityId, string sourceEntityId, float amount, float healthAfter)
+        {
+            TargetEntityId = targetEntityId;
+            SourceEntityId = sourceEntityId;
+            Amount = amount;
+            HealthAfter = healthAfter;
+        }
+    }
+
+    /// <summary>
     /// 死亡事件(每个目标恰好一次;Victim/Killer 为实体 Id 字符串)。
     /// </summary>
     public readonly struct DeathEvent

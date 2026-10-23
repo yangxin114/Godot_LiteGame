@@ -27,6 +27,9 @@ namespace Combat
         /// <summary>伤害结算事件通道(局边界由 EventBus.ResetAll 清订阅)</summary>
         public static EventBus<DamageEvent> DamageEvents { get; } = new();
 
+        /// <summary>治疗结算事件通道(局边界由 EventBus.ResetAll 清订阅)</summary>
+        public static EventBus<HealEvent> HealEvents { get; } = new();
+
         /// <summary>死亡事件通道(局边界由 EventBus.ResetAll 清订阅)</summary>
         public static EventBus<DeathEvent> DeathEvents { get; } = new();
 
@@ -79,6 +82,9 @@ namespace Combat
             var maxDef = StatDefDataLoader.Instance.GetStatDefById(StatDefDataLoader.MaxHealth);
             float max = maxDef != null ? container.Get(maxDef) : float.MaxValue;
             container.SetBase(healthDef, Math.Min(max, container.Get(healthDef) + amount));
+
+            HealEvents.Publish(new HealEvent(
+                target.EntityId, SourceIdOf(source), amount, container.Get(healthDef)));
         }
 
         /// <summary>目标是否已死(按服务死亡集合判定)</summary>

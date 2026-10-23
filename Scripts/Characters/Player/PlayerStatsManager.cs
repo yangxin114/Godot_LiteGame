@@ -105,6 +105,27 @@ namespace Characters
                     }
                 }
                 
+                // mana 兜底初始化:未显式配置时给默认 100(技能消耗路径 SkillExecutor 依赖)
+                var maxManaDef = StatDefDataLoader.Instance.GetStatDefById(StatDefDataLoader.MaxMana);
+                var curManaDef = StatDefDataLoader.Instance.GetStatDefById(StatDefDataLoader.CurrentMana);
+                if (maxManaDef != null && curManaDef != null)
+                {
+                    _player.GetStatContainer().EnsureStat(maxManaDef);
+                    _player.GetStatContainer().EnsureStat(curManaDef);
+                    const float DEFAULT_MANA = 100f;
+                    if (_player.GetStatContainer().Get(maxManaDef) <= 0f)
+                    {
+                        _player.GetStatContainer().SetBase(maxManaDef, DEFAULT_MANA);
+                        Logger2.Debug("PlayerStatsManager.InitStats: max mana defaulted to {0}", DEFAULT_MANA);
+                    }
+                    // 当前蓝未显式配置时补到满(只配了 max 的场景)
+                    if (_player.GetStatContainer().Get(curManaDef) <= 0f)
+                    {
+                        _player.GetStatContainer().SetBase(curManaDef, _player.GetStatContainer().Get(maxManaDef));
+                        Logger2.Debug("PlayerStatsManager.InitStats: current mana filled to max");
+                    }
+                }
+
                 // 设置属性变化监听器
                 SetupStatListeners();
                 
