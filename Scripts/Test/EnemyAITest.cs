@@ -35,6 +35,8 @@ namespace Test
                 await A4b_EliteFrenzy();
                 await A5_FactionFilter();
                 await A6_DeathFlow();
+                await A7_WaveProgression();
+                await A8_RoundBoundary();
             }
             catch (Exception ex)
             {
@@ -372,6 +374,60 @@ namespace Test
             {
                 DamageService.DeathEvents.Unsubscribe(onDeath);
             }
+        }
+
+        #endregion
+
+        #region A7/A8 波次与局边界
+
+        private async Task A7_WaveProgression()
+        {
+            Logger2.Info("EnemyAITest: -- section A7 波次推进 --");
+            var data = new Scenes.WaveData();
+            data.Waves.Add(new Scenes.WaveEntry { EnemyId = "enemy_knight", Count = 1, SpawnInterval = 0.2f, WaveDelay = 0.5f });
+            data.Waves.Add(new Scenes.WaveEntry { EnemyId = "enemy_knight", Count = 1, SpawnInterval = 0.2f, WaveDelay = 0.5f });
+
+            var spawner = new Scenes.WaveSpawner { Name = "TestWaveSpawner", Data = data };
+            var marker = new Marker2D { Name = "SpawnPoint1", Position = new Vector2(400, 0) };
+            spawner.AddChild(marker);
+            AddChild(spawner);
+            await PhysicsFrames(2);
+
+            int started = 0, cleared = 0, allCleared = 0;
+            spawner.WaveStarted += _ => started++;
+            spawner.WaveCleared += _ => cleared++;
+            spawner.AllWavesCleared += () => allCleared++;
+
+            spawner.Start();
+            await PhysicsFrames(10);
+            Check("A7 第一波开始", started == 1);
+            Check("A7 敌人已入场", EntityService.Instance.AllInRange(FactionType.Enemy, new Vector2(400, 0), 100f).Count == 1);
+
+            await KillEnemiesNear(new Vector2(400, 0));
+            await PhysicsFrames(40); // 波间延迟 0.5s ≈ 30 帧
+            Check("A7 第一波清空事件", cleared == 1);
+            Check("A7 第二波开始", started == 2);
+
+            await KillEnemiesNear(new Vector2(400, 0));
+            await PhysicsFrames(20);
+            Check("A7 全部波次完成", allCleared == 1 && cleared == 2);
+        }
+
+        private async Task KillEnemiesNear(Vector2 center)
+        {
+            foreach (var enemy in EntityService.Instance.AllInRange(FactionType.Enemy, center, 500f))
+                DamageService.Instance.ApplyDamage(enemy, new DamageInfo(999f, "Physical"));
+            await PhysicsFrames(5);
+        }
+
+        private async Task A8_RoundBoundary()
+        {
+            Logger2.Info("EnemyAITest: -- section A8 局边界 --");
+            for (int i = 0; i < 120 && EntityService.Instance.Count != 0; i++)
+                await PhysicsFrames(1);
+            Check("A8 清场完成", EntityService.Instance.Count == 0);
+            GameRoot.I.Reset();
+            await A1_SpawnAssembly(); // 第二轮生成装配同样通过
         }
 
         #endregion
