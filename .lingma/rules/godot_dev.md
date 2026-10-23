@@ -75,6 +75,13 @@ trigger: always_on
 - 内置注册表投射物（如 fireball）BaseDamage/ExplosionDamage=0，伤害全由技能载荷驱动；火球无空气阻力（DragCoefficient=0，防止高速下被拖停）。
 - 物理碰撞前提：Area2D BodyEntered 要求目标 PhysicsBody2D 有带形状的 CollisionShape2D 子节点；代码构造的敌人必须 AddChild 前手动挂 `CollisionShape2D` 节点，EnemyEntity.ApplyCollision 才会写入形状。
 
+## 碰撞层约定（P1 敌人线起）
+- bit0(1)=环境/墙；bit1(2)=玩家；bit2(4)=敌人；bit3(8)=投射物。
+- 投射物命中掩码按发射方阵营动态决定（玩家方→敌人+环境；敌方→玩家+环境），逻辑过滤经 FactionRelations.HostileTo。
+- 敌人行为/技能全部数据驱动：EnemyConfig.Behavior + Abilities（plugins/workshop/enemies/*.json）。
+- 波次生成走 WaveSpawner（WaveData .tres）；计时必须走 TimeService 服务时钟。
+- 敌人死亡流程：OnDeath 播 dead 动画 → 服务时钟延迟销毁，期间 AI 禁用、碰撞关闭。
+
 ## 初始化时序约定
 - 实体 `_Ready` 顺序：OnSetup（装配组件）→ OnInitializeStats（建立 StatContainer/技能系统）→ 组件 Initialize/Start。组件 Initialize 中读属性必须已在 OnInitializeStats 就绪。
 - EnemyEntity 当前生命由 max_health 派生（满血开局），配置中的 current_health 被忽略并告警；未知属性跳过并告警。

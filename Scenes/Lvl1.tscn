@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://dwu44jv5vg5ba" path="res://Asserts/Map/tower-defense-2d-vector-tileset/TAILS/PNG/tail_4/34.png" id="4_k7aja"]
 [ext_resource type="Texture2D" uid="uid://ccvc3k77cees8" path="res://Asserts/Map/tower-defense-2d-vector-tileset/TAILS/PNG/tail_4/13.png" id="4_ywfrw"]
 [ext_resource type="Script" uid="uid://d4ji8qy12l670" path="res://Scenes/CameraFollow.cs" id="5_k7aja"]
+[ext_resource type="Script" path="res://Scripts/Scenes/WaveSpawner.cs" id="20_wavespawner"]
+[ext_resource type="Resource" path="res://Data/Levels/Lvl1Waves.tres" id="21_wavedata"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_k7aja"]
 texture = ExtResource("4_ywfrw")
@@ -559,3 +561,20 @@ _limitLeft = -980
 _limitRight = 980
 _limitTop = -540
 _limitBottom = 540
+
+[node name="WaveSpawner" type="Node2D" parent="."]
+script = ExtResource("20_wavespawner")
+Data = ExtResource("21_wavedata")
+AutoStart = true
+
+[node name="SpawnPoint1" type="Marker2D" parent="WaveSpawner"]
+position = Vector2(240, 240)
+
+[node name="SpawnPoint2" type="Marker2D" parent="WaveSpawner"]
+position = Vector2(1680, 240)
+
+[node name="SpawnPoint3" type="Marker2D" parent="WaveSpawner"]
+position = Vector2(240, 840)
+
+[node name="SpawnPoint4" type="Marker2D" parent="WaveSpawner"]
+position = Vector2(1680, 840)

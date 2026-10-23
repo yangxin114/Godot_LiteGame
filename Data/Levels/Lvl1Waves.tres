@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="WaveData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Scenes/WaveData.cs" id="1_wd"]
+[ext_resource type="Script" path="res://Scripts/Scenes/WaveEntry.cs" id="2_we"]
+
+[sub_resource type="Resource" id="Wave1"]
+script = ExtResource("2_we")
+EnemyId = "enemy_knight"
+Count = 3
+SpawnInterval = 0.8
+WaveDelay = 1.0
+
+[sub_resource type="Resource" id="Wave2"]
+script = ExtResource("2_we")
+EnemyId = "enemy_karasu"
+Count = 3
+SpawnInterval = 0.8
+WaveDelay = 2.0
+
+[sub_resource type="Resource" id="Wave3"]
+script = ExtResource("2_we")
+EnemyId = "enemy_knight"
+Count = 5
+SpawnInterval = 0.6
+WaveDelay = 2.0
+
+[sub_resource type="Resource" id="Wave4"]
+script = ExtResource("2_we")
+EnemyId = "enemy_yamabushi"
+Count = 1
+SpawnInterval = 0.5
+WaveDelay = 2.0
+
+[resource]
+script = ExtResource("1_wd")
+Waves = [SubResource("Wave1"), SubResource("Wave2"), SubResource("Wave3"), SubResource("Wave4")]
