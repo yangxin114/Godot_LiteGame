@@ -76,12 +76,14 @@ public static class PhysicsLayers
 public partial class GrowthData : Resource
 {
     [Export] public int MaxLevel { get; set; } = 8;
-    /// <summary>XpTable[i] = 升到等级 i+2 所需的累计经验(XpTable[0]=升到2级)</summary>
+    /// <summary>XpTable[i] = 从等级 i+1 升到 i+2 所需的本级经验(XpTable[0]=1→2 级消耗)</summary>
     [Export] public Godot.Collections.Array<int> XpTable { get; set; } = new();
     /// <summary>每级属性成长(Flat 加到基础值)</summary>
     [Export] public Godot.Collections.Array<GrowthStatEntry> StatGrowth { get; set; } = new();
     /// <summary>开局即会的技能 id(SkillRegistry 键)</summary>
     [Export] public Godot.Collections.Array<string> StartingSkills { get; set; } = new();
+    /// <summary>候选解锁技能 id(等级门槛读各自 SkillData.RequiredLevel;显式清单避免误学敌人技能)</summary>
+    [Export] public Godot.Collections.Array<string> UnlockableSkills { get; set; } = new();
     /// <summary>等级 i+2 的累计经验阈值(超出 MaxLevel 返回 int.MaxValue=永不升级)</summary>
     public int ThresholdFor(int levelToReach) { ... }
 }
@@ -95,9 +97,10 @@ public partial class GrowthStatEntry : Resource
 ```
 
 默认档案 `Data/Growth/PlayerGrowth.tres`：
-- MaxLevel=8；XpTable = [10, 24, 44, 70, 102, 140, 184]（累计值，1→2 级 10 XP，7→8 级 184 XP）；
+- MaxLevel=8；XpTable = [10, 14, 20, 26, 32, 38, 44]（逐级消耗，满级共 184 XP）；
 - StatGrowth：max_health +12/级、physical_damage +2/级、move_speed +4/级；
-- StartingSkills = ["FireBallSkill"]。
+- StartingSkills = ["FireBallSkill"]；
+- UnlockableSkills = ["WhirlSlash", "SwiftStep", "FireFan", "VitalSurge"]（SkillData.RequiredLevel 分别 2/3/4/5；显式清单 = 只学玩家技能，敌人技能不进解锁池）。
 
 ### 4.3 GrowthService（运行时服务）
 
@@ -147,9 +150,9 @@ public void EquipFirstActiveIfEmpty();          // 无装备时自动装备首�
 
 - OnSetup：ProjectileSpawnerComponent 仅添加，不再注册 fireball；
 - InitializeSkillSystem：删除 FireBallSkill 兜底；改为从 `GrowthService.Instance.Profile.StartingSkills` 经 SkillRegistry.Get 装配（未知 id 剔除并 Warn），随后 ApplyGrowthState()；
-- ApplyGrowthState()（初始化与 LevelUp 共用，幂等全量重算）：
-  1. 属性：对每个 StatGrowth 条目 `SetBase(def, 当前基础值 + FlatPerLevel×(Level-1))`——初始化时一次性补齐（Level=1 时零增量）；current_health 同步按 max_health 增量等比补（升级回血感）；
-  2. 技能：SkillRegistry.All() 中 RequiredLevel ≤ Level 且未学习的主动/被动技能逐个 LearnSkill（被动即生效，主动不自动换装备——玩家已装备技能不被静默替换）；
+- ApplyGrowthState()（初始化与 LevelUp 共用，幂等）：
+  1. 属性：对每个 StatGrowth 条目按等级差 × FlatPerLevel 加到基础值（初始化时 Level=1 零增量；关卡重载 Level>1 时一次性补齐）；current_health 随 max_health 增量同步补（升级回血感）；
+  2. 技能：对 Profile.UnlockableSkills 中 RequiredLevel ≤ Level 且未学习的技能逐个 LearnSkill（不自动换装备——玩家已装备技能不被静默替换）；
   3. 投射物：对已学习技能中 DeliveryType==Projectile 的 ProjectileId 查 ProjectileRegistry 注册到 spawner（通用 RegisterSkillProjectiles，火球成为普通一员）；
 - _ExitTree：退订 GrowthService.LevelUp。
 - 关卡重载（RestartLevel）玩家实体重建时经初始化路径全量重算——成长不丢（GrowthService 状态为局级，玩家为场景级，此拆分是本设计的关键约束）。
