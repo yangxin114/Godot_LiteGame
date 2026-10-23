@@ -24,6 +24,7 @@ namespace Combat
 
     /// <summary>
     /// 治疗结算事件(局边界由 EventBus.ResetAll 清订阅)。
+    /// Amount 为请求治疗量,非实际回复量(实际回复可由 HealthAfter 差值推得)。
     /// </summary>
     public readonly struct HealEvent
     {

@@ -18,16 +18,15 @@ namespace Test
             try
             {
                 await H0_Foundation();
-                Logger2.Info("HudTest: PASS");
             }
             catch (Exception ex)
             {
                 _failed = true;
                 Logger2.Error("HudTest: exception - {0}", ex.Message);
-                Logger2.Info("HudTest: FAIL");
             }
             finally
             {
+                Logger2.Info(_failed ? "HudTest: FAIL" : "HudTest: PASS");
                 GetTree().Quit(_failed ? 1 : 0);
             }
         }

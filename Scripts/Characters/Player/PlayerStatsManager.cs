@@ -105,7 +105,8 @@ namespace Characters
                     }
                 }
                 
-                // mana 兜底初始化:未显式配置时给默认 100(技能消耗路径 SkillExecutor 依赖)
+                // mana 显式兜底:默认路径由 StatDef DefaultValue=100 隐式播种,此块只处理显式配置了非正值的情况(如 ExtraStats 写 0),
+                // 并保证生成时即存在属性(HUD 可先于首次施法绑定)
                 var maxManaDef = StatDefDataLoader.Instance.GetStatDefById(StatDefDataLoader.MaxMana);
                 var curManaDef = StatDefDataLoader.Instance.GetStatDefById(StatDefDataLoader.CurrentMana);
                 if (maxManaDef != null && curManaDef != null)
@@ -113,12 +114,13 @@ namespace Characters
                     _player.GetStatContainer().EnsureStat(maxManaDef);
                     _player.GetStatContainer().EnsureStat(curManaDef);
                     const float DEFAULT_MANA = 100f;
+                    // 显式 max<=0 → 回到默认 100
                     if (_player.GetStatContainer().Get(maxManaDef) <= 0f)
                     {
                         _player.GetStatContainer().SetBase(maxManaDef, DEFAULT_MANA);
                         Logger2.Debug("PlayerStatsManager.InitStats: max mana defaulted to {0}", DEFAULT_MANA);
                     }
-                    // 当前蓝未显式配置时补到满(只配了 max 的场景)
+                    // 显式 current<=0 → 补到当前 max
                     if (_player.GetStatContainer().Get(curManaDef) <= 0f)
                     {
                         _player.GetStatContainer().SetBase(curManaDef, _player.GetStatContainer().Get(maxManaDef));
