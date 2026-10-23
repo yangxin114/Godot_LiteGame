@@ -126,6 +126,7 @@ namespace Scenes
         private async Task LoadCurrentLevel()
         {
             DetachLevelHooks();
+            _attachRetries = 0;
             if (_progression == null || CurrentLevelIndex < 0
                 || CurrentLevelIndex >= _progression.LevelPaths.Count) return;
             var path = _progression.LevelPaths[CurrentLevelIndex];
@@ -135,7 +136,13 @@ namespace Scenes
                 State = LevelFlowState.Idle;
                 return;
             }
-            await SceneManager.Instance.ChangeSceneAsync(path, TransitionDuration);
+            var err = await SceneManager.Instance.ChangeSceneAsync(path, TransitionDuration);
+            if (err != Error.Ok)
+            {
+                Logger2.Warn("LevelManager: scene change failed - {0} ({1})", path, err);
+                State = LevelFlowState.Idle;
+                return;
+            }
             // 切换完成后再挂接钩子:本引擎 SceneChanged 事件触发时新场景尚未入树
             AttachLevelHooks();
         }
@@ -156,6 +163,8 @@ namespace Scenes
                 Logger2.Warn("LevelManager: current scene not ready for level {0}", CurrentLevelIndex);
                 return;
             }
+            // 重挂前先解绑:迟到的重试链可能绕过 DetachLevelHooks 造成重复订阅/重复 LevelStarted
+            DetachLevelHooks();
             _attachRetries = 0;
             _activeSpawner = FindNodeRecursive<WaveSpawner>(root);
             _activeDoor = FindNodeRecursive<ExitDoor>(root);
