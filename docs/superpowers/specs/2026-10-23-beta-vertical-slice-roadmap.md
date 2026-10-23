@@ -57,5 +57,13 @@
 
 | 子项目 | 状态 | 备注 |
 |---|---|---|
-| P1 敌人线 | 设计中 | spec: 2026-10-23-p1-enemy-line-design.md |
+| P1 敌人线 | 已完成 | spec: 2026-10-23-p1-enemy-line-design.md；3 小怪 + 1 精英、阵营过滤、波次生成、Lvl1 接线，EnemyAITest 全绿 |
 | P2-P8 | 未开始 | |
+
+## 7. P1 遗留技术债
+
+- BuildCollisionMask 对 Neutral 施法者与 FactionRelations 不一致（掩码 env+玩家 vs 敌对表 [玩家,敌人]），待统一；
+- 碰撞层魔数散落代码与场景，待提取 PhysicsLayers 常量类；
+- Skills 命名空间与 Projectiles 各有一个同名 StatusEffectData（.tres 无法按名加载），待拆分去重；
+- ProjectileSpawnerComponent 无惰性建池，敌人需在 Initialize 前完成投射物注册，待改为惰性创建；
+- Player 的 "fireball" 硬编码注册应迁移到通用 RegisterSkillProjectiles 流程。

@@ -347,8 +347,9 @@ namespace Test
             await PhysicsFrames(120);
             float karasuHpAfterCast = GetStat(karasu, StatDefDataLoader.CurrentHealth);
             float allyHpAfterCast = GetStat(ally, StatDefDataLoader.CurrentHealth);
-            Check("A5 玩家投射物命中敌阵", r == CastResult.Success
-                && (karasuHpAfterCast < karasuHpBefore || allyHpAfterCast < allyHpAfter));
+            Check("A5 玩家投射物命中敌方目标", r == CastResult.Success
+                && karasuHpAfterCast < karasuHpBefore);
+            Check("A5 同阵营友军未受击", allyHpAfterCast >= allyHpAfter);
 
             // 火球暴击可能直接击杀鸦天狗,死亡延迟销毁会在等待期间释放节点:
             // 释放前校验,避免对已释放对象 QueueFree 抛 ObjectDisposedException
