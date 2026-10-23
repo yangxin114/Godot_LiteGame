@@ -28,6 +28,14 @@ namespace UI
         private readonly Action<Combat.DamageEvent> _onDamage;
         private readonly Action<Combat.HealEvent> _onHeal;
 
+        private ProgressBar _bossBar;
+        private Label _bossName;
+        private Label _bossText;
+        private string _trackedEnemyId;
+        private StatContainer _trackedStats;
+        private readonly Action<Combat.DeathEvent> _onDeath;
+        private readonly Action<StatDef, float, float> _onBossStatChanged;
+
         private Font _font;
 
         // 技能栏:槽位面板/冷却遮罩/技能 id 平行列表(重建时同步清空)
@@ -58,6 +66,8 @@ namespace UI
             _onLevelUp = OnLevelUp;
             _onDamage = OnDamageEvent;
             _onHeal = OnHealEvent;
+            _onDeath = OnDeathEvent;
+            _onBossStatChanged = OnBossStatValueChanged;
         }
 
         public override void _Ready()
@@ -68,6 +78,7 @@ namespace UI
             // 浮动数字独立于玩家绑定:伤害/治疗事件在实体侧结算,无需 BindPlayer 也能显示
             Combat.DamageService.DamageEvents.Subscribe(_onDamage);
             Combat.DamageService.HealEvents.Subscribe(_onHeal);
+            Combat.DamageService.DeathEvents.Subscribe(_onDeath);
             Logger2.Info("HudLayer: ready");
         }
 
@@ -76,6 +87,8 @@ namespace UI
             // HUD 跨关卡持久但 BackToMenu 会释放:退出时退订,避免向已释放层发布
             Combat.DamageService.DamageEvents.Unsubscribe(_onDamage);
             Combat.DamageService.HealEvents.Unsubscribe(_onHeal);
+            Combat.DamageService.DeathEvents.Unsubscribe(_onDeath);
+            UntrackEnemy();
             UnbindPlayerStatEvents();
             base._ExitTree();
         }
@@ -89,6 +102,9 @@ namespace UI
         public override void _PhysicsProcess(double delta)
         {
             // 玩家可能已随关卡释放:_stats 亦随解绑清空,统一前置判活避免访问已释放实例
+            // Boss 条独立于玩家绑定刷新:同血/蓝,伤害路径先 Get 后 SetBase,
+            // ValueChanged 滞后到下次 Get,需轮询兜底
+            if (_trackedStats != null) RefreshBossBar();
             if (!PlayerAlive) return;
             if (_stats == null) return;
             RefreshHealth();
@@ -193,6 +209,7 @@ namespace UI
             BuildStatusPanel(root);
             BuildSkillBar(root);
             BuildFloatingLayer(root);
+            BuildBossBar(root);
         }
 
         /// <summary>浮动数字层:全屏透明容器,不拦截鼠标</summary>
@@ -201,6 +218,33 @@ namespace UI
             _floatingLayer = new Control { Name = "FloatingTextLayer", MouseFilter = Control.MouseFilterEnum.Ignore };
             _floatingLayer.SetAnchorsPreset(Control.LayoutPreset.FullRect);
             root.AddChild(_floatingLayer);
+        }
+
+        private void BuildBossBar(Control root)
+        {
+            var box = new VBoxContainer { Name = "BossBar" };
+            box.SetAnchorsPreset(Control.LayoutPreset.CenterTop);
+            box.GrowHorizontal = Control.GrowDirection.Both;
+            box.Position = new Vector2(-300, 28);
+            root.AddChild(box);
+
+            _bossName = MakeLabel(20, new Color(1f, 0.5f, 0.4f));
+            _bossName.HorizontalAlignment = HorizontalAlignment.Center;
+            box.AddChild(_bossName);
+
+            _bossBar = MakeBar(new Color(0.8f, 0.15f, 0.3f), new Vector2(600, 16));
+            box.AddChild(_bossBar);
+
+            _bossText = MakeLabel(13, Colors.White);
+            _bossText.HorizontalAlignment = HorizontalAlignment.Center;
+            box.AddChild(_bossText);
+
+            SetBossBarVisible(false);
+        }
+
+        private void SetBossBarVisible(bool visible)
+        {
+            (_bossName.GetParent() as Control).Visible = visible;
         }
 
         private void BuildStatusPanel(Control root)
@@ -364,7 +408,6 @@ namespace UI
         #endregion
 
         #region 浮动伤害/治疗数字
-
         private void OnDamageEvent(Combat.DamageEvent e)
         {
             var entity = Entities.EntityService.Instance.FindById(e.TargetEntityId);
@@ -413,6 +456,56 @@ namespace UI
 
         #endregion
 
+        #region Boss 血条
+
+        /// <summary>追踪敌方实体血条(P5 Boss 登场调用;死亡自动解除)</summary>
+        public void TrackEnemy(string entityId, string displayName)
+        {
+            UntrackEnemy();
+            var entity = Entities.EntityService.Instance.FindById(entityId);
+            if (entity is not Entities.CharacterEntity ce || ce.GetStatContainer() == null)
+            {
+                Logger2.Warn("HudLayer.TrackEnemy: entity not found or no stats - {0}", entityId);
+                return;
+            }
+            _trackedEnemyId = entityId;
+            _trackedStats = ce.GetStatContainer();
+            _trackedStats.ValueChanged += _onBossStatChanged;
+            _bossName.Text = displayName;
+            RefreshBossBar();
+            SetBossBarVisible(true);
+        }
+
+        public void UntrackEnemy()
+        {
+            if (_trackedStats != null) _trackedStats.ValueChanged -= _onBossStatChanged;
+            _trackedStats = null;
+            _trackedEnemyId = null;
+            SetBossBarVisible(false);
+        }
+
+        private void OnBossStatValueChanged(StatDef def, float oldValue, float newValue)
+        {
+            if (def.Id == StatDefDataLoader.CurrentHealth || def.Id == StatDefDataLoader.MaxHealth)
+                RefreshBossBar();
+        }
+
+        private void RefreshBossBar()
+        {
+            if (_trackedStats == null) return;
+            var curDef = StatDefDataLoader.Instance.GetStatDefById(StatDefDataLoader.CurrentHealth);
+            var maxDef = StatDefDataLoader.Instance.GetStatDefById(StatDefDataLoader.MaxHealth);
+            SetBar(_bossBar, _bossText, _trackedStats.Get(curDef), _trackedStats.Get(maxDef));
+        }
+
+        private void OnDeathEvent(Combat.DeathEvent e)
+        {
+            if (_trackedEnemyId != null && e.VictimEntityId == _trackedEnemyId)
+                UntrackEnemy();
+        }
+
+        #endregion
+
         #region 测试只读访问器
 
         public float HealthFraction => BarFraction(_healthBar);
@@ -434,6 +527,11 @@ namespace UI
         }
         public string GetSlotSkillName(int index) =>
             index >= 0 && index < _slotSkillIds.Count ? _slotSkillIds[index] : null;
+
+        public bool BossBarVisible => _bossName != null && _bossName.GetParent() is Control box
+            && box.Visible;
+        public string BossName => _bossName?.Text ?? "";
+        public float BossFraction => BarFraction(_bossBar);
 
         public bool IsSlotEquipped(int index)
         {

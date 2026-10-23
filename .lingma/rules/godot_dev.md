@@ -37,6 +37,7 @@ trigger: always_on
 - Components：`Components/ProjectileSpawnerComponent.cs`（对象池发射，ActiveProjectileCount）、`MovementComponent2D.cs`、`InputHandlerComponent.cs`、`AnimationComponent2D.cs`、`SkillTargetingComponent.cs`、`SkillAudioComponent.cs`、`SkillVFXComponent.cs`、`IComponent.cs`
 - Projectiles：`Projectiles/ProjectileComponent.cs`（Area2D 运动/命中）、`ProjectileData.cs`、`ProjectilePayload.cs`、`ProjectileRegistry.cs`（内置注册表）
 - Scenes 切换：`Scripts/Scenes/SceneManager.cs`、`SceneTransition.cs`、`SceneUtils.cs`；UI：`Scripts/UI/StartMenu.cs`（开始→`Scenes/Lvl1.tscn`）、`GameLoad.cs`、`GameSettings.cs`
+  - `UI/HudLayer.cs` — 战斗 HUD（血/蓝/经验/技能栏/浮动数字/Boss 条）；`UI/FloatingDamageLabel.cs` — 浮动数字
 - Customization：`Customization/PlayerFactory.cs`、`EnemyFactory.cs`、`PlayerConfig.cs`、`EnemyConfig.cs`、`JsonConfigLoader.cs`、`WorkshopLoader.cs`、`SkillRegistry.cs`、`VisualApplier.cs`
 - Audio/Logs：`Audio/AudioManager.cs`；`Logs/Logger2.cs`（统一日志，内容英文）
 - 测试：`Scripts/Test/*.cs` + `Scenes/*Test.tscn`（headless 自检）
@@ -100,6 +101,14 @@ trigger: always_on
 - 攻击技能 = SkillSystem.EquippedSkillId（学习首个主动技能自动装备；SetEquipped 显式切换；被动不可装备）。AttackState 只施放装备技能。
 - 局边界：GameRoot.Reset 对 GrowthService 走 Unsubscribe → Reset → Subscribe（同 SkillTriggerService 契约）；LevelManager.StartRun 调 GrowthService.Reset 开新局。
 
+## HUD 约定（P4 HUD 线起）
+- 战斗 HUD：`UI/HudLayer.cs`（CanvasLayer=32，全代码构建）；LevelManager.StartRun/RestartLevel 创建、跨关卡持久、BackToMenu 释放；AttachLevelHooks 时按场景查找 Player 并 BindPlayer（重绑先退订旧 stat 订阅）。
+- 数据绑定事件优先：StatContainer.ValueChanged（血/蓝）、GrowthService.XpChanged/LevelUp（经验/技能栏重建）、DamageService.DamageEvents+HealEvents（浮动数字）、DeathEvents（Boss 条自动解除）；冷却用 HudLayer._Process 轮询 CooldownService。
+- 治疗事件走独立 HealEvents 通道（DamageService.Heal 发布）；不得把治疗混入 DamageEvents（避免语义混淆与误触发）。
+- Player mana 默认 100（PlayerStatsManager.InitStats 兜底，显式配置优先）。
+- 技能快捷键：输入动作 skill_1..skill_6（数字键 1-6）→ InputHandlerComponent.SkillSlotPressed → Player 按已学技能序切换 SkillSystem.SetEquipped。
+- Boss 血条：HudLayer.TrackEnemy(entityId, name)；死亡自动隐藏。P5 Boss 登场时调用。
+
 ## 初始化时序约定
 - 实体 `_Ready` 顺序：OnSetup（装配组件）→ OnInitializeStats（建立 StatContainer/技能系统）→ 组件 Initialize/Start。组件 Initialize 中读属性必须已在 OnInitializeStats 就绪。
 - EnemyEntity 当前生命由 max_health 派生（满血开局），配置中的 current_health 被忽略并告警；未知属性跳过并告警。
@@ -113,7 +122,7 @@ trigger: always_on
 - 优先使用项目 res://Scripts/ 目录下已有的工具类与方法，避免重复造轮子。
 - 日志：统一使用 Logger2，日志内容用英文。禁止逐帧日志（_process/_physics_process 内不得记 Info/Debug），高频事件走计数或降级采样。
 - 测试：headless 自检场景放 res://Scenes/*Test.tscn + res://Scripts/Test/，运行 `godot --headless --path <工作区> res://Scenes/XTest.tscn --quit-after 240`，以明确 PASS/FAIL 与退出码为准；不得使用 --import 模式（会重写 csproj SDK 版本）。
-  - `--quit-after` 帧预算按测试而定（见各测试文件头注释）；物理帧等待型测试（CombatLoopTest/EnemyAITest）需 6000，GrowthTest 需 600，LevelFlowTest 需 9000。
+  - `--quit-after` 帧预算按测试而定（见各测试文件头注释）；物理帧等待型测试（CombatLoopTest/EnemyAITest）需 6000，GrowthTest 需 600，LevelFlowTest 需 9000，HudTest 需 900。
 
 ## 设计与实现原则
 - 最小侵入：修改应局限于指定文件，避免不必要的大规模重构；重大改动先提出方案并征求确认。

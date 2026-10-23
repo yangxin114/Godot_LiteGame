@@ -55,6 +55,7 @@ namespace Scenes
         private WaveSpawner _activeSpawner;
         private ExitDoor _activeDoor;
         private Node _settlementScreen;
+        private UI.HudLayer _hud;
         private int _attachRetries;
         private readonly Action<DeathEvent> _onDeath;
 
@@ -96,6 +97,7 @@ namespace Scenes
             Growth.GrowthService.Instance.Reset(); // 新局:等级/经验/杀敌全部清零
             RunStartTime = TimeService.Instance.Now;
             RunEndTime = RunStartTime;
+            EnsureHud();
             State = LevelFlowState.Running;
             await LoadCurrentLevel();
         }
@@ -107,6 +109,7 @@ namespace Scenes
             if (State == LevelFlowState.Running) return;
             HideSettlement();
             if (CurrentLevelIndex < 0) return;
+            EnsureHud();
             State = LevelFlowState.Running;
             await LoadCurrentLevel();
         }
@@ -150,6 +153,7 @@ namespace Scenes
         public async Task BackToMenu()
         {
             HideSettlement();
+            FreeHud();
             DetachLevelHooks();
             State = LevelFlowState.Idle;
             CurrentLevelIndex = -1;
@@ -237,6 +241,10 @@ namespace Scenes
                 _activeDoor.PlayerEntered += HandlePlayerEnteredExit;
             else
                 Logger2.Warn("LevelManager: level {0} has no ExitDoor", CurrentLevelIndex);
+            var player = FindNodeRecursive<Characters.Player>(root);
+            _hud?.BindPlayer(player);
+            if (player == null)
+                Logger2.Warn("LevelManager: level {0} has no Player for HUD binding", CurrentLevelIndex);
             LevelStarted?.Invoke(CurrentLevelIndex);
         }
 
@@ -248,6 +256,21 @@ namespace Scenes
             if (_activeDoor != null && GodotObject.IsInstanceValid(_activeDoor))
                 _activeDoor.PlayerEntered -= HandlePlayerEnteredExit;
             _activeDoor = null;
+        }
+
+        /// <summary>确保战斗 HUD 存在(跨关卡持久;BackToMenu 释放)</summary>
+        private void EnsureHud()
+        {
+            if (_hud != null && GodotObject.IsInstanceValid(_hud)) return;
+            _hud = new UI.HudLayer();
+            AddChild(_hud);
+        }
+
+        private void FreeHud()
+        {
+            if (_hud == null) return;
+            if (GodotObject.IsInstanceValid(_hud)) _hud.QueueFree();
+            _hud = null;
         }
 
         private static T FindNodeRecursive<T>(Node root) where T : Node

@@ -24,6 +24,7 @@ namespace Test
                 await H3_XpBar();
                 await H4_SkillBar();
                 await H5_FloatingText();
+                await H6_BossBar();
             }
             catch (Exception ex)
             {
@@ -364,6 +365,55 @@ namespace Test
                 Combat.DamageService.Instance.ApplyDamage(player, new Combat.DamageInfo(1f, "Physical", null));
             await PhysicsFrames(2);
             Check("H5 同屏上限 32", hud.FloatingTextCount <= 32);
+
+            hud.QueueFree();
+            player.QueueFree();
+            await PhysicsFrames(3);
+        }
+
+        /// <summary>H6: Boss 血条追踪与死亡隐藏</summary>
+        private async System.Threading.Tasks.Task H6_BossBar()
+        {
+            Logger2.Info("HudTest: -- section H6 Boss血条 --");
+            var hud = new UI.HudLayer();
+            AddChild(hud);
+            var player = Customization.PlayerFactory.CreatePlayer(new Customization.PlayerConfig
+            {
+                Id = "BossBarPlayer",
+                Name = "BossBarPlayer",
+                Stats = new Dictionary<string, float>
+                {
+                    [Numerical.StatDefDataLoader.MaxHealth] = 100f,
+                    [Numerical.StatDefDataLoader.MoveSpeed] = 200f
+                }
+            });
+            if (player == null) { Check("H6 玩家壳加载", false); hud.QueueFree(); return; }
+            AddChild(player);
+            await PhysicsFrames(2);
+            hud.BindPlayer(player);
+            await PhysicsFrames(2);
+
+            var boss = new Entities.EnemyEntity { Name = "HudBoss", Faction = Entities.FactionType.Enemy };
+            boss.StatBases[Numerical.StatDefDataLoader.MaxHealth] = 200f;
+            boss.CollisionRadius = 60f;
+            var shapeNode = new CollisionShape2D { Name = "CollisionShape2D" };
+            boss.AddChild(shapeNode);
+            AddChild(boss);
+            await PhysicsFrames(2);
+
+            Check("H6 初始 Boss 条隐藏", !hud.BossBarVisible);
+            hud.TrackEnemy(boss.EntityId, "测试首领");
+            await PhysicsFrames(2);
+            Check("H6 追踪后可见", hud.BossBarVisible && hud.BossName == "测试首领");
+            Check("H6 Boss 满血", Math.Abs(hud.BossFraction - 1f) < 0.001f);
+
+            Combat.DamageService.Instance.ApplyDamage(boss, new Combat.DamageInfo(50f, "Physical", null));
+            await PhysicsFrames(2);
+            Check("H6 Boss 75%", Math.Abs(hud.BossFraction - 0.75f) < 0.001f);
+
+            Combat.DamageService.Instance.ApplyDamage(boss, new Combat.DamageInfo(999f, "True", null));
+            await PhysicsFrames(2);
+            Check("H6 死亡后隐藏", !hud.BossBarVisible);
 
             hud.QueueFree();
             player.QueueFree();
