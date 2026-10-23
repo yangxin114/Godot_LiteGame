@@ -74,6 +74,12 @@
 - StartMenu 双击开始依赖 StartRun 重入守卫,按钮本体未禁用。
 - CombatLoopTest/EnemyAITest 的物理帧等待与 --quit-after 进程帧预算存在耦合(依赖墙钟节奏),待改为测试内显式超时判定。
 
+P3 终审新增（2026-10-23）：
+- GrowthTest 各节 finally 的 Unsubscribe 会移除 GameRoot(autoload)的 GrowthService 订阅（非"幂等补充"，注释已误导）——后续含击杀的新测试节需先手动 Subscribe；
+- LevelManager.StartRun 在场景切换完成前调 GrowthService.Reset，过渡窗口内敌人死亡会误计入新局（时序边界，待 P4/P5 复核）；
+- SkillSystem.IsPassiveSkill 与 SkillManager 的 TriggerType!="OnCast" 判定重复散落两处（含 "OnCast" 魔法字符串），待统一到 SkillData 派生属性；
+- Player.LearnUnlockedSkills 直接比 def.RequiredLevel，未复用 SkillData.CanLearn（当前数据等价）。
+
 P1+P2 跨阶段审查新增（2026-10-23）：
 - AttackState 直接取 skills[0] 作为攻击技能，缺"已装备/激活技能"概念（P3 随技能解锁一并解决）——已解决（P3）：AttackState 改施放 SkillSystem.EquippedSkillId；
 - 墙体 collision_mask=2 仅玩家：敌人不与墙物理碰撞，Boss/大体型敌人（P5）需复核；
