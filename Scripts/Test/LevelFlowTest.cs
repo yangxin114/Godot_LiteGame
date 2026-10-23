@@ -8,6 +8,7 @@ using Combat;
 using Entities;
 using Scenes;
 using Customization;
+using Numerical;
 
 namespace Test
 {
@@ -43,6 +44,7 @@ namespace Test
             {
                 Skills.SkillModules.Bootstrap();
                 await L0_ConfigParsing();
+                await L2_ExitDoor();
             }
             catch (Exception ex)
             {
@@ -115,6 +117,49 @@ namespace Test
                 Check("L0 Lvl3 波次", w3.Waves.Count == 3 && w3.Waves[2].EnemyId == "enemy_yamabushi"
                     && w3.Waves[2].Count == 2);
             return Task.CompletedTask;
+        }
+
+        private async Task L2_ExitDoor()
+        {
+            Logger2.Info("LevelFlowTest: -- section L2 出口门 --");
+            var doorScene = GD.Load<PackedScene>("res://Scenes/ExitDoor.tscn");
+            var door = doorScene?.Instantiate<ExitDoor>();
+            Check("L2 出口门实例化", door != null);
+            if (door == null) return;
+            AddChild(door);
+            door.Position = new Vector2(-300, 0);
+            await PhysicsFrames(2);
+
+            Check("L2 初始锁定", !door.IsUnlocked && !door.Monitoring);
+
+            // 锁定时玩家进入不触发
+            var player = PlayerFactory.CreatePlayer(new PlayerConfig
+            {
+                Id = "L2Player", Name = "L2Player",
+                Stats = new Dictionary<string, float>
+                {
+                    [StatDefDataLoader.MaxHealth] = 100f,
+                    [StatDefDataLoader.MoveSpeed] = 0f
+                }
+            });
+            Check("L2 玩家生成", player != null);
+            if (player == null) return;
+            AddChild(player);
+            player.Position = door.Position;
+            await PhysicsFrames(6);
+            bool lockedFired = false;
+            door.PlayerEntered += () => lockedFired = true;
+            await PhysicsFrames(6);
+            Check("L2 锁定时进入不触发", !lockedFired);
+
+            door.Unlock();
+            await PhysicsFrames(6);
+            Check("L2 解锁状态", door.IsUnlocked && door.Monitoring);
+            Check("L2 解锁后进入触发", lockedFired);
+
+            player.QueueFree();
+            door.QueueFree();
+            await PhysicsFrames(2);
         }
     }
 }

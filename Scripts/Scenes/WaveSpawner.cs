@@ -73,6 +73,12 @@ namespace Scenes
             Logger2.Info("WaveSpawner: started with {0} waves", Data.Waves.Count);
         }
 
+        /// <summary>停止后续生成(已生成敌人不受影响;死亡结算时调用防继续刷怪)</summary>
+        public void Stop()
+        {
+            _running = false;
+        }
+
         /// <summary>
         /// 清空内部状态(存活敌人不销毁,由场景卸载/GameRoot.Reset 契约处理:
         /// GameRoot.Reset 会清空 EventBus 订阅——存活的 spawner 必须先移出场景树或重新订阅后才能复用;
