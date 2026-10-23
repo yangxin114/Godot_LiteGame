@@ -86,6 +86,9 @@ namespace Scenes
             _waveIndex = -1;
             _spawnedInWave = 0;
             _alive.Clear();
+            _spawnCount = 0;
+            _lastUnknownEnemyId = null;
+            _nextSpawnAt = 0;
         }
 
         public override void _Process(double delta)

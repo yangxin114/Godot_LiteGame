@@ -12,11 +12,10 @@ namespace Entities
     /// <summary>
     /// EnemyAIComponent:数据驱动的敌人行为组件(Idle/Chase 两态 + 动作)。
     /// 参数来自 EnemyEntity.Behavior;移动经 MovementComponent2D;攻击经 SkillSystem.RequestCast。
-    /// 主攻技能 = Abilities[0];Self 目标 Instant 技能视为自体增益,固定 8s 冷却自动施放。
+    /// 主攻技能 = Abilities[0];Self 目标 Instant 技能视为自体增益,按技能数据 Def.Cooldown 自动施放(无冷却时回退 8s)。
     /// </summary>
     public class EnemyAIComponent : LogicComponent
     {
-        private const float SelfBuffCooldownSeconds = 8f;
         private const float KiteHysteresis = 40f;
 
         private enum AiState { Idle, Chase }
@@ -31,6 +30,8 @@ namespace Entities
         private string _selfBuffSkillId;
         private float _attackCooldownRemaining;
         private float _selfBuffCooldownRemaining;
+        /// <summary>自体增益施法间隔(ResolveSkillIds 从技能 Def.Cooldown 捕获;技能无冷却时回退 8s)</summary>
+        private float _selfBuffCooldown = 8f;
         /// <summary>攻击动画保持剩余时长(attack1 存在时才有意义;秒)</summary>
         private float _attackAnimRemaining;
         private float _patrolRetargetAt;
@@ -92,6 +93,8 @@ namespace Entities
                 {
                     // 首个匹配即胜出,后续 Self+Instant 技能不再覆盖
                     _selfBuffSkillId = abilities[i];
+                    // 冷却取自技能数据,改 .tres 即生效;Cooldown <= 0 时保留默认回退值
+                    if (inst.Def.Cooldown > 0f) _selfBuffCooldown = inst.Def.Cooldown;
                     break;
                 }
             }
@@ -195,7 +198,7 @@ namespace Entities
         {
             if (_selfBuffSkillId == null || _selfBuffCooldownRemaining > 0f) return;
             if (_enemy.SkillSystem?.RequestCast(new SkillCastRequest(_selfBuffSkillId)) != CastResult.Success) return;
-            _selfBuffCooldownRemaining = SelfBuffCooldownSeconds;
+            _selfBuffCooldownRemaining = _selfBuffCooldown;
         }
 
         private void UpdateLocomotionAnimation(bool attacked)

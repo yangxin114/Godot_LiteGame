@@ -215,6 +215,7 @@ namespace Entities
             GetComponent<ProjectileSpawnerComponent>()?.Disable();
             CollisionLayer = 0;
             CollisionMask = 0;
+            // 尸体刻意保留无碰撞:短暂死亡动画期间允许穿墙漂移,属预期行为
             _movementComponent?.Stop();
 
             float delay = 0.8f;
