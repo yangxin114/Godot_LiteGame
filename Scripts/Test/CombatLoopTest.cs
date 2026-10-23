@@ -23,7 +23,8 @@ namespace Test
     /// S4 两局边界:清场 → GameRoot.Reset → 第二轮火球闭环同样通过;
     /// S5 连续施放:冷却到期后第二次施放同样成功(回归:玩家只放一发火球);
     /// S6 输入链路:真实玩家场景经 InputHandler 模拟攻击两次,火球均发射。
-    /// 运行方式:godot --headless res://Scenes/CombatLoopTest.tscn --quit-after 600。
+    /// 运行方式:godot --headless res://Scenes/CombatLoopTest.tscn --quit-after 6000。
+    /// 物理帧等待型测试,帧预算需 6000(日志噪音消除后进程帧变快,3000 会中途截断)。
     /// </summary>
     public partial class CombatLoopTest : Node2D
     {

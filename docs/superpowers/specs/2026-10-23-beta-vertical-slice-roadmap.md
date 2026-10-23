@@ -71,3 +71,4 @@
 - 结算界面用时格式超 59:59 会回绕(分钟数应取 TotalMinutes)；
 - SettlementScreen 按钮无防重复点击(过渡期禁用),依赖 LevelManager 重入守卫兜底；
 - StartMenu 双击开始依赖 StartRun 重入守卫,按钮本体未禁用。
+- CombatLoopTest/EnemyAITest 的物理帧等待与 --quit-after 进程帧预算存在耦合(依赖墙钟节奏),待改为测试内显式超时判定。

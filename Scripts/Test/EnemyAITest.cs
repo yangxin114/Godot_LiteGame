@@ -16,7 +16,8 @@ namespace Test
     /// <summary>
     /// EnemyAITest:敌人线 headless 自检。
     /// A0 配置解析;A1 生成装配;A2 追击;A3 近战;A4 远程;A4b 精英增益;A5 阵营过滤;A6 死亡;A7 波次;A8 局边界。
-    /// 运行方式:godot --headless res://Scenes/EnemyAITest.tscn --quit-after 3000。
+    /// 运行方式:godot --headless res://Scenes/EnemyAITest.tscn --quit-after 6000。
+    /// 物理帧等待型测试,帧预算需 6000(日志噪音消除后进程帧变快,3000 会中途截断)。
     /// </summary>
     public partial class EnemyAITest : Node2D
     {

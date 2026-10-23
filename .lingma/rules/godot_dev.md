@@ -15,7 +15,7 @@ trigger: always_on
   - res://UI/ — UI 场景/控件
   - res://Data/ — 数据定义
   - res://plugins/ — 内置/外部插件数据（如 workshop 配置）
-- 主场景与输入映射：保持 Project Settings 中 Main Scene 与 Input Map 不变，除非用户明确要求修改。当前 InputMap 缺少 run/dash/jump 动作属已知状态，不得因日志报错擅自补动作。
+- 主场景与输入映射：保持 Project Settings 中 Main Scene 与 Input Map 不变，除非用户明确要求修改。jump/run/dash 为空绑定占位(project.godot),真实按键绑定在 P4 按键绑定范围处理。
 - 会话必须使用中文回复
 - 可参考游戏内容：肉鸽游戏，流放之路，土豆兄弟，吸血鬼幸存者等类游戏。
 - 游戏类型：俯视角，2D游戏
@@ -103,6 +103,7 @@ trigger: always_on
 - 优先使用项目 res://Scripts/ 目录下已有的工具类与方法，避免重复造轮子。
 - 日志：统一使用 Logger2，日志内容用英文。禁止逐帧日志（_process/_physics_process 内不得记 Info/Debug），高频事件走计数或降级采样。
 - 测试：headless 自检场景放 res://Scenes/*Test.tscn + res://Scripts/Test/，运行 `godot --headless --path <工作区> res://Scenes/XTest.tscn --quit-after 240`，以明确 PASS/FAIL 与退出码为准；不得使用 --import 模式（会重写 csproj SDK 版本）。
+  - `--quit-after` 帧预算按测试而定（见各测试文件头注释）；物理帧等待型测试（CombatLoopTest/EnemyAITest）需 6000，LevelFlowTest 需 9000。
 
 ## 设计与实现原则
 - 最小侵入：修改应局限于指定文件，避免不必要的大规模重构；重大改动先提出方案并征求确认。
