@@ -116,12 +116,12 @@ public partial class StartMenu : Control
     {
         try
         {
-            if (Scenes.LevelManager.Instance == null)
+            if (LevelManager.Instance == null)
             {
                 Logger2.Error("StartMenu: LevelManager missing, cannot start run");
                 return;
             }
-            await Scenes.LevelManager.Instance.StartRun();
+            await LevelManager.Instance.StartRun();
         }
         catch (Exception ex)
         {

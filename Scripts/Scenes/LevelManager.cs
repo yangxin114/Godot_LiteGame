@@ -87,6 +87,8 @@ namespace Scenes
         /// <summary>开始新一轮(从 Progression.StartLevelIndex 起)</summary>
         public async Task StartRun()
         {
+            // 防过渡期间重复触发造成的重复切场景
+            if (State == LevelFlowState.Running) return;
             HideSettlement();
             LoadProgression();
             if (_progression == null) return;
@@ -101,6 +103,8 @@ namespace Scenes
         /// <summary>重试当前关(死亡重开/结算重试共用)</summary>
         public async Task RestartLevel()
         {
+            // 防过渡期间重复触发造成的重复切场景
+            if (State == LevelFlowState.Running) return;
             HideSettlement();
             if (CurrentLevelIndex < 0) return;
             State = LevelFlowState.Running;
