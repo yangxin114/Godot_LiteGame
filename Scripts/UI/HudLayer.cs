@@ -25,6 +25,9 @@ namespace UI
         private readonly Action<int, int> _onXpChanged;
         private readonly Action<int> _onLevelUp;
 
+        private readonly Action<Combat.DamageEvent> _onDamage;
+        private readonly Action<Combat.HealEvent> _onHeal;
+
         private Font _font;
 
         // 技能栏:槽位面板/冷却遮罩/技能 id 平行列表(重建时同步清空)
@@ -36,6 +39,10 @@ namespace UI
         private readonly System.Collections.Generic.List<bool> _slotEquippedApplied = new();
         private StyleBoxFlat _slotStyleNormal;
         private StyleBoxFlat _slotStyleEquipped;
+
+        // 浮动数字子层与同屏上限(上限防极端刷屏:AOE 连发时旧数字被挤掉)
+        private Control _floatingLayer;
+        private const int FloatingTextMaxCount = 32;
 
         /// <summary>
         /// 玩家节点是否仍然存活:跨关卡的玩家节点会被释放,?. 不防已释放实例,
@@ -49,6 +56,8 @@ namespace UI
             _onStatChanged = OnStatValueChanged;
             _onXpChanged = OnXpChanged;
             _onLevelUp = OnLevelUp;
+            _onDamage = OnDamageEvent;
+            _onHeal = OnHealEvent;
         }
 
         public override void _Ready()
@@ -56,11 +65,17 @@ namespace UI
             _font = ResourceLoader.Exists("res://Fonts/DotGothic16-Regular.ttf")
                 ? GD.Load<Font>("res://Fonts/DotGothic16-Regular.ttf") : null;
             BuildUi();
+            // 浮动数字独立于玩家绑定:伤害/治疗事件在实体侧结算,无需 BindPlayer 也能显示
+            Combat.DamageService.DamageEvents.Subscribe(_onDamage);
+            Combat.DamageService.HealEvents.Subscribe(_onHeal);
             Logger2.Info("HudLayer: ready");
         }
 
         public override void _ExitTree()
         {
+            // HUD 跨关卡持久但 BackToMenu 会释放:退出时退订,避免向已释放层发布
+            Combat.DamageService.DamageEvents.Unsubscribe(_onDamage);
+            Combat.DamageService.HealEvents.Unsubscribe(_onHeal);
             UnbindPlayerStatEvents();
             base._ExitTree();
         }
@@ -177,6 +192,15 @@ namespace UI
             AddChild(root);
             BuildStatusPanel(root);
             BuildSkillBar(root);
+            BuildFloatingLayer(root);
+        }
+
+        /// <summary>浮动数字层:全屏透明容器,不拦截鼠标</summary>
+        private void BuildFloatingLayer(Control root)
+        {
+            _floatingLayer = new Control { Name = "FloatingTextLayer", MouseFilter = Control.MouseFilterEnum.Ignore };
+            _floatingLayer.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+            root.AddChild(_floatingLayer);
         }
 
         private void BuildStatusPanel(Control root)
@@ -339,6 +363,56 @@ namespace UI
 
         #endregion
 
+        #region 浮动伤害/治疗数字
+
+        private void OnDamageEvent(Combat.DamageEvent e)
+        {
+            var entity = Entities.EntityService.Instance.FindById(e.TargetEntityId);
+            var world = entity is Godot.Node2D node ? node.GlobalPosition : Vector2.Zero;
+            SpawnFloating(world, ((int)Math.Round(e.Amount)).ToString(), ColorOfDamageType(e.DamageTypeId));
+        }
+
+        private void OnHealEvent(Combat.HealEvent e)
+        {
+            var entity = Entities.EntityService.Instance.FindById(e.TargetEntityId);
+            var world = entity is Godot.Node2D node ? node.GlobalPosition : Vector2.Zero;
+            SpawnFloating(world, "+" + (int)Math.Round(e.Amount), new Color(0.3f, 0.9f, 0.4f));
+        }
+
+        private static Color ColorOfDamageType(string damageTypeId) => damageTypeId switch
+        {
+            "Fire" => new Color(1f, 0.6f, 0.2f),
+            "True" => new Color(1f, 0.25f, 0.25f),
+            _ => Colors.White
+        };
+
+        /// <summary>世界坐标转本层坐标(CanvasLayer 恒等变换下即画布坐标)并生成数字</summary>
+        private void SpawnFloating(Vector2 worldPos, string text, Color color)
+        {
+            // 上限淘汰:QueueFree 到帧末才真正移除,GetChildCount 不随之下降,
+            // 必须按"未排队删除"的节点计数,否则同帧连发数字会死循环
+            int alive = 0;
+            Node oldest = null;
+            foreach (Node child in _floatingLayer.GetChildren())
+            {
+                if (child.IsQueuedForDeletion()) continue;
+                alive++;
+                oldest ??= child;
+            }
+            if (alive >= FloatingTextMaxCount && oldest != null)
+                oldest.QueueFree();
+            var label = new FloatingDamageLabel
+            {
+                Text = text,
+                Modulate = color,
+                Position = GetViewport().GetCanvasTransform() * worldPos
+            };
+            _floatingLayer.AddChild(label);
+            label.Launch(_font);
+        }
+
+        #endregion
+
         #region 测试只读访问器
 
         public float HealthFraction => BarFraction(_healthBar);
@@ -349,6 +423,15 @@ namespace UI
         public string LevelText => _levelLabel?.Text ?? "";
 
         public int SkillSlotCount => _slotSkillIds.Count;
+
+        /// <summary>当前存活的浮动数字数(QueueFree 排队中的仍计入,直到帧末真正移除)</summary>
+        public int FloatingTextCount => _floatingLayer?.GetChildCount() ?? 0;
+
+        public FloatingDamageLabel GetFloatingText(int index)
+        {
+            if (_floatingLayer == null || index < 0 || index >= _floatingLayer.GetChildCount()) return null;
+            return _floatingLayer.GetChild(index) as FloatingDamageLabel;
+        }
         public string GetSlotSkillName(int index) =>
             index >= 0 && index < _slotSkillIds.Count ? _slotSkillIds[index] : null;
 

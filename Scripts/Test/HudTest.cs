@@ -23,6 +23,7 @@ namespace Test
                 await H2_ManaBar();
                 await H3_XpBar();
                 await H4_SkillBar();
+                await H5_FloatingText();
             }
             catch (Exception ex)
             {
@@ -314,6 +315,58 @@ namespace Test
             hud.QueueFree();
             player.QueueFree();
             Growth.GrowthService.Instance.Unsubscribe();
+            await PhysicsFrames(3);
+        }
+
+        /// <summary>H5: 浮动伤害/治疗数字</summary>
+        private async System.Threading.Tasks.Task H5_FloatingText()
+        {
+            Logger2.Info("HudTest: -- section H5 浮动数字 --");
+            var hud = new UI.HudLayer();
+            AddChild(hud);
+            var player = Customization.PlayerFactory.CreatePlayer(new Customization.PlayerConfig
+            {
+                Id = "FloatPlayer",
+                Name = "FloatPlayer",
+                Stats = new Dictionary<string, float>
+                {
+                    [Numerical.StatDefDataLoader.MaxHealth] = 100f,
+                    [Numerical.StatDefDataLoader.MoveSpeed] = 200f
+                }
+            });
+            if (player == null) { Check("H5 玩家壳加载", false); hud.QueueFree(); return; }
+            AddChild(player);
+            player.Position = new Vector2(300, 200);
+            await PhysicsFrames(2);
+            hud.BindPlayer(player);
+            await PhysicsFrames(2); // 等 _Process 至少跑一帧
+
+            Combat.DamageService.Instance.ApplyDamage(player, new Combat.DamageInfo(25f, "Fire", null));
+            await PhysicsFrames(2);
+            Check("H5 伤害数字生成 1 个", hud.FloatingTextCount == 1);
+            var dmgLabel = hud.GetFloatingText(0);
+            Check("H5 伤害数字文本", dmgLabel != null && dmgLabel.Text == "25");
+            Check("H5 伤害数字火色", dmgLabel != null
+                && Math.Abs(dmgLabel.Modulate.R - 1f) < 0.05f
+                && Math.Abs(dmgLabel.Modulate.G - 0.6f) < 0.05f);
+            Check("H5 数字位置近似实体", dmgLabel != null
+                && dmgLabel.GlobalPosition.DistanceTo(new Vector2(300, 200)) < 60f);
+
+            Combat.DamageService.Instance.Heal(player, 10f, null);
+            await PhysicsFrames(2);
+            Check("H5 治疗数字生成", hud.FloatingTextCount >= 2);
+            var healLabel = hud.GetFloatingText(hud.FloatingTextCount - 1);
+            Check("H5 治疗数字文本/绿色", healLabel != null && healLabel.Text == "+10"
+                && healLabel.Modulate.G > 0.8f && healLabel.Modulate.R < 0.5f);
+
+            // 上限 32:连发 40 次伤害,存活不超过上限(旧的被挤掉)
+            for (int i = 0; i < 40; i++)
+                Combat.DamageService.Instance.ApplyDamage(player, new Combat.DamageInfo(1f, "Physical", null));
+            await PhysicsFrames(2);
+            Check("H5 同屏上限 32", hud.FloatingTextCount <= 32);
+
+            hud.QueueFree();
+            player.QueueFree();
             await PhysicsFrames(3);
         }
     }
