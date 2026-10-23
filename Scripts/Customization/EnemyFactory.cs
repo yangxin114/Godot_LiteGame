@@ -29,6 +29,8 @@ namespace Customization
             enemy.SpriteFramesPath = cfg.SpriteFramesPath;
             enemy.ColorHex = cfg.ColorHex;
             enemy.Faction = Entities.FactionType.Enemy;
+            enemy.Behavior = cfg.Behavior;
+            enemy.Abilities = cfg.Abilities ?? new System.Collections.Generic.List<string>();
             return enemy;
         }
     }

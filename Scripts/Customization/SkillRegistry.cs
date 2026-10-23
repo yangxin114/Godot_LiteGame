@@ -15,7 +15,8 @@ namespace Customization
         /// <summary>内置技能数据文件清单(后续新增技能 .tres 时在此追加)</summary>
         private static readonly string[] BuiltinSkillPaths =
         {
-            "res://Scenes/SKills/FireBallSkill/FireBallSkillData.tres"
+            "res://Scenes/SKills/FireBallSkill/FireBallSkillData.tres",
+            "res://Data/Skills/EnemyMeleeStrike.tres"
         };
 
         private static readonly Dictionary<string, SkillData> _cache = new();

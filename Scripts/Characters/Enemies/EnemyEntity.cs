@@ -4,6 +4,10 @@ using Godot;
 using Logs;
 using Numerical;
 using Components;
+using Skills;
+using Combat;
+using Customization;
+using Core;
 
 namespace Entities
 {
@@ -29,16 +33,27 @@ namespace Entities
         /// <summary>外观占位色</summary>
         public string ColorHex { get; set; } = "";
 
+        /// <summary>行为参数(工厂注入;null = AI 默认参数)</summary>
+        public EnemyBehaviorData Behavior { get; set; }
+
+        /// <summary>技能 id 列表(工厂注入;第一项 = 主攻技能)</summary>
+        public List<string> Abilities { get; set; } = new();
+
         // ---- 运行时组件/容器 ----
 
         private StatContainer _statContainer;
         private MovementComponent2D _movementComponent;
+        private Skills.SkillSystem _skillSystem;
+        private EnemyAIComponent _aiComponent;
 
         /// <summary>属性容器访问器(IStatOwner/IDamageable)</summary>
         public override StatContainer GetStatContainer() => _statContainer;
 
         // ISkillOwner:技能持有者适配
         public Godot.Node2D GetNode2D() => this;
+
+        /// <summary>技能系统访问器(未装配时为 null)</summary>
+        public Skills.SkillSystem SkillSystem => _skillSystem;
 
         /// <summary>在 _Ready 中调用、组件初始化前:装配组件</summary>
         protected override void OnSetup()
@@ -51,6 +66,12 @@ namespace Entities
             var anim = AddComponent<AnimationComponent2D>();
             anim.SystemType = AnimationSystemType.AnimatedSprite;
             anim.AnimatedSpritePath = "AnimatedSprite2D";
+
+            // 投射物发射器(小池:敌人弹幕量小;池耗尽时现场新建兜底已存在)
+            var spawner = AddComponent<ProjectileSpawnerComponent>();
+            spawner.PoolSize = 8;
+
+            _aiComponent = AddComponent<EnemyAIComponent>();
         }
 
         public override void _Ready()
@@ -66,6 +87,22 @@ namespace Entities
         protected override void OnInitializeStats()
         {
             InitStats();
+            InitializeSkillSystem();
+        }
+
+        /// <summary>按 Abilities 装配技能系统(镜像 Player;无技能则跳过)</summary>
+        private void InitializeSkillSystem()
+        {
+            if (Abilities == null || Abilities.Count == 0) return;
+
+            _skillSystem = new Skills.SkillSystem { Name = "SkillSystem" };
+            AddChild(_skillSystem);
+            _skillSystem.Initialize(this);
+
+            SkillRegistry.AttachAbilities(this, Abilities);
+            foreach (var child in GetChildren())
+                if (child is SkillSlot slot && slot.Data != null)
+                    _skillSystem.LearnSkill(slot.Data);
         }
 
         /// <summary>根据 StatBases 建立 StatContainer(未知属性跳过)</summary>
@@ -138,6 +175,35 @@ namespace Entities
         {
             var names = frames.GetAnimationNames();
             return names.Length > 0 ? names[0] : "";
+        }
+
+        /// <summary>死亡流程:停 AI/关碰撞 → 播 dead → 服务时钟延迟销毁</summary>
+        public override void OnDeath(DamageInfo info)
+        {
+            _aiComponent?.Disable();
+            CollisionLayer = 0;
+            CollisionMask = 0;
+            _movementComponent?.Stop();
+
+            float delay = 0.8f;
+            var anim = GetComponent<AnimationComponent2D>();
+            if (anim != null && anim.HasAnimation("dead"))
+            {
+                anim.Play("dead", true);
+                var len = anim.GetAnimationLength("dead");
+                if (len > 0f) delay = len;
+            }
+            ScheduleDestroy(delay);
+        }
+
+        /// <summary>按服务时钟延迟销毁(禁自驱时间)</summary>
+        private async void ScheduleDestroy(float delaySeconds)
+        {
+            double deadline = TimeService.Instance.Now + delaySeconds;
+            while (TimeService.Instance.Now < deadline)
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (GodotObject.IsInstanceValid(this) && !IsQueuedForDeletion())
+                QueueFree();
         }
 
         /// <summary>应用碰撞半径(为每个实例创建独立形状,避免改共享 SubResource)</summary>

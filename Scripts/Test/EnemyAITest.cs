@@ -29,6 +29,7 @@ namespace Test
                 Skills.SkillModules.Bootstrap();
                 await A0_ConfigParsing();
                 await A1_SpawnAssembly();
+                await A6_DeathFlow();
             }
             catch (Exception ex)
             {
@@ -127,6 +128,37 @@ namespace Test
             Check("A1 阵营为 Enemy", enemy.Faction == FactionType.Enemy);
             Check("A1 血量装配", GetStat(enemy, StatDefDataLoader.CurrentHealth) == 40f);
             Check("A1 移速装配", GetStat(enemy, StatDefDataLoader.MoveSpeed) == 80f);
+            Check("A1 技能系统初始化", enemy.SkillSystem != null);
+            Check("A1 学会主攻技能", enemy.SkillSystem.GetSkill("EnemyMeleeStrike") != null);
+            Check("A1 投射物发射器挂载", enemy.GetComponent<ProjectileSpawnerComponent>() != null);
+            Check("A1 AI 组件挂载", enemy.GetComponent<EnemyAIComponent>() != null);
+        }
+
+        private async Task A6_DeathFlow()
+        {
+            Logger2.Info("EnemyAITest: -- section A6 死亡流程 --");
+            var cfg = WorkshopLoader.GetEnemy("enemy_knight");
+            var enemy = EnemyFactory.CreateEnemy(cfg);
+            if (enemy == null) { Check("A6 敌人生成", false); return; }
+            AddChild(enemy);
+            enemy.Position = new Vector2(300, 0);
+            await PhysicsFrames(2);
+
+            string id = enemy.EntityId;
+            int deaths = 0;
+            Action<DeathEvent> onDeath = e => { if (e.VictimEntityId == id) deaths++; };
+            DamageService.DeathEvents.Subscribe(onDeath);
+            try
+            {
+                DamageService.Instance.ApplyDamage(enemy, new DamageInfo(999f, "Physical"));
+                Check("A6 DeathEvent 恰一次", deaths == 1);
+                await PhysicsFrames(70); // 死亡动画兜底 0.8s ≈ 48 帧,留余量
+                Check("A6 实体已移除", EntityService.Instance.FindById(id) == null);
+            }
+            finally
+            {
+                DamageService.DeathEvents.Unsubscribe(onDeath);
+            }
         }
 
         #endregion

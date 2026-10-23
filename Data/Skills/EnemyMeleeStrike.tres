@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" uid="uid://dwvr77r1747ts" path="res://Scripts/Skills/SkillData.cs" id="1_melee"]
+
+[resource]
+script = ExtResource("1_melee")
+SkillId = "EnemyMeleeStrike"
+SkillName = "尸鬼斩"
+Description = "近身挥击,对最近敌人造成物理伤害。"
+Damage = 8.0
+RequireTarget = true
+DamageTypeId = "Physical"
+CastFormType = "Standard"
+TriggerType = "OnCast"
+TargetingType = "Nearest"
+MaxTargets = 1
+TargetingRange = 60.0
+DeliveryType = "Instant"
+Cooldown = 1.2
+CastRange = 60.0
