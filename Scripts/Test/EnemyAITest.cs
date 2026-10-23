@@ -140,6 +140,11 @@ namespace Test
             Check("A1 投射物发射器挂载", enemy.GetComponent<ProjectileSpawnerComponent>() != null);
             Check("A1 AI 组件挂载", enemy.GetComponent<EnemyAIComponent>() != null);
 
+            var sprite = enemy.GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
+            Check("A1 帧资源加载(idle/dead 可用)", sprite != null
+                && sprite.SpriteFrames.HasAnimation("idle")
+                && sprite.SpriteFrames.HasAnimation("dead"));
+
             // 泄漏修复:不释放会残留到后续小节,AI 会持续追打各节玩家,污染伤害断言
             enemy.QueueFree();
             await PhysicsFrames(3);
@@ -367,7 +372,7 @@ namespace Test
             {
                 DamageService.Instance.ApplyDamage(enemy, new DamageInfo(999f, "Physical"));
                 Check("A6 DeathEvent 恰一次", deaths == 1);
-                await PhysicsFrames(70); // 死亡动画兜底 0.8s ≈ 48 帧,留余量
+                await PhysicsFrames(110); // dead 动画实际时长(Knight 6帧@4fps=1.5s≈90帧)取代 0.8s 兜底,留余量
                 Check("A6 实体已移除", EntityService.Instance.FindById(id) == null);
             }
             finally
