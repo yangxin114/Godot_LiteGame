@@ -181,6 +181,7 @@ namespace Entities
         public override void OnDeath(DamageInfo info)
         {
             _aiComponent?.Disable();
+            GetComponent<ProjectileSpawnerComponent>()?.Disable();
             CollisionLayer = 0;
             CollisionMask = 0;
             _movementComponent?.Stop();
@@ -196,14 +197,22 @@ namespace Entities
             ScheduleDestroy(delay);
         }
 
-        /// <summary>按服务时钟延迟销毁(禁自驱时间)</summary>
+        /// <summary>按服务时钟延迟销毁(禁自驱时间);外部提前释放时静默中止</summary>
         private async void ScheduleDestroy(float delaySeconds)
         {
-            double deadline = TimeService.Instance.Now + delaySeconds;
-            while (TimeService.Instance.Now < deadline)
-                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            if (GodotObject.IsInstanceValid(this) && !IsQueuedForDeletion())
-                QueueFree();
+            try
+            {
+                var tree = GetTree();
+                double deadline = TimeService.Instance.Now + delaySeconds;
+                while (TimeService.Instance.Now < deadline)
+                    await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                if (GodotObject.IsInstanceValid(this) && !IsQueuedForDeletion())
+                    QueueFree();
+            }
+            catch (Exception ex)
+            {
+                Logger2.Error("EnemyEntity: ScheduleDestroy aborted - {0}", ex.Message);
+            }
         }
 
         /// <summary>应用碰撞半径(为每个实例创建独立形状,避免改共享 SubResource)</summary>
