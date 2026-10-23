@@ -71,6 +71,7 @@ namespace Entities
             var spawner = AddComponent<ProjectileSpawnerComponent>();
             spawner.PoolSize = 8;
 
+            // AI 必须最后挂载——组件按注册逆序 tick,AI 先于移动组件决策,同帧生效
             _aiComponent = AddComponent<EnemyAIComponent>();
         }
 

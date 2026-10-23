@@ -4,6 +4,7 @@ using Components;
 using Core;
 using Logs;
 using Skills;
+using Combat;
 using Customization;
 
 namespace Entities
@@ -30,6 +31,8 @@ namespace Entities
         private string _selfBuffSkillId;
         private float _attackCooldownRemaining;
         private float _selfBuffCooldownRemaining;
+        /// <summary>攻击动画保持剩余时长(attack1 存在时才有意义;秒)</summary>
+        private float _attackAnimRemaining;
         private float _patrolRetargetAt;
         private Vector2? _home;
 
@@ -59,6 +62,7 @@ namespace Entities
 
             _attackCooldownRemaining = Math.Max(0f, _attackCooldownRemaining - delta);
             _selfBuffCooldownRemaining = Math.Max(0f, _selfBuffCooldownRemaining - delta);
+            _attackAnimRemaining = Math.Max(0f, _attackAnimRemaining - delta);
 
             UpdateTarget();
 
@@ -85,17 +89,22 @@ namespace Entities
                 var inst = _enemy.SkillSystem?.GetSkill(abilities[i]);
                 if (inst?.Def == null) continue;
                 if (inst.Def.TargetingType == "Self" && inst.Def.DeliveryType == "Instant")
+                {
+                    // 首个匹配即胜出,后续 Self+Instant 技能不再覆盖
                     _selfBuffSkillId = abilities[i];
+                    break;
+                }
             }
         }
 
-        /// <summary>目标获取/失效(脱战距离外视为失效)</summary>
+        /// <summary>目标获取/失效(脱战距离外/已死亡视为失效;死亡按 DamageService 死亡集合判定)</summary>
         private void UpdateTarget()
         {
             if (_target != null)
             {
                 bool invalid = !GodotObject.IsInstanceValid(_target) || _target.IsQueuedForDeletion()
-                    || _target.GlobalPosition.DistanceTo(Entity.GlobalPosition) > _behavior.EffectiveDeaggroRange;
+                    || _target.GlobalPosition.DistanceTo(Entity.GlobalPosition) > _behavior.EffectiveDeaggroRange
+                    || (_target is IDamageable dead && DamageService.Instance.IsDead(dead));
                 if (invalid) _target = null;
             }
             if (_target == null)
@@ -114,7 +123,8 @@ namespace Entities
             }
             if (_behavior.PatrolRadius > 0f && _movement != null)
             {
-                if (TimeService.Instance.Now < _patrolRetargetAt && _movement.IsMoving) return false;
+                // 仅按时间门控:到达后原地驻留,直到重选目标时刻再取新目的地
+                if (TimeService.Instance.Now < _patrolRetargetAt) return false;
                 _home ??= Entity.GlobalPosition;
                 var offset = new Vector2(
                     RandomService.Instance.Range(-_behavior.PatrolRadius, _behavior.PatrolRadius),
@@ -193,7 +203,15 @@ namespace Entities
             if (_animation == null) return;
             if (attacked && _animation.HasAnimation("attack1"))
             {
+                // 施放成功:按动画时长进入攻击保持,期间压制走/待机
+                _attackAnimRemaining = _animation.GetAnimationLength("attack1");
                 _animation.Play("attack1", true);
+                return;
+            }
+            if (_attackAnimRemaining > 0f)
+            {
+                // 攻击动画保持中:forcePlay:false,同动画重复调用不会重启
+                _animation.Play("attack1");
                 return;
             }
             bool moving = _movement != null && _movement.IsMoving;
