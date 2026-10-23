@@ -84,7 +84,7 @@ namespace Projectiles
         private Godot.Collections.Array<Node2D> _hitTargets = new();
 
         /// <summary>命中掩码(按发射方阵营动态决定;约定 bit0=环境 bit1=玩家 bit2=敌人)</summary>
-        private uint _collisionMask = (1u << 0) | (1u << 2);
+        private uint _collisionMask = PhysicsLayers.Environment | PhysicsLayers.Enemy;
 
         #endregion
 
@@ -210,7 +210,7 @@ namespace Projectiles
             AddChild(area);
             
             // 设置碰撞层和遮罩
-            area.CollisionLayer = 1u << 3; // 投射物层
+            area.CollisionLayer = PhysicsLayers.Projectile; // 投射物层
             area.CollisionMask = _collisionMask; // 按发射方阵营
             
             // 连接碰撞事件
@@ -223,12 +223,12 @@ namespace Projectiles
         /// <summary>按发射方阵营构建命中掩码:玩家方→敌人+环境;敌方→玩家+环境</summary>
         private static uint BuildCollisionMask(Node2D caster)
         {
-            const uint environment = 1u << 0;
             if (caster is CharacterEntity entity)
                 return entity.Faction == FactionType.Player
-                    ? environment | (1u << 2)
-                    : environment | (1u << 1);
-            return environment | (1u << 2);
+                    ? PhysicsLayers.Environment | PhysicsLayers.Enemy
+                    : PhysicsLayers.Environment | PhysicsLayers.Player;
+            // Neutral 施法者沿用旧行为(环境+敌人):与 FactionRelations 的不一致已登记技术债
+            return PhysicsLayers.Environment | PhysicsLayers.Enemy;
         }
 
         /// <summary>

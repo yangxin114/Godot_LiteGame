@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Core;
 using Entities;
 
 namespace Scenes
@@ -18,8 +19,8 @@ namespace Scenes
         public override void _Ready()
         {
             Monitoring = false;
-            CollisionLayer = 1u;       // bit0 环境
-            CollisionMask = 1u << 1;  // bit1 玩家
+            CollisionLayer = PhysicsLayers.Environment; // bit0 环境
+            CollisionMask = PhysicsLayers.Player;  // bit1 玩家
             _sprite = GetNodeOrNull<Sprite2D>("Sprite2D");
             if (_sprite != null)
                 _sprite.Modulate = new Color(0.35f, 0.35f, 0.4f, 0.5f);
