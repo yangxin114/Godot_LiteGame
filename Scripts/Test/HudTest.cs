@@ -19,6 +19,9 @@ namespace Test
             {
                 await H0_Foundation();
                 await H7_SkillHotkeys();
+                await H1_HealthBar();
+                await H2_ManaBar();
+                await H3_XpBar();
             }
             catch (Exception ex)
             {
@@ -147,6 +150,118 @@ namespace Test
 
             foreach (Node child in GetChildren())
                 if (child is Characters.Player) child.QueueFree();
+            await PhysicsFrames(3);
+        }
+
+        /// <summary>H1: 血条数值与文本</summary>
+        private async System.Threading.Tasks.Task H1_HealthBar()
+        {
+            Logger2.Info("HudTest: -- section H1 血条 --");
+            Growth.GrowthService.Instance.Reset(); // H7 已升 2 级,重置避免成长加成污染血量
+            var hud = new UI.HudLayer();
+            AddChild(hud);
+            var player = Customization.PlayerFactory.CreatePlayer(new Customization.PlayerConfig
+            {
+                Id = "HpPlayer",
+                Name = "HpPlayer",
+                Stats = new Dictionary<string, float>
+                {
+                    [Numerical.StatDefDataLoader.MaxHealth] = 100f,
+                    [Numerical.StatDefDataLoader.MoveSpeed] = 200f
+                }
+            });
+            if (player == null) { Check("H1 玩家壳加载", false); hud.QueueFree(); return; }
+            AddChild(player);
+            await PhysicsFrames(2);
+            hud.BindPlayer(player);
+
+            Check("H1 初始血条满", Math.Abs(hud.HealthFraction - 1f) < 0.001f && hud.HealthText == "100/100");
+
+            Combat.DamageService.Instance.ApplyDamage(player, new Combat.DamageInfo(30f, "Physical", null));
+            await PhysicsFrames(1);
+            Check("H1 受击后血条 70%", Math.Abs(hud.HealthFraction - 0.7f) < 0.001f && hud.HealthText == "70/100");
+
+            Combat.DamageService.Instance.Heal(player, 20f, null);
+            await PhysicsFrames(1);
+            Check("H1 治疗后血条 90%", Math.Abs(hud.HealthFraction - 0.9f) < 0.001f && hud.HealthText == "90/100");
+
+            hud.QueueFree();
+            player.QueueFree();
+            await PhysicsFrames(3);
+        }
+
+        /// <summary>H2: 蓝条随施法消耗</summary>
+        private async System.Threading.Tasks.Task H2_ManaBar()
+        {
+            Logger2.Info("HudTest: -- section H2 蓝条 --");
+            Growth.GrowthService.Instance.Reset(); // 同 H1:等级重置,成长不污染属性
+            var hud = new UI.HudLayer();
+            AddChild(hud);
+            var player = Customization.PlayerFactory.CreatePlayer(new Customization.PlayerConfig
+            {
+                Id = "MpPlayer",
+                Name = "MpPlayer",
+                Stats = new Dictionary<string, float>
+                {
+                    [Numerical.StatDefDataLoader.MaxHealth] = 100f,
+                    [Numerical.StatDefDataLoader.MoveSpeed] = 200f
+                }
+            });
+            if (player == null) { Check("H2 玩家壳加载", false); hud.QueueFree(); return; }
+            AddChild(player);
+            await PhysicsFrames(2);
+            hud.BindPlayer(player);
+
+            Check("H2 初始蓝条满", Math.Abs(hud.ManaFraction - 1f) < 0.001f && hud.ManaText == "100/100");
+
+            var result = player.SkillSystem.RequestCast(
+                new Skills.SkillCastRequest("FireBallSkill", direction: Vector2.Right));
+            await PhysicsFrames(1);
+            Check("H2 施放成功", result == Skills.CastResult.Success);
+            // FireBallSkillData.tres ManaCost=5:100-5=95(计划稿按 8 写的 92,以实际数据为准)
+            Check("H2 施放后蓝条 95", Math.Abs(hud.ManaFraction - 0.95f) < 0.001f && hud.ManaText == "95/100");
+
+            hud.QueueFree();
+            player.QueueFree();
+            await PhysicsFrames(3);
+        }
+
+        /// <summary>H3: 经验条与等级</summary>
+        private async System.Threading.Tasks.Task H3_XpBar()
+        {
+            Logger2.Info("HudTest: -- section H3 经验 --");
+            Growth.GrowthService.Instance.Reset();
+            Growth.GrowthService.Instance.Subscribe();
+            var hud = new UI.HudLayer();
+            AddChild(hud);
+            var player = Customization.PlayerFactory.CreatePlayer(new Customization.PlayerConfig
+            {
+                Id = "XpPlayer",
+                Name = "XpPlayer",
+                Stats = new Dictionary<string, float>
+                {
+                    [Numerical.StatDefDataLoader.MaxHealth] = 100f,
+                    [Numerical.StatDefDataLoader.MoveSpeed] = 200f
+                }
+            });
+            if (player == null) { Check("H3 玩家壳加载", false); hud.QueueFree(); Growth.GrowthService.Instance.Unsubscribe(); return; }
+            AddChild(player);
+            await PhysicsFrames(2);
+            hud.BindPlayer(player);
+
+            Check("H3 初始 1 级 0 经验", hud.LevelText == "Lv 1" && Math.Abs(hud.XpFraction) < 0.001f);
+
+            Growth.GrowthService.Instance.GainXp(10); // 恰好升 2 级,余 0
+            await PhysicsFrames(1);
+            Check("H3 升级后 2 级", hud.LevelText == "Lv 2");
+
+            Growth.GrowthService.Instance.GainXp(7); // 2→3 级需 14,进 7 → 半条
+            await PhysicsFrames(1);
+            Check("H3 经验条 50%", Math.Abs(hud.XpFraction - 0.5f) < 0.001f);
+
+            hud.QueueFree();
+            player.QueueFree();
+            Growth.GrowthService.Instance.Unsubscribe();
             await PhysicsFrames(3);
         }
     }
