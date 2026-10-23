@@ -41,7 +41,11 @@ namespace Skills
 
             var def = instance.Def;
             var owner = instance.Owner;
-            if (!CooldownService.Instance.IsReady(owner, def.SkillId)) return CastResult.OnCooldown;
+            if (!CooldownService.Instance.IsReady(owner, def.SkillId))
+            {
+                Logger2.Info("SkillExecutor: skill {0} on cooldown, remaining={1}", def.SkillId, CooldownService.Instance.Remaining(owner, def.SkillId));
+                return CastResult.OnCooldown;
+            }
 
             var ctx = new SkillCastContext
             {

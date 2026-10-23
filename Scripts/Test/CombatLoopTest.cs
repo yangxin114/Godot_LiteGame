@@ -20,7 +20,9 @@ namespace Test
     ///   DeathEvent 恰一次、敌人移出实体索引、投射物回收回池;
     /// S2 限时 Buff:attack_speed +20% 2s,到期还原基线;
     /// S3 被动回血:OnKill 被动击杀回血恰一次;
-    /// S4 两局边界:清场 → GameRoot.Reset → 第二轮火球闭环同样通过。
+    /// S4 两局边界:清场 → GameRoot.Reset → 第二轮火球闭环同样通过;
+    /// S5 连续施放:冷却到期后第二次施放同样成功(回归:玩家只放一发火球);
+    /// S6 输入链路:真实玩家场景经 InputHandler 模拟攻击两次,火球均发射。
     /// 运行方式:godot --headless res://Scenes/CombatLoopTest.tscn --quit-after 600。
     /// </summary>
     public partial class CombatLoopTest : Node2D
@@ -37,6 +39,8 @@ namespace Test
                 await S2_TimedBuff();
                 await S3_PassiveHeal();
                 await S4_RoundBoundary();
+                await S5_RepeatedCast();
+                await S6_InputCastLoop();
             }
             catch (Exception ex)
             {
@@ -284,6 +288,74 @@ namespace Test
             Check("S4 Reset 后时间清零", TimeService.Instance.Now == 0d);
 
             await S1_FireballLoop(); // 第二轮闭环(事件经 GameRoot 重订阅契约)
+        }
+
+
+        /// <summary>
+        /// S5 连续施放:第二轮 S1 的玩家冷却到期后再次施放应同样成功。
+        /// 回归目标:实机玩家"只放一发火球,之后点击不再攻击"。
+        /// </summary>
+        private async Task S5_RepeatedCast()
+        {
+            Logger2.Info("CombatLoopTest: -- section S5 连续施放 --");
+            var player = _player;
+            var spawner = player?.GetComponent<ProjectileSpawnerComponent>();
+            if (player == null || !GodotObject.IsInstanceValid(player) || spawner == null)
+            {
+                Check("S5 前置就绪(玩家与发射器)", false);
+                return;
+            }
+
+            // 前置:S4 第二轮 S1 刚施放过,先等冷却结束再开始本小节
+            await PhysicsFrames(400);
+
+            var r1 = player.SkillSystem.RequestCast(new SkillCastRequest("FireBallSkill", direction: Vector2.Right));
+            Check("S5 第一次施放 Success", r1 == CastResult.Success);
+            Check("S5 第一次发射后激活数=1", spawner.ActiveProjectileCount == 1);
+
+            // 冷却 6s:等 420 物理帧(7s),期间无敌人,火球出界/寿命到期后回收
+            await PhysicsFrames(420);
+            Check("S5 冷却等待后投射物已回收", spawner.ActiveProjectileCount == 0);
+
+            var r2 = player.SkillSystem.RequestCast(new SkillCastRequest("FireBallSkill", direction: Vector2.Right));
+            Check($"S5 冷却后第二次施放 Success(实际 {r2})", r2 == CastResult.Success);
+            Check("S5 第二次发射后激活数=1", spawner.ActiveProjectileCount == 1);
+        }
+
+        /// <summary>
+        /// S6 输入链路:实例化真实玩家场景(与 Lvl1 同源),经 InputHandlerComponent.SimulateAttack
+        /// 走 输入 → 状态机 → AttackState → RequestCast 全链路,冷却后第二次攻击同样发射。
+        /// </summary>
+        private async Task S6_InputCastLoop()
+        {
+            Logger2.Info("CombatLoopTest: -- section S6 输入链路 --");
+            var scene = GD.Load<PackedScene>("res://Scenes/Characters/Players/Player.tscn");
+            var player = scene?.Instantiate<Player>();
+            if (player == null)
+            {
+                Check("S6 玩家场景实例化", false);
+                return;
+            }
+            AddChild(player);
+            player.Position = Vector2.Zero;
+            await PhysicsFrames(5); // 等实体就绪与组件启动
+
+            var input = player.InputComponent;
+            var spawner = player.GetComponent<ProjectileSpawnerComponent>();
+            Check("S6 组件就绪(输入/发射器/火球技能)",
+                input != null && spawner != null && player.SkillSystem.GetSkill("FireBallSkill") != null);
+
+            // headless 下 OnAttackPressed 用 LastMoveDirection 兜底(默认 Right)
+            input.SimulateAttack();
+            await PhysicsFrames(5); // 状态机检测 → AttackState.Enter → 施放 → 发射
+            Check("S6 第一次模拟攻击后激活数=1", spawner.ActiveProjectileCount == 1);
+
+            await PhysicsFrames(420); // 冷却 6s,期间火球出界/寿命到期回收
+            Check("S6 冷却等待后投射物已回收", spawner.ActiveProjectileCount == 0);
+
+            input.SimulateAttack();
+            await PhysicsFrames(5);
+            Check("S6 第二次模拟攻击后激活数=1", spawner.ActiveProjectileCount == 1);
         }
 
         #endregion

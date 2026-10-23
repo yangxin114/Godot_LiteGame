@@ -64,8 +64,10 @@ namespace StateMachine.PlayerStates
             }
 
             // 首选技能 = 装配列表第一项(原型期 FireBallSkill)
+            Logger2.Info("AttackState: requesting cast skill={0} dir={1}", skills[0].SkillId, direction);
             var result = _player.SkillSystem.RequestCast(
                 new SkillCastRequest(skills[0].SkillId, direction, targetPosition));
+            Logger2.Info("AttackState: cast result={0} skill={1}", result, skills[0].SkillId);
             if (result != CastResult.Success)
             {
                 Logger2.Debug("AttackState: 技能施放失败 {0} - {1}", skills[0].SkillId, result);

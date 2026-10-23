@@ -334,6 +334,7 @@ namespace Characters
 			if (_movementComponent == null) return;
 			
 			// 设置移动组件的方向
+			Logger2.Info("Player: move dir event {0}", direction);
 			_movementComponent.SetInputDirection(direction);
 		}
 		
@@ -352,6 +353,7 @@ namespace Characters
 				_attackTargetPosition = Vector2.Zero;
 				_attackDirection = _inputComponent?.LastMoveDirection ?? Vector2.Right;
 			}
+			Logger2.Info("Player: attack request set target={0} dir={1}", _attackTargetPosition, _attackDirection);
 			_attackRequested = true;
 		}
 
