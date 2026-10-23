@@ -35,6 +35,7 @@ namespace Scenes
         private int _spawnCount;
         private double _nextSpawnAt;
         private double _waveDelayUntil;
+        private string _lastUnknownEnemyId;
 
         public int AliveCount => _alive.Count;
         public bool IsFinished { get; private set; }
@@ -72,7 +73,11 @@ namespace Scenes
             Logger2.Info("WaveSpawner: started with {0} waves", Data.Waves.Count);
         }
 
-        /// <summary>清空内部状态(存活敌人不销毁,由场景卸载/GameRoot.Reset 契约处理)</summary>
+        /// <summary>
+        /// 清空内部状态(存活敌人不销毁,由场景卸载/GameRoot.Reset 契约处理:
+        /// GameRoot.Reset 会清空 EventBus 订阅——存活的 spawner 必须先移出场景树或重新订阅后才能复用;
+        /// 场景卸载即走 _ExitTree 反订阅路径)。
+        /// </summary>
         public void Reset()
         {
             _running = false;
@@ -100,7 +105,16 @@ namespace Scenes
             {
                 SpawnOne(entry);
                 _spawnedInWave++;
+                // 最小生成间隔,防止同帧连发
                 _nextSpawnAt += Math.Max(0.05, entry.SpawnInterval);
+            }
+
+            // 清场判定前清扫已失效条目(外部 QueueFree 无 DeathEvent 的兜底)
+            for (int i = _alive.Count - 1; i >= 0; i--)
+            {
+                var e = _alive[i];
+                if (e == null || !GodotObject.IsInstanceValid(e) || e.IsQueuedForDeletion())
+                    _alive.RemoveAt(i);
             }
 
             if (_spawnedInWave >= entry.Count && _alive.Count == 0)
@@ -127,6 +141,7 @@ namespace Scenes
             _waitingNextWave = false;
             _waveIndex = index;
             _spawnedInWave = 0;
+            _lastUnknownEnemyId = null; // 每波重置,同 id 错误可在下一波再次上报一次
             _nextSpawnAt = TimeService.Instance.Now;
             WaveStarted?.Invoke(index);
             Logger2.Info("WaveSpawner: wave {0} started ({1} x {2})",
@@ -138,13 +153,19 @@ namespace Scenes
             var cfg = WorkshopLoader.GetEnemy(entry.EnemyId);
             if (cfg == null)
             {
-                Logger2.Error("WaveSpawner: unknown enemy id {0}, entry skipped", entry.EnemyId);
+                // 同波同 id 只报一次错,避免刷屏;跳过但仍计数,防止无限生成循环
+                if (_lastUnknownEnemyId != entry.EnemyId)
+                {
+                    _lastUnknownEnemyId = entry.EnemyId;
+                    Logger2.Error("WaveSpawner: unknown enemy id {0}, entry skipped", entry.EnemyId);
+                }
                 return;
             }
             var enemy = EnemyFactory.CreateEnemy(cfg);
             if (enemy == null) return;
-            enemy.Position = NextSpawnPosition();
+            // 先入树再设全局坐标,避免本地/全局坐标混用导致双重偏移
             AddChild(enemy);
+            enemy.GlobalPosition = NextSpawnPosition();
             _alive.Add(enemy);
         }
 
