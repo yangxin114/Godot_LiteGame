@@ -345,10 +345,12 @@ namespace Test
             var r = player.SkillSystem.RequestCast(new SkillCastRequest("FireBallSkill",
                 direction: new Vector2(280f, -154f).Normalized()));
             await PhysicsFrames(120);
-            float karasuHpAfterCast = GetStat(karasu, StatDefDataLoader.CurrentHealth);
+            // 火球可能直接击杀鸦天狗,节点被释放视为已命中,避免对已释放对象读血量抛异常
+            bool karasuHit = !GodotObject.IsInstanceValid(karasu)
+                || GetStat(karasu, StatDefDataLoader.CurrentHealth) < karasuHpBefore;
             float allyHpAfterCast = GetStat(ally, StatDefDataLoader.CurrentHealth);
             Check("A5 玩家投射物命中敌方目标", r == CastResult.Success
-                && karasuHpAfterCast < karasuHpBefore);
+                && karasuHit);
             Check("A5 同阵营友军未受击", allyHpAfterCast >= allyHpAfter);
 
             // 火球暴击可能直接击杀鸦天狗,死亡延迟销毁会在等待期间释放节点:
