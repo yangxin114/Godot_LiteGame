@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Skills/SkillEffectConfig.cs" id="1_effect"]
+[ext_resource type="Script" uid="uid://dwvr77r1747ts" path="res://Scripts/Skills/SkillData.cs" id="2_frenzy"]
+
+[sub_resource type="Resource" id="Effect_frenzy"]
+script = ExtResource("1_effect")
+Type = "Buff"
+StatId = "attack_speed"
+UsePercent = true
+BaseValue = 0.3
+PerLevelValue = 0.0
+Duration = 3.0
+MaxStacks = 1
+
+[resource]
+script = ExtResource("2_frenzy")
+SkillId = "EnemyEliteFrenzy"
+SkillName = "凶化"
+Description = "自身攻击速度提升 30%,持续 3 秒。"
+CastFormType = "Standard"
+TriggerType = "OnCast"
+TargetingType = "Self"
+DeliveryType = "Instant"
+Cooldown = 8.0
+CastRange = 0.0
+Effects = Array[ExtResource("1_effect")]([SubResource("Effect_frenzy")])

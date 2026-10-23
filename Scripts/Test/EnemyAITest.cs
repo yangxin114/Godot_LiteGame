@@ -15,7 +15,7 @@ namespace Test
 {
     /// <summary>
     /// EnemyAITest:敌人线 headless 自检。
-    /// A0 配置解析;A1 生成装配;A2 追击;A3 近战;A4 远程;A5 阵营过滤;A6 死亡;A7 波次;A8 局边界。
+    /// A0 配置解析;A1 生成装配;A2 追击;A3 近战;A4 远程;A4b 精英增益;A5 阵营过滤;A6 死亡;A7 波次;A8 局边界。
     /// 运行方式:godot --headless res://Scenes/EnemyAITest.tscn --quit-after 3000。
     /// </summary>
     public partial class EnemyAITest : Node2D
@@ -32,6 +32,7 @@ namespace Test
                 await A2_Chase();
                 await A3_MeleeAttack();
                 await A4_RangedBehavior();
+                await A4b_EliteFrenzy();
                 await A5_FactionFilter();
                 await A6_DeathFlow();
             }
@@ -256,6 +257,34 @@ namespace Test
             }
 
             player.QueueFree();
+            enemy.QueueFree();
+            await PhysicsFrames(3);
+        }
+
+        /// <summary>A4b 精英:双技能装配 + 自体增益(凶化)生效与到期还原</summary>
+        private async Task A4b_EliteFrenzy()
+        {
+            Logger2.Info("EnemyAITest: -- section A4b 精英增益 --");
+            var enemy = EnemyFactory.CreateEnemy(WorkshopLoader.GetEnemy("enemy_yamabushi"));
+            Check("A4b 精英生成", enemy != null);
+            if (enemy == null) return;
+            AddChild(enemy);
+            enemy.Position = new Vector2(300, 0);
+            await PhysicsFrames(2);
+
+            Check("A4b 学会双技能", enemy.SkillSystem.GetSkill("EnemyEliteStrike") != null
+                && enemy.SkillSystem.GetSkill("EnemyEliteFrenzy") != null);
+
+            float before = GetStat(enemy, "attack_speed");
+            var r = enemy.SkillSystem.RequestCast(new SkillCastRequest("EnemyEliteFrenzy"));
+            await PhysicsFrames(3);
+            float during = GetStat(enemy, "attack_speed");
+            Check("A4b 增益生效(attack_speed 提升)", r == CastResult.Success && during > before);
+
+            await PhysicsFrames(200); // 3.3s > 3s 持续
+            float after = GetStat(enemy, "attack_speed");
+            Check("A4b 增益到期还原", Math.Abs(after - before) < 0.01f);
+
             enemy.QueueFree();
             await PhysicsFrames(3);
         }

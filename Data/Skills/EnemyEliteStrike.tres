@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" uid="uid://dwvr77r1747ts" path="res://Scripts/Skills/SkillData.cs" id="1_elite"]
+
+[resource]
+script = ExtResource("1_elite")
+SkillId = "EnemyEliteStrike"
+SkillName = "凶灵重斩"
+Description = "强化挥击,对最近敌人造成大量物理伤害。"
+Damage = 12.0
+RequireTarget = true
+DamageTypeId = "Physical"
+CastFormType = "Standard"
+TriggerType = "OnCast"
+TargetingType = "Nearest"
+MaxTargets = 1
+TargetingRange = 70.0
+DeliveryType = "Instant"
+Cooldown = 1.8
+CastRange = 70.0

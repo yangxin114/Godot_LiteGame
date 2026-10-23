@@ -17,7 +17,9 @@ namespace Customization
         {
             "res://Scenes/SKills/FireBallSkill/FireBallSkillData.tres",
             "res://Data/Skills/EnemyMeleeStrike.tres",
-            "res://Data/Skills/EnemyBolt.tres"
+            "res://Data/Skills/EnemyBolt.tres",
+            "res://Data/Skills/EnemyEliteStrike.tres",
+            "res://Data/Skills/EnemyEliteFrenzy.tres"
         };
 
         private static readonly Dictionary<string, SkillData> _cache = new();
