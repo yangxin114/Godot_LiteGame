@@ -16,7 +16,6 @@ SkillId = "FireFan"
 SkillName = "烈焰扇"
 Description = "同时掷出三个火球,呈扇形飞出。"
 ManaCost = 15.0
-Damage = 20.0
 Cooldown = 8.0
 CastRange = 300.0
 RequiredLevel = 4

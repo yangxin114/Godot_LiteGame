@@ -15,17 +15,19 @@ namespace Test
     public partial class GrowthTest : Node2D
     {
         private bool _failed;
+        private int _levelUpCount;
 
         public override async void _Ready()
         {
             try
             {
                 L0_StaticChecks();
-                // L3/L4/L5 由后续任务追加
                 L1_XpAndLevels();
-                L2_KillSource();
+                await L2_KillSource();
                 L4_EquipApi();
-                L6_ResetAndConsolidation();
+                await L3_StatGrowth();
+                await L5_EquippedCast();
+                await L6_ResetAndConsolidation();
             }
             catch (Exception ex)
             {
@@ -112,11 +114,12 @@ namespace Test
         }
 
         /// <summary>L2: 击杀敌人(DeathEvent 路径)产出杀敌数与经验</summary>
-        private void L2_KillSource()
+        private async System.Threading.Tasks.Task L2_KillSource()
         {
             Logger2.Info("GrowthTest: -- section L2 击杀来源 --");
             GrowthService.Instance.Reset();
-            GrowthService.Instance.Subscribe(); // headless 场景无 GameRoot,手动订阅(幂等)
+            // GameRoot(autoload)已订阅 GrowthService;此处手动 Subscribe/Unsubscribe 为幂等补充
+            GrowthService.Instance.Subscribe();
             try
             {
                 var victim = new Entities.EnemyEntity { Name = "GrowthVictim", Faction = Entities.FactionType.Enemy };
@@ -143,6 +146,11 @@ namespace Test
             {
                 GrowthService.Instance.Unsubscribe();
             }
+
+            // 清理本节测试实体
+            foreach (Node child in GetChildren())
+                if (child is Entities.EnemyEntity) child.QueueFree();
+            await PhysicsFrames(3);
         }
 
         /// <summary>L4 前置: 装备技能 API(学习自动装备/显式切换/被动拒绝)</summary>
@@ -187,7 +195,7 @@ namespace Test
         }
 
         /// <summary>L6: Reset 清零;LevelManager.KillCount 与 GrowthService 一致</summary>
-        private void L6_ResetAndConsolidation()
+        private async System.Threading.Tasks.Task L6_ResetAndConsolidation()
         {
             Logger2.Info("GrowthTest: -- section L6 计数合并 --");
             GrowthService.Instance.Reset();
@@ -210,12 +218,129 @@ namespace Test
             {
                 GrowthService.Instance.Unsubscribe();
             }
+
+            // 清理本节测试实体
+            foreach (Node child in GetChildren())
+                if (child is Entities.EnemyEntity) child.QueueFree();
+            await PhysicsFrames(3);
+        }
+
+        /// <summary>L3: 玩家属性成长与技能解锁(完整链路)</summary>
+        private async System.Threading.Tasks.Task L3_StatGrowth()
+        {
+            Logger2.Info("GrowthTest: -- section L3 属性成长与解锁 --");
+            GrowthService.Instance.Reset();
+            GrowthService.Instance.Subscribe();
+            _levelUpCount = 0;
+            GrowthService.Instance.LevelUp += OnTestLevelUp;
+            try
+            {
+                var player = Customization.PlayerFactory.CreatePlayer(new Customization.PlayerConfig
+                {
+                    Id = "GrowthPlayer",
+                    Name = "GrowthPlayer",
+                    Stats = new System.Collections.Generic.Dictionary<string, float>
+                    {
+                        [Numerical.StatDefDataLoader.MaxHealth] = 100f,
+                        [Numerical.StatDefDataLoader.MoveSpeed] = 200f
+                    }
+                });
+                Check("L3 玩家壳加载", player != null);
+                if (player == null) return;
+                AddChild(player);
+                await PhysicsFrames(2);
+
+                var hpDef = Numerical.StatDefDataLoader.Instance.GetStatDefById(Numerical.StatDefDataLoader.MaxHealth);
+                var speedDef = Numerical.StatDefDataLoader.Instance.GetStatDefById(Numerical.StatDefDataLoader.MoveSpeed);
+                var container = player.GetStatContainer();
+                float baseHp = container.Get(hpDef);
+                float baseSpeed = container.Get(speedDef);
+                Check("L3 初始只有火球且已装备",
+                    player.SkillSystem.HasSkill("FireBallSkill") && !player.SkillSystem.HasSkill("WhirlSlash")
+                    && player.SkillSystem.EquippedSkillId == "FireBallSkill");
+
+                GrowthService.Instance.GainXp(10); // 升到 2 级
+                await PhysicsFrames(1);
+                Check("L3 升到 2 级", GrowthService.Instance.Level == 2 && _levelUpCount == 1);
+                Check("L3 生命 +12", Math.Abs(container.Get(hpDef) - (baseHp + 12f)) < 0.001f);
+                Check("L3 移速 +4", Math.Abs(container.Get(speedDef) - (baseSpeed + 4f)) < 0.001f);
+                Check("L3 解锁旋风斩", player.SkillSystem.HasSkill("WhirlSlash"));
+                Check("L3 装备不被静默替换", player.SkillSystem.EquippedSkillId == "FireBallSkill");
+
+                // 投射物注册仍含火球(通用注册路径)
+                var spawner = player.GetComponent<Components.ProjectileSpawnerComponent>();
+                Check("L3 火球仍经通用注册", spawner != null && spawner.ProjectileDatas.Count >= 1);
+            }
+            finally
+            {
+                GrowthService.Instance.LevelUp -= OnTestLevelUp;
+                GrowthService.Instance.Unsubscribe();
+            }
+
+            // 清理玩家实体
+            foreach (Node child in GetChildren())
+                if (child is Characters.Player) child.QueueFree();
+            await PhysicsFrames(3);
+        }
+
+        private void OnTestLevelUp(int newLevel) { _levelUpCount++; }
+
+        /// <summary>L5: AttackState 施放装备技能(以冷却启动断言)</summary>
+        private async System.Threading.Tasks.Task L5_EquippedCast()
+        {
+            Logger2.Info("GrowthTest: -- section L5 装备施放 --");
+            GrowthService.Instance.Reset();
+            GrowthService.Instance.Subscribe();
+            try
+            {
+                var player = Customization.PlayerFactory.CreatePlayer(new Customization.PlayerConfig
+                {
+                    Id = "EquipCastPlayer",
+                    Name = "EquipCastPlayer",
+                    Stats = new System.Collections.Generic.Dictionary<string, float>
+                    {
+                        [Numerical.StatDefDataLoader.MaxHealth] = 100f,
+                        [Numerical.StatDefDataLoader.MoveSpeed] = 200f
+                    }
+                });
+                if (player == null) { Check("L5 玩家壳加载", false); return; }
+                AddChild(player);
+                await PhysicsFrames(2);
+
+                GrowthService.Instance.GainXp(10); // 2 级解锁旋风斩
+                await PhysicsFrames(1);
+                Check("L5 旋风斩已解锁", player.SkillSystem.HasSkill("WhirlSlash"));
+                Check("L5 切换装备", player.SkillSystem.SetEquipped("WhirlSlash"));
+
+                Skills.CooldownService.Instance.Clear(player);
+                player.RequestAttack(Vector2.Right, player.Position + Vector2.Right * 100f);
+                player.SetState("Attack");
+                await PhysicsFrames(2);
+                Check("L5 装备技能进入冷却",
+                    !Skills.CooldownService.Instance.IsReady(player, "WhirlSlash"));
+                Check("L5 未装备技能未施放",
+                    Skills.CooldownService.Instance.IsReady(player, "FireBallSkill"));
+            }
+            finally
+            {
+                GrowthService.Instance.Unsubscribe();
+            }
+
+            foreach (Node child in GetChildren())
+                if (child is Characters.Player) child.QueueFree();
+            await PhysicsFrames(3);
         }
 
         private void Check(string label, bool condition)
         {
             Logger2.Info($"GrowthTest: [{(condition ? "PASS" : "FAIL")}] {label}");
             if (!condition) _failed = true;
+        }
+
+        private async System.Threading.Tasks.Task PhysicsFrames(int count)
+        {
+            for (int i = 0; i < count; i++)
+                await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
         }
     }
 }

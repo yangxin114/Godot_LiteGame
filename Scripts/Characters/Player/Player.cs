@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Linq;
 using Logs;
 using Numerical;
 using Entities;
@@ -7,6 +8,7 @@ using Components;
 using Customization;
 using Projectiles;
 using Skills;
+using Growth;
 
 namespace Characters
 {
@@ -93,18 +95,9 @@ namespace Characters
 			_inputComponent.OnAttackPressed += OnAttackPressed;
 			_inputComponent.OnDashPressed += OnDashPressed;
 
-			// 添加投射物发射组件(技能投射物投放用)
-			var spawnerComponent = AddComponent<ProjectileSpawnerComponent>();
-			var fireballData = ProjectileRegistry.Get("fireball");
-			if (fireballData != null)
-			{
-				spawnerComponent.ProjectileDatas.Add(fireballData);
-				spawnerComponent.SetCurrentProjectile("fireball");
-			}
-			else
-			{
-				Logger2.Warn("Player.OnSetup: 投射物注册表缺少 fireball");
-			}
+			// 添加投射物发射组件(技能投射物投放用;注册内容由 InitializeSkillSystem 后的
+			// RegisterSkillProjectiles 按已学技能动态填充)
+			AddComponent<ProjectileSpawnerComponent>();
 		}
 
 		/// <summary>
@@ -127,8 +120,7 @@ namespace Characters
 		}
 
 		/// <summary>
-		/// 初始化技能系统:从 SkillSlot 子节点学习技能;
-		/// 无 Slot 时原型期默认 FireBallSkill(C 阶段改为纯数据驱动装配)
+		/// 初始化技能系统:从成长档案装配起始技能,并按当前等级补齐已解锁技能/属性成长
 		/// </summary>
 		private void InitializeSkillSystem()
 		{
@@ -137,27 +129,103 @@ namespace Characters
 			AddChild(_skillSystem);
 			_skillSystem.Initialize(this);
 
-			bool learned = false;
-			foreach (var child in GetChildren())
+			var profile = GrowthService.Instance.Profile;
+			if (profile == null)
 			{
-				if (child is SkillSlot slot && slot.Data != null)
+				Logger2.Warn("Player.InitializeSkillSystem: 成长档案缺失,无起始技能");
+				return;
+			}
+			foreach (var id in profile.StartingSkills)
+			{
+				var def = SkillRegistry.Get(id);
+				if (def == null)
 				{
-					_skillSystem.LearnSkill(slot.Data);
-					learned = true;
+					Logger2.Warn("Player.InitializeSkillSystem: 未知起始技能 {0}", id);
+					continue;
+				}
+				_skillSystem.LearnSkill(def);
+			}
+			LearnUnlockedSkills();
+			ApplyGrowth(1, GrowthService.Instance.Level);
+			RegisterSkillProjectiles();
+			GrowthService.Instance.LevelUp += OnGrowthLevelUp;
+		}
+
+		/// <summary>升级回调:补一档成长并尝试解锁新技能</summary>
+		private void OnGrowthLevelUp(int newLevel)
+		{
+			ApplyGrowth(newLevel - 1, newLevel);
+			LearnUnlockedSkills();
+			RegisterSkillProjectiles();
+		}
+
+		/// <summary>学习档案解锁候选中已达等级门槛且未学的技能(不改变现有装备)</summary>
+		private void LearnUnlockedSkills()
+		{
+			var profile = GrowthService.Instance.Profile;
+			if (profile == null) return;
+			foreach (var id in profile.UnlockableSkills)
+			{
+				if (_skillSystem.HasSkill(id)) continue;
+				var def = SkillRegistry.Get(id);
+				if (def == null)
+				{
+					Logger2.Warn("Player.LearnUnlockedSkills: 未知解锁技能 {0}", id);
+					continue;
+				}
+				if (def.RequiredLevel > GrowthService.Instance.Level) continue;
+				_skillSystem.LearnSkill(def);
+			}
+		}
+
+		/// <summary>
+		/// 应用属性成长:fromLevel→toLevel 的等级差 × FlatPerLevel 加到基础值。
+		/// 初始化(1→当前等级)覆盖关卡重载补齐;升级事件(逐级)覆盖增量。
+		/// max_health 成长同步补 current_health(升级回血感)。
+		/// </summary>
+		private void ApplyGrowth(int fromLevel, int toLevel)
+		{
+			var profile = GrowthService.Instance.Profile;
+			if (profile == null || toLevel <= fromLevel) return;
+			var container = GetStatContainer();
+			if (container == null) return;
+			float levels = toLevel - fromLevel;
+			foreach (var entry in profile.StatGrowth)
+			{
+				var def = StatDefDataLoader.Instance.GetStatDefById(entry.StatId);
+				if (def == null)
+				{
+					Logger2.Warn("Player.ApplyGrowth: 未知成长属性 {0}", entry.StatId);
+					continue;
+				}
+				float delta = entry.FlatPerLevel * levels;
+				container.SetBase(def, container.EnsureStat(def).BaseValue + delta);
+				if (entry.StatId == StatDefDataLoader.MaxHealth)
+				{
+					var curDef = StatDefDataLoader.Instance.GetStatDefById(
+						StatDefDataLoader.CurrentHealth);
+					container.SetBase(curDef, container.EnsureStat(curDef).BaseValue + delta);
 				}
 			}
+		}
 
-			if (!learned)
+		/// <summary>按已学技能注册投射物数据(火球为普通一员,无专属硬编码)</summary>
+		private void RegisterSkillProjectiles()
+		{
+			var spawner = GetComponent<ProjectileSpawnerComponent>();
+			if (spawner == null) return;
+			foreach (var inst in _skillSystem.GetAllSkills())
 			{
-				var def = SkillRegistry.Get("FireBallSkill");
-				if (def != null)
+				var def = inst.Def;
+				if (def.DeliveryType != "Projectile" || string.IsNullOrEmpty(def.ProjectileId)) continue;
+				if (spawner.ProjectileDatas.Any(p => p.ProjectileId == def.ProjectileId)) continue;
+				var data = ProjectileRegistry.Get(def.ProjectileId);
+				if (data == null)
 				{
-					_skillSystem.LearnSkill(def);
+					Logger2.Warn("Player.RegisterSkillProjectiles: 投射物不在注册表 {0}", def.ProjectileId);
+					continue;
 				}
-				else
-				{
-					Logger2.Warn("Player.InitializeSkillSystem: 技能库缺少 FireBallSkill");
-				}
+				spawner.ProjectileDatas.Add(data);
 			}
 		}
 
@@ -198,6 +266,9 @@ namespace Characters
 		public override void _ExitTree()
 		{
 			Logger2.Info("Player: 开始清理资源");
+
+			// 退订成长回调:局内等级事件不应指向已释放实体
+			GrowthService.Instance.LevelUp -= OnGrowthLevelUp;
 
 			// 调用基类以确保实体从 EntityService 注销并清理组件(幂等;重写此方法不能跳过基类逻辑)
 			base._ExitTree();
@@ -341,23 +412,33 @@ namespace Characters
 			_movementComponent.SetInputDirection(direction);
 		}
 		
+		/// <summary>程序化攻击请求(输入组件与测试/未来同伴 AI 共用同一路径)</summary>
+		public void RequestAttack(Vector2 direction, Vector2 targetPosition)
+		{
+			_attackDirection = direction;
+			_attackTargetPosition = targetPosition;
+			_attackRequested = true;
+		}
+
 		/// <summary>
 		/// 攻击输入事件处理:置位攻击请求(朝向鼠标;headless 无鼠标时用输入朝向兜底)
 		/// </summary>
 		private void OnAttackPressed()
 		{
+			Vector2 direction;
+			Vector2 targetPosition;
 			if (DisplayServer.GetName() != "headless")
 			{
-				_attackTargetPosition = GetGlobalMousePosition();
-				_attackDirection = (_attackTargetPosition - GlobalPosition).Normalized();
+				targetPosition = GetGlobalMousePosition();
+				direction = (targetPosition - GlobalPosition).Normalized();
 			}
 			else
 			{
-				_attackTargetPosition = Vector2.Zero;
-				_attackDirection = _inputComponent?.LastMoveDirection ?? Vector2.Right;
+				targetPosition = Vector2.Zero;
+				direction = _inputComponent?.LastMoveDirection ?? Vector2.Right;
 			}
-			Logger2.Info("Player: attack request set target={0} dir={1}", _attackTargetPosition, _attackDirection);
-			_attackRequested = true;
+			Logger2.Info("Player: attack request set target={0} dir={1}", targetPosition, direction);
+			RequestAttack(direction, targetPosition);
 		}
 
 		/// <summary>
