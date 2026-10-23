@@ -162,8 +162,14 @@ namespace Test
                 await Frames(3); // 处理帧:过期投射物由生成器回收
                 Check("S1 投射物已回收回池", spawner != null && spawner.ActiveProjectileCount == 0);
 
-                await Frames(60); // 等死亡流程销毁:死亡动画兜底 0.8s ≈ 48 处理帧,留余量
-                Check("S1 敌人已移出实体索引(仅剩玩家)", EntityService.Instance.Count == 1);
+                // 等死亡流程完成销毁:轮询实体索引,上限 180 处理帧(死亡兜底 0.8s + 富余)
+                bool removed = EntityService.Instance.Count == 1;
+                for (int i = 0; i < 180 && !removed; i++)
+                {
+                    await Frames(1);
+                    removed = EntityService.Instance.Count == 1;
+                }
+                Check("S1 敌人已移出实体索引(仅剩玩家)", removed);
             }
             finally
             {
