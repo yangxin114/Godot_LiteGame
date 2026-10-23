@@ -56,21 +56,20 @@ namespace StateMachine.PlayerStates
                 return;
             }
 
-            var skills = _player.SkillSystem?.GetAllSkills();
-            if (skills == null || skills.Length == 0)
+            var equippedId = _player.SkillSystem?.EquippedSkillId;
+            if (string.IsNullOrEmpty(equippedId))
             {
-                Logger2.Debug("AttackState: 未学习任何技能");
+                Logger2.Debug("AttackState: 无装备技能,跳过施放");
                 return;
             }
 
-            // 首选技能 = 装配列表第一项(原型期 FireBallSkill)
-            Logger2.Info("AttackState: requesting cast skill={0} dir={1}", skills[0].SkillId, direction);
+            Logger2.Info("AttackState: requesting cast skill={0} dir={1}", equippedId, direction);
             var result = _player.SkillSystem.RequestCast(
-                new SkillCastRequest(skills[0].SkillId, direction, targetPosition));
-            Logger2.Info("AttackState: cast result={0} skill={1}", result, skills[0].SkillId);
+                new SkillCastRequest(equippedId, direction, targetPosition));
+            Logger2.Info("AttackState: cast result={0} skill={1}", result, equippedId);
             if (result != CastResult.Success)
             {
-                Logger2.Debug("AttackState: 技能施放失败 {0} - {1}", skills[0].SkillId, result);
+                Logger2.Debug("AttackState: 技能施放失败 {0} - {1}", equippedId, result);
             }
         }
 

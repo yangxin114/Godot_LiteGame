@@ -24,6 +24,7 @@ namespace Test
                 // L3/L4/L5 由后续任务追加
                 L1_XpAndLevels();
                 L2_KillSource();
+                L4_EquipApi();
                 L6_ResetAndConsolidation();
             }
             catch (Exception ex)
@@ -133,6 +134,47 @@ namespace Test
             {
                 GrowthService.Instance.Unsubscribe();
             }
+        }
+
+        /// <summary>L4 前置: 装备技能 API(学习自动装备/显式切换/被动拒绝)</summary>
+        private void L4_EquipApi()
+        {
+            Logger2.Info("GrowthTest: -- section L4 装备 API --");
+            var owner = new Entities.EnemyEntity { Name = "EquipOwner", Faction = Entities.FactionType.Player };
+            AddChild(owner);
+            var system = new Skills.SkillSystem();
+            AddChild(system);
+            system.Initialize(owner);
+
+            Check("L4 初始无装备", string.IsNullOrEmpty(system.EquippedSkillId));
+            var fireball = Customization.SkillRegistry.Get("FireBallSkill");
+            Check("L4 学习火球", system.LearnSkill(fireball));
+            Check("L4 学习后自动装备火球", system.EquippedSkillId == "FireBallSkill");
+
+            // 第二主动技能学习后不抢装备
+            var whirl = new Skills.SkillData
+            {
+                SkillId = "TestWhirlEquip",
+                CastFormType = "Standard",
+                TriggerType = "OnCast",
+                DeliveryType = "Instant"
+            };
+            Check("L4 学习第二技能", system.LearnSkill(whirl));
+            Check("L4 装备不被抢占", system.EquippedSkillId == "FireBallSkill");
+
+            Check("L4 显式切换装备", system.SetEquipped("TestWhirlEquip") && system.EquippedSkillId == "TestWhirlEquip");
+            Check("L4 未学习技能拒绝装备", !system.SetEquipped("NotLearnedSkill"));
+            Check("L4 装备保持不变", system.EquippedSkillId == "TestWhirlEquip");
+
+            // 被动技能不可装备
+            var passive = new Skills.SkillData
+            {
+                SkillId = "TestPassiveEquip",
+                TriggerType = "OnKill",
+                TriggerChance = 1f
+            };
+            system.LearnSkill(passive);
+            Check("L4 被动技能拒绝装备", !system.SetEquipped("TestPassiveEquip"));
         }
 
         /// <summary>L6: Reset 清零;LevelManager.KillCount 与 GrowthService 一致</summary>
