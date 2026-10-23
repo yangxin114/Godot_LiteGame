@@ -32,8 +32,16 @@ namespace UI
         private readonly System.Collections.Generic.List<Panel> _slotPanels = new();
         private readonly System.Collections.Generic.List<ColorRect> _slotMasks = new();
         private readonly System.Collections.Generic.List<string> _slotSkillIds = new();
+        // 记录每槽上次应用的是否装备态:避免每帧重复 AddThemeStyleboxOverride 覆写主题缓存
+        private readonly System.Collections.Generic.List<bool> _slotEquippedApplied = new();
         private StyleBoxFlat _slotStyleNormal;
         private StyleBoxFlat _slotStyleEquipped;
+
+        /// <summary>
+        /// 玩家节点是否仍然存活:跨关卡的玩家节点会被释放,?. 不防已释放实例,
+        /// HUD 跨关卡持久,必须在每次解引用 _player 前用 IsInstanceValid 兜底。
+        /// </summary>
+        private bool PlayerAlive => _player != null && GodotObject.IsInstanceValid(_player);
 
         public HudLayer()
         {
@@ -65,6 +73,8 @@ namespace UI
         /// </summary>
         public override void _PhysicsProcess(double delta)
         {
+            // 玩家可能已随关卡释放:_stats 亦随解绑清空,统一前置判活避免访问已释放实例
+            if (!PlayerAlive) return;
             if (_stats == null) return;
             RefreshHealth();
             RefreshMana();
@@ -72,6 +82,8 @@ namespace UI
 
         public override void _Process(double delta)
         {
+            // 玩家可能已随关卡释放:轮询入口先判活,防止 ObjectDisposedException
+            if (!PlayerAlive) return;
             RefreshSkillBarFrame();
         }
 
@@ -98,6 +110,8 @@ namespace UI
             _stats = null;
             Growth.GrowthService.Instance.XpChanged -= _onXpChanged;
             Growth.GrowthService.Instance.LevelUp -= _onLevelUp;
+            // 退订后清空引用:玩家节点释放后 ?. 不防已释放实例,轮询路径需凭 null 判活
+            _player = null;
         }
 
         private void OnStatValueChanged(StatDef def, float oldValue, float newValue)
@@ -220,11 +234,13 @@ namespace UI
         /// <summary>按当前已学技能重建槽位(绑定/升级时调用;不逐帧重建)</summary>
         private void RebuildSkillBar()
         {
-            if (_player?.SkillSystem == null) return;
+            // 升级事件可能在玩家已释放后到达:先判活再取 SkillSystem
+            if (!PlayerAlive || _player.SkillSystem == null) return;
             foreach (var panel in _slotPanels) panel.QueueFree();
             _slotPanels.Clear();
             _slotMasks.Clear();
             _slotSkillIds.Clear();
+            _slotEquippedApplied.Clear();
 
             var skills = _player.SkillSystem.GetAllSkills();
             int count = Math.Min(skills.Length, Components.InputHandlerComponent.SkillSlotCount);
@@ -257,26 +273,39 @@ namespace UI
                 _slotPanels.Add(panel);
                 _slotMasks.Add(mask);
                 _slotSkillIds.Add(def.SkillId);
+                _slotEquippedApplied.Add(false); // 初始按未装备(normal)样式,首帧若已装备再覆写
             }
+        }
+
+        /// <summary>统一冷却比例计算:供逐帧刷新与测试访问器共用(无实例/无冷却记 0)</summary>
+        private float ComputeCooldownFraction(string skillId)
+        {
+            var inst = _player.SkillSystem.GetSkill(skillId);
+            float total = inst?.ActualCooldown ?? 0f;
+            if (total <= 0f) return 0f;
+            float remaining = Skills.CooldownService.Instance.Remaining(_player, skillId);
+            return Math.Clamp(remaining / total, 0f, 1f);
         }
 
         /// <summary>逐帧刷新冷却遮罩与装备高亮(CooldownService 无变更事件,轮询)</summary>
         private void RefreshSkillBarFrame()
         {
-            if (_player?.SkillSystem == null) return;
+            if (!PlayerAlive || _player.SkillSystem == null) return;
             string equipped = _player.SkillSystem.EquippedSkillId;
             for (int i = 0; i < _slotSkillIds.Count; i++)
             {
-                float total = 0f, remaining = 0f;
-                var inst = _player.SkillSystem.GetSkill(_slotSkillIds[i]);
-                if (inst != null) total = inst.ActualCooldown;
-                if (total > 0f) remaining = Skills.CooldownService.Instance.Remaining(_player, _slotSkillIds[i]);
-                float fraction = total > 0f ? Math.Clamp(remaining / total, 0f, 1f) : 0f;
+                float fraction = ComputeCooldownFraction(_slotSkillIds[i]);
                 // 遮罩自下而上:高度=槽高×剩余比例
                 float maskHeight = _slotPanels[i].Size.Y * fraction;
                 _slotMasks[i].Size = new Vector2(_slotPanels[i].Size.X, maskHeight);
-                _slotPanels[i].AddThemeStyleboxOverride("panel",
-                    _slotSkillIds[i] == equipped ? _slotStyleEquipped : _slotStyleNormal);
+                // 仅装备态变化时覆写主题,避免每帧 AddThemeStyleboxOverride 破坏主题缓存
+                bool isEquipped = _slotSkillIds[i] == equipped;
+                if (isEquipped != _slotEquippedApplied[i])
+                {
+                    _slotPanels[i].AddThemeStyleboxOverride("panel",
+                        isEquipped ? _slotStyleEquipped : _slotStyleNormal);
+                    _slotEquippedApplied[i] = isEquipped;
+                }
             }
         }
 
@@ -325,18 +354,18 @@ namespace UI
 
         public bool IsSlotEquipped(int index)
         {
+            // 玩家可能已释放:先判活,否则 ?. 链上仍会解引用已释放实例
+            if (!PlayerAlive) return false;
             if (index < 0 || index >= _slotSkillIds.Count) return false;
             return _slotSkillIds[index] == _player?.SkillSystem?.EquippedSkillId;
         }
 
         public float GetSlotCooldownFraction(int index)
         {
-            if (index < 0 || index >= _slotSkillIds.Count || _player?.SkillSystem == null) return 0f;
-            var inst = _player.SkillSystem.GetSkill(_slotSkillIds[index]);
-            float total = inst?.ActualCooldown ?? 0f;
-            if (total <= 0f) return 0f;
-            float remaining = Skills.CooldownService.Instance.Remaining(_player, _slotSkillIds[index]);
-            return Math.Clamp(remaining / total, 0f, 1f);
+            // 玩家可能已释放:先判活,再走统一冷却计算
+            if (!PlayerAlive || _player.SkillSystem == null) return 0f;
+            if (index < 0 || index >= _slotSkillIds.Count) return 0f;
+            return ComputeCooldownFraction(_slotSkillIds[index]);
         }
 
         private static float BarFraction(ProgressBar bar)

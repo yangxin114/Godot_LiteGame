@@ -309,6 +309,8 @@ namespace Test
             float fraction = hud.GetSlotCooldownFraction(1);
             Check("H4 冷却遮罩遮蔽中", fraction > 0.01f && fraction <= 1f);
 
+            // 清掉静态 CooldownService 里该玩家的残留冷却条目,避免释放后留下悬空记录
+            Skills.CooldownService.Instance.Clear(player);
             hud.QueueFree();
             player.QueueFree();
             Growth.GrowthService.Instance.Unsubscribe();
