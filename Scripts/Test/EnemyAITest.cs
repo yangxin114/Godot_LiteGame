@@ -28,6 +28,7 @@ namespace Test
             {
                 Skills.SkillModules.Bootstrap();
                 await A0_ConfigParsing();
+                await A1_SpawnAssembly();
             }
             catch (Exception ex)
             {
@@ -107,6 +108,25 @@ namespace Test
             var legacy = WorkshopLoader.GetEnemy("karasu_tengu");
             Check("A0 旧数据兼容(无 Behavior 段)", legacy == null || legacy.Behavior == null);
             return Task.CompletedTask;
+        }
+
+        private async Task A1_SpawnAssembly()
+        {
+            Logger2.Info("EnemyAITest: -- section A1 生成装配 --");
+            var cfg = WorkshopLoader.GetEnemy("enemy_knight");
+            Check("A1 配置就绪", cfg != null);
+            if (cfg == null) return;
+
+            var enemy = EnemyFactory.CreateEnemy(cfg);
+            Check("A1 工厂生成", enemy != null);
+            if (enemy == null) return;
+            AddChild(enemy);
+            enemy.Position = new Vector2(300, 0);
+            await PhysicsFrames(2);
+
+            Check("A1 阵营为 Enemy", enemy.Faction == FactionType.Enemy);
+            Check("A1 血量装配", GetStat(enemy, StatDefDataLoader.CurrentHealth) == 40f);
+            Check("A1 移速装配", GetStat(enemy, StatDefDataLoader.MoveSpeed) == 80f);
         }
 
         #endregion

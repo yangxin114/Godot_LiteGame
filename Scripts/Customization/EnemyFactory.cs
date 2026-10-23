@@ -28,6 +28,7 @@ namespace Customization
             enemy.CollisionRadius = cfg.CollisionRadius;
             enemy.SpriteFramesPath = cfg.SpriteFramesPath;
             enemy.ColorHex = cfg.ColorHex;
+            enemy.Faction = Entities.FactionType.Enemy;
             return enemy;
         }
     }
