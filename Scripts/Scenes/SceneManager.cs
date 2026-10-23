@@ -111,6 +111,10 @@ namespace Scenes
         {
             try
             {
+                // 退出前强制回收:把仍在等待终结器的 Godot.Collections.Array 等包装对象
+                // 在引擎原生内存仍有效时完成 Dispose,避免进程退出阶段终结器访问已释放的原生句柄
+                System.GC.Collect();
+                System.GC.WaitForPendingFinalizers();
                 CleanupResources();
                 Logger2.Info("SceneManager: 资源清理完成");
             }
@@ -133,13 +137,9 @@ namespace Scenes
             _additiveInstances.Clear();
 
             // 移除过渡节点
-            if (_transitionNode != null)
+            if (_transitionNode != null && GodotObject.IsInstanceValid(_transitionNode))
             {
-                if (_transitionNode.GetParent() != null)
-                {
-                    _transitionNode.GetParent().RemoveChild(_transitionNode);
-                }
-                _transitionNode.QueueFree();
+                _transitionNode.QueueFree(); // QueueFree 帧末释放并自动脱离父节点,避免 _ExitTree 中同步 RemoveChild
                 _transitionNode = null;
             }
 

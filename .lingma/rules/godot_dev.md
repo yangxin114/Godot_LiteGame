@@ -82,6 +82,14 @@ trigger: always_on
 - 波次生成走 WaveSpawner（WaveData .tres）；计时必须走 TimeService 服务时钟。
 - 敌人死亡流程：OnDeath 播 dead 动画 → 服务时钟延迟销毁，期间 AI 禁用、碰撞关闭。
 
+## 关卡流约定（P2 关卡线起）
+- 关卡推进走 LevelManager（手动单例,AutoLoadStart 常驻根节点）：Idle/Running/LevelCleared/Victory/Defeat 状态机。
+- 关卡序列数据驱动：Data/Levels/Progression.tres（LevelPaths 有序 + StartLevelIndex），代码零关卡硬编码。
+- 关卡内容只经事件钩子挂接：WaveSpawner.AllWavesCleared → ExitDoor.Unlock → 玩家进入 → 推进/胜利。
+- 结算界面走 SceneManager.LoadAdditive 挂根 CanvasLayer,由 LevelManager 负责显示/卸载,UI 不持有流程逻辑。
+- 生产侧禁止调用 GameRoot.Reset（仅测试用）；场景切换依赖实体 _ExitTree 自注销,LevelManager 切关前先 DetachLevelHooks。
+- 玩家死亡即整局失败（Defeat）：WaveSpawner.Stop 止刷,结算后 RestartLevel 重载当前关。
+
 ## 初始化时序约定
 - 实体 `_Ready` 顺序：OnSetup（装配组件）→ OnInitializeStats（建立 StatContainer/技能系统）→ 组件 Initialize/Start。组件 Initialize 中读属性必须已在 OnInitializeStats 就绪。
 - EnemyEntity 当前生命由 max_health 派生（满血开局），配置中的 current_health 被忽略并告警；未知属性跳过并告警。

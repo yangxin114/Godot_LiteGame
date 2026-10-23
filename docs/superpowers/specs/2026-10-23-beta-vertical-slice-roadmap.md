@@ -58,7 +58,8 @@
 | 子项目 | 状态 | 备注 |
 |---|---|---|
 | P1 敌人线 | 已完成 | spec: 2026-10-23-p1-enemy-line-design.md；3 小怪 + 1 精英、阵营过滤、波次生成、Lvl1 接线，EnemyAITest 全绿 |
-| P2-P8 | 未开始 | |
+| P2 关卡线 | 已完成 | spec: 2026-10-23-p2-level-line-design.md；LevelManager/ExitDoor/结算/3 关骨架,LevelFlowTest 全绿 |
+| P3-P8 | 未开始 | |
 
 ## 7. P1 遗留技术债
 
@@ -67,3 +68,6 @@
 - Skills 命名空间与 Projectiles 各有一个同名 StatusEffectData（.tres 无法按名加载），待拆分去重；
 - ProjectileSpawnerComponent 无惰性建池，敌人需在 Initialize 前完成投射物注册，待改为惰性创建；
 - Player 的 "fireball" 硬编码注册应迁移到通用 RegisterSkillProjectiles 流程。
+- 结算界面用时格式超 59:59 会回绕(分钟数应取 TotalMinutes)；
+- SettlementScreen 按钮无防重复点击(过渡期禁用),依赖 LevelManager 重入守卫兜底；
+- StartMenu 双击开始依赖 StartRun 重入守卫,按钮本体未禁用。
