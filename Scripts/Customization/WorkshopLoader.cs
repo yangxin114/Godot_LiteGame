@@ -190,6 +190,8 @@ namespace Customization
                 if (JsonConfigLoader.TryGetFloat(root, "CollisionRadius", out var radius) && radius > 0)
                     cfg.CollisionRadius = radius;
                 ParseStats(root, cfg.Stats);
+                ParseBehavior(root, cfg);
+                ParseAbilities(root, cfg.Abilities);
                 return cfg;
             }
             catch (JsonException ex)
@@ -202,6 +204,21 @@ namespace Customization
                 Logger2.Error($"WorkshopLoader: failed to parse {path} - {ex.Message}");
                 return null;
             }
+        }
+
+        /// <summary>解析 Behavior 段为 EnemyBehaviorData(缺失/非对象 = 保持 null 走默认参数)</summary>
+        private static void ParseBehavior(JsonElement root, EnemyConfig cfg)
+        {
+            if (!root.TryGetProperty("Behavior", out var behavior) || behavior.ValueKind != JsonValueKind.Object)
+                return;
+            var b = new EnemyBehaviorData();
+            if (JsonConfigLoader.TryGetFloat(behavior, "AggroRange", out var aggro) && aggro > 0) b.AggroRange = aggro;
+            if (JsonConfigLoader.TryGetFloat(behavior, "DeaggroRange", out var deaggro) && deaggro > 0) b.DeaggroRange = deaggro;
+            if (JsonConfigLoader.TryGetFloat(behavior, "AttackRange", out var atk) && atk > 0) b.AttackRange = atk;
+            if (JsonConfigLoader.TryGetFloat(behavior, "AttackCooldown", out var cd) && cd > 0) b.AttackCooldown = cd;
+            if (JsonConfigLoader.TryGetFloat(behavior, "PreferredRange", out var pref) && pref >= 0) b.PreferredRange = pref;
+            if (JsonConfigLoader.TryGetFloat(behavior, "PatrolRadius", out var patrol) && patrol >= 0) b.PatrolRadius = patrol;
+            cfg.Behavior = b;
         }
 
         private static string GetString(JsonElement obj, string prop, string fallback)

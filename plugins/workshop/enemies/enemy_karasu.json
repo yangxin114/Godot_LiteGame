@@ -1,0 +1,18 @@
+{
+  "Id": "enemy_karasu",
+  "Name": "鸦天狗",
+  "CollisionRadius": 14,
+  "SpriteFramesPath": "res://UI/EnemyKarasuSpriteFrames.tres",
+  "Stats": {
+    "max_health": 25,
+    "move_speed": 70,
+    "armor": 0
+  },
+  "Behavior": {
+    "AggroRange": 400,
+    "AttackRange": 400,
+    "AttackCooldown": 2.0,
+    "PreferredRange": 250
+  },
+  "Abilities": ["EnemyBolt"]
+}

@@ -17,5 +17,11 @@ namespace Customization
         public string ColorHex { get; set; } = "";
         /// <summary>属性字典 StatDefId -> 基础值</summary>
         public Dictionary<string, float> Stats { get; set; } = new();
+
+        /// <summary>行为参数(缺省 null = AI 走默认参数)</summary>
+        public EnemyBehaviorData Behavior { get; set; }
+
+        /// <summary>技能 id 列表(第一项 = AI 主攻技能;Self 目标 Instant 技能 = 自体增益)</summary>
+        public List<string> Abilities { get; set; } = new();
     }
 }

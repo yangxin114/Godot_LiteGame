@@ -1,0 +1,19 @@
+{
+  "Id": "enemy_yamabushi",
+  "Name": "山武法师",
+  "CollisionRadius": 18,
+  "SpriteFramesPath": "res://UI/EnemyYamabushiSpriteFrames.tres",
+  "Stats": {
+    "max_health": 150,
+    "move_speed": 75,
+    "physical_damage": 12,
+    "armor": 4
+  },
+  "Behavior": {
+    "AggroRange": 340,
+    "AttackRange": 46,
+    "AttackCooldown": 1.8,
+    "PreferredRange": 0
+  },
+  "Abilities": ["EnemyEliteStrike", "EnemyEliteFrenzy"]
+}
