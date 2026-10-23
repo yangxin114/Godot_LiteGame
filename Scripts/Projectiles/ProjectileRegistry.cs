@@ -57,6 +57,29 @@ namespace Projectiles
                 ExplosionDamage = 0f,
                 KnockbackForce = 200f
             };
+
+            // 敌方占位弹幕:直线无重力,伤害由技能载荷结算
+            _builtins["enemy_bolt"] = new ProjectileData
+            {
+                ProjectileId = "enemy_bolt",
+                Name = "鸦羽弹",
+                Description = "敌方占位弹幕(伤害由技能载荷驱动)",
+                PrefabPath = "res://Prefabs/Projectiles/EnemyBolt.tscn",
+                Type = ProjectileType.Normal,
+                Rarity = ProjectileRarity.Common,
+                InitialSpeed = 300f,
+                MaxSpeed = 320f,
+                GravityScale = 0f,
+                DragCoefficient = 0f,
+                MaxLifetime = 2.5f,
+                Trajectory = TrajectoryType.Linear,
+                Pattern = SpawnPattern.Single,
+                CollisionRadius = 12f,
+                BaseDamage = 0f,
+                DamageType = DamageType.Magical,
+                HasExplosion = false,
+                KnockbackForce = 80f
+            };
         }
     }
 }

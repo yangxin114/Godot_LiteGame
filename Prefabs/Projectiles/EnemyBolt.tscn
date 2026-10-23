@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://Asserts/Players/Fire Wizard/Fireball.png" id="1_bolt"]
+
+[node name="EnemyBolt" type="Node2D"]
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("1_bolt")
+modulate = Color(0.35, 0.85, 1, 1)

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" uid="uid://dwvr77r1747ts" path="res://Scripts/Skills/SkillData.cs" id="1_bolt"]
+
+[resource]
+script = ExtResource("1_bolt")
+SkillId = "EnemyBolt"
+SkillName = "鸦羽弹"
+Description = "射出一发灵力弹幕。"
+Damage = 6.0
+DamageTypeId = "Magical"
+CastFormType = "Standard"
+TriggerType = "OnCast"
+TargetingType = "Direction"
+DeliveryType = "Projectile"
+ProjectileId = "enemy_bolt"
+ProjectileCount = 1
+ProjectileSpeed = 300.0
+Cooldown = 2.0
+CastRange = 450.0

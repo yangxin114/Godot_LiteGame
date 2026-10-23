@@ -8,6 +8,7 @@ using Skills;
 using Combat;
 using Customization;
 using Core;
+using Projectiles;
 
 namespace Entities
 {
@@ -104,6 +105,35 @@ namespace Entities
             foreach (var child in GetChildren())
                 if (child is SkillSlot slot && slot.Data != null)
                     _skillSystem.LearnSkill(slot.Data);
+
+            RegisterSkillProjectiles();
+        }
+
+        /// <summary>
+        /// 按已学技能的 ProjectileId 向发射器注册投射物数据。
+        /// spawner 建池仅遍历 ProjectileDatas,未注册的 id 取池返回 null 会静默不生成
+        /// (镜像 Player 的 fireball 注册);须在组件 Initialize 之前调用。
+        /// </summary>
+        private void RegisterSkillProjectiles()
+        {
+            var spawner = GetComponent<ProjectileSpawnerComponent>();
+            if (spawner == null) return;
+
+            var registered = new HashSet<string>();
+            foreach (var child in GetChildren())
+            {
+                if (child is not SkillSlot slot || slot.Data == null) continue;
+                var projectileId = slot.Data.ProjectileId;
+                if (string.IsNullOrEmpty(projectileId) || !registered.Add(projectileId)) continue;
+
+                var data = ProjectileRegistry.Get(projectileId);
+                if (data == null)
+                {
+                    Logger2.Warn($"EnemyEntity: skill {slot.Data.SkillId} references unknown projectile {projectileId}, skipped");
+                    continue;
+                }
+                spawner.ProjectileDatas.Add(data);
+            }
         }
 
         /// <summary>根据 StatBases 建立 StatContainer(未知属性跳过)</summary>

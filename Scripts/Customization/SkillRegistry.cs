@@ -16,7 +16,8 @@ namespace Customization
         private static readonly string[] BuiltinSkillPaths =
         {
             "res://Scenes/SKills/FireBallSkill/FireBallSkillData.tres",
-            "res://Data/Skills/EnemyMeleeStrike.tres"
+            "res://Data/Skills/EnemyMeleeStrike.tres",
+            "res://Data/Skills/EnemyBolt.tres"
         };
 
         private static readonly Dictionary<string, SkillData> _cache = new();

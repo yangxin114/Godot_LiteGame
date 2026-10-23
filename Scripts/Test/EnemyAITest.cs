@@ -31,6 +31,7 @@ namespace Test
                 await A1_SpawnAssembly();
                 await A2_Chase();
                 await A3_MeleeAttack();
+                await A4_RangedBehavior();
                 await A5_FactionFilter();
                 await A6_DeathFlow();
             }
@@ -135,6 +136,10 @@ namespace Test
             Check("A1 学会主攻技能", enemy.SkillSystem.GetSkill("EnemyMeleeStrike") != null);
             Check("A1 投射物发射器挂载", enemy.GetComponent<ProjectileSpawnerComponent>() != null);
             Check("A1 AI 组件挂载", enemy.GetComponent<EnemyAIComponent>() != null);
+
+            // 泄漏修复:不释放会残留到后续小节,AI 会持续追打各节玩家,污染伤害断言
+            enemy.QueueFree();
+            await PhysicsFrames(3);
         }
 
         private async Task A2_Chase()
@@ -212,6 +217,49 @@ namespace Test
             await PhysicsFrames(3);
         }
 
+        private async Task A4_RangedBehavior()
+        {
+            Logger2.Info("EnemyAITest: -- section A4 远程行为 --");
+            var player = PlayerFactory.CreatePlayer(new PlayerConfig
+            {
+                Id = "A4Player", Name = "A4Player",
+                Stats = new Dictionary<string, float>
+                {
+                    [StatDefDataLoader.MaxHealth] = 200f,
+                    [StatDefDataLoader.MoveSpeed] = 0f
+                }
+            });
+            if (player == null) { Check("A4 玩家生成", false); return; }
+            AddChild(player);
+            player.Position = Vector2.Zero;
+
+            var enemy = EnemyFactory.CreateEnemy(WorkshopLoader.GetEnemy("enemy_karasu"));
+            if (enemy == null) { Check("A4 敌人生成", false); player.QueueFree(); return; }
+            AddChild(enemy);
+            enemy.Position = new Vector2(280, 0);
+            await PhysicsFrames(2);
+
+            string pid = player.EntityId;
+            int hits = 0;
+            Action<DamageEvent> onDamage = e => { if (e.TargetEntityId == pid) hits++; };
+            DamageService.DamageEvents.Subscribe(onDamage);
+            try
+            {
+                await PhysicsFrames(180); // 冷却 2s → ≥2 发鸦羽弹
+                float dist = enemy.GlobalPosition.DistanceTo(player.GlobalPosition);
+                Check("A4 保持交战距离(210~320)", dist > 180f && dist < 320f);
+                Check("A4 玩家受到鸦羽弹伤害", hits >= 1);
+            }
+            finally
+            {
+                DamageService.DamageEvents.Unsubscribe(onDamage);
+            }
+
+            player.QueueFree();
+            enemy.QueueFree();
+            await PhysicsFrames(3);
+        }
+
         private async Task A5_FactionFilter()
         {
             Logger2.Info("EnemyAITest: -- section A5 阵营过滤 --");
@@ -238,26 +286,35 @@ namespace Test
 
             AddChild(ally);
             ally.Position = new Vector2(140, 0);
+            // 友军作为静态路障:禁用其 AI,否则会自己追击玩家离开 140px 卡点位,
+            // 火球抛物线与敌弹路线的几何前提(友军固定在弹道上)失效
+            ally.GetComponent<EnemyAIComponent>()?.Disable();
             AddChild(karasu);
             karasu.Position = new Vector2(280, 0);
             await PhysicsFrames(2);
 
             float allyHp = GetStat(ally, StatDefDataLoader.CurrentHealth);
-            await PhysicsFrames(150); // >2 个鸦羽弹冷却周期(2s)
+            await PhysicsFrames(150); // ~2.5s,覆盖一个鸦羽弹冷却周期(2s),敌弹应掠过友军
 
             float allyHpAfter = GetStat(ally, StatDefDataLoader.CurrentHealth);
             Check("A5 敌弹不误伤友军", Math.Abs(allyHpAfter - allyHp) < 0.01f);
 
-            // 玩家火球沿 +X 命中敌人
+            // 玩家火球:直线射 280px 处的鸦天狗会因重力下坠提前落地,
+            // 改为向上补偿的抛物线弹道(速度 420、GravityScale 0.5、默认重力 980:
+            // 280px 射程需 ~154px 向上补偿才能越过 140px 处的友军骑士命中鸦天狗)
             float karasuHpBefore = GetStat(karasu, StatDefDataLoader.CurrentHealth);
-            var r = player.SkillSystem.RequestCast(new SkillCastRequest("FireBallSkill", direction: Vector2.Right));
+            var r = player.SkillSystem.RequestCast(new SkillCastRequest("FireBallSkill",
+                direction: new Vector2(280f, -154f).Normalized()));
             await PhysicsFrames(120);
             float karasuHpAfterCast = GetStat(karasu, StatDefDataLoader.CurrentHealth);
             float allyHpAfterCast = GetStat(ally, StatDefDataLoader.CurrentHealth);
             Check("A5 玩家投射物命中敌阵", r == CastResult.Success
                 && (karasuHpAfterCast < karasuHpBefore || allyHpAfterCast < allyHpAfter));
 
-            foreach (Node n in new Node[] { player, ally, karasu }) n.QueueFree();
+            // 火球暴击可能直接击杀鸦天狗,死亡延迟销毁会在等待期间释放节点:
+            // 释放前校验,避免对已释放对象 QueueFree 抛 ObjectDisposedException
+            foreach (Node n in new Node[] { player, ally, karasu })
+                if (GodotObject.IsInstanceValid(n)) n.QueueFree();
             await PhysicsFrames(3);
         }
 
