@@ -59,7 +59,8 @@
 |---|---|---|
 | P1 敌人线 | 已完成 | spec: 2026-10-23-p1-enemy-line-design.md；3 小怪 + 1 精英、阵营过滤、波次生成、Lvl1 接线，EnemyAITest 全绿 |
 | P2 关卡线 | 已完成 | spec: 2026-10-23-p2-level-line-design.md；LevelManager/ExitDoor/结算/3 关骨架,LevelFlowTest 全绿 |
-| P3-P8 | 未开始 | |
+| P3 成长线 | 已完成 | spec: 2026-10-23-p3-growth-line-design.md；GrowthService/成长档案/技能解锁/装备技能/4 新技能，GrowthTest 全绿 |
+| P4-P8 | 未开始 | |
 
 ## 7. 遗留技术债（按子项目累积）
 

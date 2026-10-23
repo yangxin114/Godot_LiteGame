@@ -24,11 +24,12 @@ trigger: always_on
 - 生命周期入口：`Scripts/AutoLoadStart.cs` → 创建 `Scripts/Core/GameRoot.cs`（服务托管/局重置/时间泵）
 - Core（纯 C# 服务，GameRoot 是唯一允许引用引擎的类）：
   - `Core/TimeService.cs` — 双时间域 Now/PhysicsDelta；`Core/RandomService.cs` — 玩法随机；`Core/EventBus.cs` — `EventBus<T>`（readonly struct）
+- Growth（成长服务，P3 起）：`Growth/GrowthService.cs` — 杀敌/XP/等级唯一来源；`Growth/GrowthData.cs` — 成长档案（Data/Growth/PlayerGrowth.tres）
 - Combat（战斗服务，B-1 起）：`Combat/DamageService.cs`（伤害/治疗/死亡唯一入口）、`Combat/StatusService.cs`（状态效果唯一入口）、`Combat/DamageCalculator.cs`、`Combat/DamageInfo.cs`、`Combat/FactionRelations.cs`、`Combat/CombatEvents.cs`、`Combat/IDamageable.cs`
 - Entities：`Entities/EntityService.cs`（实体索引，局重置前置 Count==0）、`Entities/CharacterEntity.cs`（实体基类：属性/组件/技能装配、OnDeath 默认 Destroy）；`Characters/Enemies/EnemyEntity.cs`（敌人，碰撞层 4/bit2）、`Characters/Player/Player.cs`（玩家，碰撞层 2/bit1）
 - 玩家状态机：`Characters/StateMachine/`（State/StateMachine 基类）+ `Characters/Player/PlayerStates/`（Idle/Move/Attack/Hurt/Dead）+ `PlayerStateManager.cs`
 - Skills：
-  - 施放入口：`Skills/SkillSystem.cs`（RequestCast）→ `Skills/SkillExecutor.cs`（实例→就绪→冷却→目标→资源→触发→投放→效果→冷却启动）
+  - 施放入口：`Skills/SkillSystem.cs`（RequestCast；装备技能概念 EquippedSkillId/SetEquipped）→ `Skills/SkillExecutor.cs`（实例→就绪→冷却→目标→资源→触发→投放→效果→冷却启动）
   - 定义/实例：`Skills/SkillManager.cs`、`SkillInstance.cs`、`SkillData.cs`、`SkillRegistries.cs`、`SkillModules.cs`（工厂 Bootstrap）、`SkillCastRequest.cs`、`SkillContexts.cs`、`SkillEnums.cs`
   - 服务：`Skills/CooldownService.cs`、`SkillTriggerService.cs`（被动）、`TriggerEvaluator.cs`
   - 可插拔件：`Skills/Forms/StandardCastForm.cs`；`Skills/Delivery/InstantDelivery.cs`、`ProjectileDelivery.cs`；`Skills/Effects/DamageEffect.cs`、`HealEffect.cs`、`BuffEffect.cs`
@@ -76,7 +77,7 @@ trigger: always_on
 - 物理碰撞前提：Area2D BodyEntered 要求目标 PhysicsBody2D 有带形状的 CollisionShape2D 子节点；代码构造的敌人必须 AddChild 前手动挂 `CollisionShape2D` 节点，EnemyEntity.ApplyCollision 才会写入形状。
 
 ## 碰撞层约定（P1 敌人线起）
-- bit0(1)=环境/墙；bit1(2)=玩家；bit2(4)=敌人；bit3(8)=投射物。
+- bit0(1)=环境/墙；bit1(2)=玩家；bit2(4)=敌人；bit3(8)=投射物。代码侧统一用 `Core/PhysicsLayers.cs` 常量（场景 .tscn 数字待 P8 统一）。
 - 关卡墙体的 collision_mask=2（仅玩家）：敌人不与墙物理碰撞，由 AI（MoveToPosition）自主寻路绕障；Boss/大体型敌人需求出现时（P5）需复核此约定。
 - 投射物命中掩码按发射方阵营动态决定（玩家方→敌人+环境；敌方→玩家+环境），逻辑过滤经 FactionRelations.HostileTo。
 - 敌人行为/技能全部数据驱动：EnemyConfig.Behavior + Abilities（plugins/workshop/enemies/*.json）。
@@ -92,10 +93,17 @@ trigger: always_on
 - 玩家死亡即整局失败（Defeat）：WaveSpawner.Stop 止刷,结算后 RestartLevel 重载当前关。
 - 重试本关不清零击杀/用时统计（整局视角），StartRun 才开新局统计。
 
+## 成长线约定（P3 成长线起）
+- 杀敌计数/经验/等级唯一来源：`Growth/GrowthService.cs`（纯 C# 单例，订阅 DeathEvent；LevelManager.KillCount 只读它）。
+- 成长档案：`Data/Growth/PlayerGrowth.tres`（GrowthData：XpTable 逐级消耗、StatGrowth 每级 Flat、StartingSkills/UnlockableSkills 显式技能清单——不扫全库，避免误学敌人技能）。
+- 玩家成长应用在 Player 侧：LevelUp 事件 → ApplyGrowth（基础值增量，max_health 同步补 current_health）+ LearnUnlockedSkills + RegisterSkillProjectiles；初始化路径(1→当前等级)覆盖关卡重载补齐，幂等。
+- 攻击技能 = SkillSystem.EquippedSkillId（学习首个主动技能自动装备；SetEquipped 显式切换；被动不可装备）。AttackState 只施放装备技能。
+- 局边界：GameRoot.ResetInternal 对 GrowthService 走 Unsubscribe → Reset → Subscribe（同 SkillTriggerService 契约）；LevelManager.StartRun 调 GrowthService.Reset 开新局。
+
 ## 初始化时序约定
 - 实体 `_Ready` 顺序：OnSetup（装配组件）→ OnInitializeStats（建立 StatContainer/技能系统）→ 组件 Initialize/Start。组件 Initialize 中读属性必须已在 OnInitializeStats 就绪。
 - EnemyEntity 当前生命由 max_health 派生（满血开局），配置中的 current_health 被忽略并告警；未知属性跳过并告警。
-- 玩家技能装配：从 SkillSlot 子节点学习；无 Slot 时原型期默认 FireBallSkill（C 阶段改纯数据驱动）。
+- 玩家技能装配：从成长档案 StartingSkills/UnlockableSkills 学习（P3 起纯数据驱动，无火球硬编码）；攻击技能取 SkillSystem.EquippedSkillId。
 
 ## 代码风格与约定
 - 语言：使用 C#，不使用 GDScript。
@@ -105,7 +113,7 @@ trigger: always_on
 - 优先使用项目 res://Scripts/ 目录下已有的工具类与方法，避免重复造轮子。
 - 日志：统一使用 Logger2，日志内容用英文。禁止逐帧日志（_process/_physics_process 内不得记 Info/Debug），高频事件走计数或降级采样。
 - 测试：headless 自检场景放 res://Scenes/*Test.tscn + res://Scripts/Test/，运行 `godot --headless --path <工作区> res://Scenes/XTest.tscn --quit-after 240`，以明确 PASS/FAIL 与退出码为准；不得使用 --import 模式（会重写 csproj SDK 版本）。
-  - `--quit-after` 帧预算按测试而定（见各测试文件头注释）；物理帧等待型测试（CombatLoopTest/EnemyAITest）需 6000，LevelFlowTest 需 9000。
+  - `--quit-after` 帧预算按测试而定（见各测试文件头注释）；物理帧等待型测试（CombatLoopTest/EnemyAITest）需 6000，GrowthTest 需 600，LevelFlowTest 需 9000。
 
 ## 设计与实现原则
 - 最小侵入：修改应局限于指定文件，避免不必要的大规模重构；重大改动先提出方案并征求确认。
