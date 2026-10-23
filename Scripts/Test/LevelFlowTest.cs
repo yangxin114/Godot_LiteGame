@@ -36,6 +36,9 @@ namespace Test
                 GetTree().Root.AddChild(this);
             }
 
+            // 摘除 CurrentScene 指针:场景切换只释放 CurrentScene,测试节点必须常驻
+            GetTree().CurrentScene = null;
+
             try
             {
                 Skills.SkillModules.Bootstrap();
