@@ -94,6 +94,22 @@ namespace Components
         public string DashAction { get; set; } = "dash";
 
         /// <summary>
+        /// 技能槽快捷键动作前缀与槽位数(skill_1..skill_N;HUD 技能栏与快捷键共用此约定)
+        /// </summary>
+        public const string SkillSlotActionPrefix = "skill_";
+        public const int SkillSlotCount = 6;
+
+        private static readonly string[] SkillSlotActions = BuildSkillSlotActions();
+
+        private static string[] BuildSkillSlotActions()
+        {
+            var actions = new string[SkillSlotCount];
+            for (int i = 0; i < SkillSlotCount; i++)
+                actions[i] = SkillSlotActionPrefix + (i + 1);
+            return actions;
+        }
+
+        /// <summary>
         /// 是否启用输入处理
         /// </summary>
         public bool InputEnabled { get; set; } = true;
@@ -273,11 +289,11 @@ namespace Components
             // 技能槽快捷键(按下瞬间触发)。物理时间域轮询:测试/无头环境下
             // ActionPress 多在物理帧回调内发生,若在渲染域(_Process)轮询,
             // 物理帧突发时整个等待窗口内可能没有渲染帧,错过 just_pressed 窗口。
-            for (int slot = 1; slot <= 6; slot++)
+            for (int i = 0; i < SkillSlotActions.Length; i++)
             {
-                if (Input.IsActionJustPressed("skill_" + slot))
+                if (Input.IsActionJustPressed(SkillSlotActions[i]))
                 {
-                    SkillSlotPressed?.Invoke(slot);
+                    SkillSlotPressed?.Invoke(i + 1);
                 }
             }
         }
