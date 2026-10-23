@@ -25,7 +25,7 @@ trigger: always_on
 - Core（纯 C# 服务，GameRoot 是唯一允许引用引擎的类）：
   - `Core/TimeService.cs` — 双时间域 Now/PhysicsDelta；`Core/RandomService.cs` — 玩法随机；`Core/EventBus.cs` — `EventBus<T>`（readonly struct）
 - Combat（战斗服务，B-1 起）：`Combat/DamageService.cs`（伤害/治疗/死亡唯一入口）、`Combat/StatusService.cs`（状态效果唯一入口）、`Combat/DamageCalculator.cs`、`Combat/DamageInfo.cs`、`Combat/FactionRelations.cs`、`Combat/CombatEvents.cs`、`Combat/IDamageable.cs`
-- Entities：`Entities/EntityService.cs`（实体索引，局重置前置 Count==0）、`Entities/CharacterEntity.cs`（实体基类：属性/组件/技能装配、OnDeath 默认 Destroy）；`Characters/Enemies/EnemyEntity.cs`（敌人，碰撞层 1）、`Characters/Player/Player.cs`（玩家，碰撞层 2）
+- Entities：`Entities/EntityService.cs`（实体索引，局重置前置 Count==0）、`Entities/CharacterEntity.cs`（实体基类：属性/组件/技能装配、OnDeath 默认 Destroy）；`Characters/Enemies/EnemyEntity.cs`（敌人，碰撞层 4/bit2）、`Characters/Player/Player.cs`（玩家，碰撞层 2/bit1）
 - 玩家状态机：`Characters/StateMachine/`（State/StateMachine 基类）+ `Characters/Player/PlayerStates/`（Idle/Move/Attack/Hurt/Dead）+ `PlayerStateManager.cs`
 - Skills：
   - 施放入口：`Skills/SkillSystem.cs`（RequestCast）→ `Skills/SkillExecutor.cs`（实例→就绪→冷却→目标→资源→触发→投放→效果→冷却启动）
@@ -77,6 +77,7 @@ trigger: always_on
 
 ## 碰撞层约定（P1 敌人线起）
 - bit0(1)=环境/墙；bit1(2)=玩家；bit2(4)=敌人；bit3(8)=投射物。
+- 关卡墙体的 collision_mask=2（仅玩家）：敌人不与墙物理碰撞，由 AI（MoveToPosition）自主寻路绕障；Boss/大体型敌人需求出现时（P5）需复核此约定。
 - 投射物命中掩码按发射方阵营动态决定（玩家方→敌人+环境；敌方→玩家+环境），逻辑过滤经 FactionRelations.HostileTo。
 - 敌人行为/技能全部数据驱动：EnemyConfig.Behavior + Abilities（plugins/workshop/enemies/*.json）。
 - 波次生成走 WaveSpawner（WaveData .tres）；计时必须走 TimeService 服务时钟。

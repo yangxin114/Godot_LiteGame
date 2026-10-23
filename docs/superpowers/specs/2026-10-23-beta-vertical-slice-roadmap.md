@@ -72,3 +72,9 @@
 - SettlementScreen 按钮无防重复点击(过渡期禁用),依赖 LevelManager 重入守卫兜底；
 - StartMenu 双击开始依赖 StartRun 重入守卫,按钮本体未禁用。
 - CombatLoopTest/EnemyAITest 的物理帧等待与 --quit-after 进程帧预算存在耦合(依赖墙钟节奏),待改为测试内显式超时判定。
+
+P1+P2 跨阶段审查新增（2026-10-23）：
+- AttackState 直接取 skills[0] 作为攻击技能，缺"已装备/激活技能"概念（P3 随技能解锁一并解决）；
+- 墙体 collision_mask=2 仅玩家：敌人不与墙物理碰撞，Boss/大体型敌人（P5）需复核；
+- LevelManager.KillCount 与未来 XP 来源应统一为单一杀敌计数服务（P3 GrowthService 吸收，LevelManager 改读它）；
+- 规则文档模块索引 EnemyEntity 碰撞层行已过期（已修正：bit2/值4）。
