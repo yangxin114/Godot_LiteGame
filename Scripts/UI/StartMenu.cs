@@ -10,8 +10,6 @@ using Scenes;
 /// </summary>
 public partial class StartMenu : Control
 {
-    private const string LEVEL1_SCENE = "res://Scenes/Lvl1.tscn";
-
     /// <summary>线性音量低于此值视为静音(避免分贝趋近负无穷)</summary>
     private const float MUTE_THRESHOLD = 0.001f;
 
@@ -113,28 +111,21 @@ public partial class StartMenu : Control
         Logger2.Debug("StartMenu: settings panel closed");
     }
 
-    /// <summary>开始按钮:切换到游戏场景(沿用 SceneManager 过渡)</summary>
+    /// <summary>开始游戏:交给 LevelManager 从进度数据第 0 关开始</summary>
     private async void OnStartButtonPressed()
     {
         try
         {
-            Logger2.Debug("StartMenu: start button pressed, switching to game scene");
-
-            if (!SceneManager.Instance.SceneExists(LEVEL1_SCENE))
+            if (Scenes.LevelManager.Instance == null)
             {
-                Logger2.Error($"StartMenu: game scene file does not exist - {LEVEL1_SCENE}");
+                Logger2.Error("StartMenu: LevelManager missing, cannot start run");
                 return;
             }
-
-            var result = await SceneManager.Instance.PushSceneAsync(LEVEL1_SCENE, 0.5f);
-            if (result == Error.Ok)
-                Logger2.Debug("StartMenu: scene switch succeeded");
-            else
-                Logger2.Error($"StartMenu: scene switch failed - {result}");
+            await Scenes.LevelManager.Instance.StartRun();
         }
         catch (Exception ex)
         {
-            Logger2.Error($"StartMenu: scene switch exception - {ex.Message}");
+            Logger2.Error($"StartMenu: start run exception - {ex.Message}");
         }
     }
 
