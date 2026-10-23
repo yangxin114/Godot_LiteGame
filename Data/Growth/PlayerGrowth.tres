@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="GrowthData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Growth/GrowthStatEntry.cs" id="1_entry"]
+[ext_resource type="Script" path="res://Scripts/Growth/GrowthData.cs" id="2_growth"]
+
+[sub_resource type="Resource" id="Growth_hp"]
+script = ExtResource("1_entry")
+StatId = "max_health"
+FlatPerLevel = 12.0
+
+[sub_resource type="Resource" id="Growth_dmg"]
+script = ExtResource("1_entry")
+StatId = "physical_damage"
+FlatPerLevel = 2.0
+
+[sub_resource type="Resource" id="Growth_speed"]
+script = ExtResource("1_entry")
+StatId = "move_speed"
+FlatPerLevel = 4.0
+
+[resource]
+script = ExtResource("2_growth")
+MaxLevel = 8
+XpTable = Array[int]([10, 14, 20, 26, 32, 38, 44])
+StatGrowth = Array[ExtResource("1_entry")]([SubResource("Growth_hp"), SubResource("Growth_dmg"), SubResource("Growth_speed")])
+StartingSkills = Array[String](["FireBallSkill"])
+UnlockableSkills = Array[String](["WhirlSlash", "SwiftStep", "FireFan", "VitalSurge"])
