@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="LevelProgressionData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Scenes/LevelProgressionData.cs" id="1_lpd"]
+
+[resource]
+script = ExtResource("1_lpd")
+LevelPaths = PackedStringArray("res://Scenes/Lvl1.tscn", "res://Scenes/Lvl2.tscn", "res://Scenes/Lvl3.tscn")
+StartLevelIndex = 0
