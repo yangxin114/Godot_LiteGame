@@ -132,7 +132,8 @@
         "speed",
         "crit",
         "crit_power",
-        "breach"
+        "breach",
+        "bleed"
       ]
     },
     {
@@ -189,6 +190,30 @@
       "Keys": [
         "move",
         "dash_cd"
+      ]
+    },
+    {
+      "Name": "伤害",
+      "English": "Types",
+      "Keys": [
+        "frost_power",
+        "shock_power",
+        "ember_power",
+        "riftbite_power",
+        "poison_power",
+        "soul_power"
+      ]
+    },
+    {
+      "Name": "抗性",
+      "English": "Resist",
+      "Keys": [
+        "frost_resist",
+        "shock_resist",
+        "ember_resist",
+        "riftbite_resist",
+        "poison_resist",
+        "soul_resist"
       ]
     }
   ],
@@ -323,6 +348,50 @@
   ],
   "Stats": [
     {
+      "Id": "bleed", "Name": "流血", "English": "Bleed", "Base": 0, "Cap": 0.35, "Flat": false,
+      "Hint": "物理直击附加流血，与中毒共存时加速毒发", "Info": "Physical hits inflict bleeding and accelerate poison"
+    },
+    {
+      "Id": "poison_power",
+      "Name": "毒素伤害",
+      "English": "Poison dmg",
+      "Base": 0,
+      "Cap": 0.4,
+      "Flat": false,
+      "Hint": "提高造成的毒素伤害",
+      "Info": "Increases outgoing Poison damage"
+    },
+    {
+      "Id": "poison_resist",
+      "Name": "毒素抗性",
+      "English": "Poison res",
+      "Base": 0,
+      "Cap": 0.28,
+      "Flat": false,
+      "Hint": "抵御腐胀尸的自爆伤害",
+      "Info": "Resist bloated corpse blasts"
+    },
+    {
+      "Id": "soul_power",
+      "Name": "灵魂伤害",
+      "English": "Soul dmg",
+      "Base": 0,
+      "Cap": 0.4,
+      "Flat": false,
+      "Hint": "提高造成的灵魂伤害",
+      "Info": "Increases outgoing Soul damage"
+    },
+    {
+      "Id": "soul_resist",
+      "Name": "灵魂抗性",
+      "English": "Soul res",
+      "Base": 0,
+      "Cap": 0.28,
+      "Flat": false,
+      "Hint": "减少受到的灵魂伤害",
+      "Info": "Reduces incoming Soul damage"
+    },
+    {
       "Id": "weapon",
       "Name": "兵刃威力",
       "English": "Weapon power",
@@ -340,7 +409,7 @@
       "Cap": 0.9,
       "Flat": false,
       "Hint": "提高伤害术法基础威力，不增强治疗或火带",
-      "Info": "Damaging spells only, excludes healing and trails"
+      "Info": "Spell hits only, not heals or trails"
     },
     {
       "Id": "crit",
@@ -641,6 +710,86 @@
       "Flat": false,
       "Hint": "抵御冲锋、裂地与骨鸣",
       "Info": "Rush, rupture and echo"
+    },
+    {
+      "Id": "frost_power",
+      "Name": "冰霜伤害",
+      "English": "Frost dmg",
+      "Base": 0,
+      "Cap": 0.4,
+      "Flat": false,
+      "Hint": "霜环、寒锋。迟缓时挨雷击会导电",
+      "Info": "Nova and Frost tip. Shock slowed foes"
+    },
+    {
+      "Id": "frost_resist",
+      "Name": "冰霜抗性",
+      "English": "Frost res",
+      "Base": 0,
+      "Cap": 0.28,
+      "Flat": false,
+      "Hint": "抵御截江，与招式减伤按剩余伤害叠加",
+      "Info": "Resist Crosscut on remaining damage"
+    },
+    {
+      "Id": "shock_power",
+      "Name": "闪电伤害",
+      "English": "Shock dmg",
+      "Base": 0,
+      "Cap": 0.4,
+      "Flat": false,
+      "Hint": "雷击、回雷。对迟缓目标触发导电",
+      "Info": "Lightning & Relay. Shock slowed foes"
+    },
+    {
+      "Id": "shock_resist",
+      "Name": "闪电抗性",
+      "English": "Shock res",
+      "Base": 0,
+      "Cap": 0.28,
+      "Flat": false,
+      "Hint": "抵御落闸、骨鸣，与招式减伤按剩余伤害叠加",
+      "Info": "Resist Gate and echo on remaining damage"
+    },
+    {
+      "Id": "ember_power",
+      "Name": "火焰伤害",
+      "English": "Fire dmg",
+      "Base": 0,
+      "Cap": 0.4,
+      "Flat": false,
+      "Hint": "火球、烈焰扇、火带与踏焰留下烬印",
+      "Info": "Fireballs, fan, trails and Firestep mark foes"
+    },
+    {
+      "Id": "ember_resist",
+      "Name": "火焰抗性",
+      "English": "Fire res",
+      "Base": 0,
+      "Cap": 0.28,
+      "Flat": false,
+      "Hint": "抵御箭矢，与招式减伤按剩余伤害叠加",
+      "Info": "Resist arrows on remaining damage"
+    },
+    {
+      "Id": "riftbite_power",
+      "Name": "隙蚀伤害",
+      "English": "Rift dmg",
+      "Base": 0,
+      "Cap": 0.4,
+      "Flat": false,
+      "Hint": "星陨、坠星、武器技命中裂纹引爆烬印",
+      "Info": "Starfall, Aftershock and specials on fractures ignite marks"
+    },
+    {
+      "Id": "riftbite_resist",
+      "Name": "隙蚀抗性",
+      "English": "Rift res",
+      "Base": 0,
+      "Cap": 0.28,
+      "Flat": false,
+      "Hint": "抵御裂地、骨雨，与招式减伤按剩余伤害叠加",
+      "Info": "Resist Rupture and bones on remaining damage"
     }
   ],
   "Paths": [
@@ -833,5 +982,22 @@
       "Power": 12
     }
   ],
-  "ComboCost": 6
+  "ScatterRefund": 0.8,
+  "ComboCost": 6,
+  "PoisonTicks": 8,
+  "PoisonLimit": 5,
+  "PoisonInterval": 0.5,
+  "BowPoison": 0.35,
+  "BladePoison": 0.65,
+  "BleedTicks": 6,
+  "BloodSpeed": 1.5,
+  "PoisonMain": 0.8,
+  "PoisonSplash": 0.3,
+  "PoisonRadius": 78,
+  "BlastTargets": 5,
+  "CinderTime": 3,
+  "CinderBoost": 0.35,
+  "CinderRefund": 0.45,
+  "DischargeBoost": 0.2,
+  "ReactDelay": 1.5
 }

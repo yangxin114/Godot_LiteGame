@@ -44,8 +44,67 @@ public partial class Crossing
         if(a.spent!=3||Rank(Primary)!=Rules.SkillMax||a.paths["iron"]!=Rules.PathCap)throw new Exception("growth migration");
         var bad=CrossingBalance.Load();bad.ReductionCap=1;
         try{bad.Validate();throw new Exception("invalid reduction accepted");}catch(InvalidOperationException){}
+        CheckDamageTypes(m);
         CheckCombatLimits(m);
         Godot.GD.Print("STATS PASS");
+    }
+    void CheckVenom(Mob m){
+        ClearPoison(m);
+        if(ThreatType(Danger.Blast)!=Element.Poison||ThreatType(Danger.Arrow)!=Element.Ember)throw new Exception("poison guard");
+        for(int i=0;i<Rules.PoisonLimit;i++)ApplyPoison(m,10);
+        var first=m.venom[0];ApplyPoison(m,1);
+        if(m.venom.Count!=Rules.PoisonLimit||m.venom[0]!=first)throw new Exception("weak poison");
+        ApplyPoison(m,20);
+        if(m.venom.Contains(first))throw new Exception("replace poison");
+        ClearPoison(m);ApplyPoison(m,40);
+        float start=m.hp,total=m.venom[0].Remaining;
+        m.bleedTime=Rules.PoisonInterval; m.bleedSource="weapon";
+        TickPoison(m,Rules.PoisonInterval/Rules.BloodSpeed);
+        if(m.venom[0].ticks!=Rules.PoisonTicks-1)throw new Exception("toxic blood");
+        m.bleedTime=0;TickPoison(m,Rules.PoisonInterval*(Rules.PoisonTicks-1));
+        if(m.venom.Count!=0||Math.Abs(start-m.hp-total)>.003f)throw new Exception("poison total");
+        ApplyPoison(m,20);TickPoison(m,Rules.PoisonInterval);start=m.hp;total=m.venom[0].Remaining;
+        var fan=new Shot{element=Element.Ember,automatic=true};
+        FanHit(fan,m,false);if(m.venom.Count!=1)throw new Exception("unmarked fire");
+        fan.detonate=true;FanHit(fan,m,false);FanHit(fan,m,false);
+        if(m.venom.Count!=0||Math.Abs(start-m.hp-total*Rules.PoisonMain)>.003f)throw new Exception("poison burst");
+        ClearPoison(m);m.cinder=0;Godot.GD.Print("VENOM PASS");
+    }
+    void CheckDamageTypes(Mob m){
+        foreach(var key in Customization.CrossingBalance.TypeKeys){
+            var cast=new Customization.CrossingCatalog.Cast{Form="projectile",Damage=key};
+            var kind=SpellType(cast);
+            if(TypeKey(kind)!=key||AttributeType(key+"_power")!=kind||AttributeType(key+"_resist")!=kind)
+                throw new Exception("Damage registry mismatch "+key);
+        }
+        var previous=EquippedRoll(0);
+        Equip(0,Fixed(0,"rare",("stat_ember_power",.1f),("stat_riftbite_power",.12f),("stat_shock_power",.15f)));
+        m.hp=m.max=10000;m.wind=m.stagger=m.slow=0;
+        a.rolls=1;a.roll=Rules.RollTime;
+        void Strike(Element element,float scale){
+            float hp=m.hp,expected=10*HitPower*TargetFactor(m)*scale;
+            Hit(m,10,element:element);
+            if(Math.Abs(hp-m.hp-expected)>.002f)throw new Exception("typed hit "+element);
+        }
+        Strike(Element.Plain,1);Strike(Element.Frost,1);Strike(Element.Poison,1);Strike(Element.Soul,1);
+        Strike(Element.Ember,1.1f);Strike(Element.Rift,1.12f*(1+Rules.CinderBoost));
+        if(m.cinder>0||Math.Abs(a.roll-Rules.RollTime+Rules.CinderRefund)>.001f)throw new Exception("cinder cost");
+        Strike(Element.Ember,1.1f);Strike(Element.Rift,1.12f);
+        m.slow=1;Strike(Element.Shock,1.15f*(1+Rules.DischargeBoost));Strike(Element.Shock,1.15f);
+        m.slow=0;a.time+=Rules.CinderTime+Rules.ReactDelay;
+        Strike(Element.Rift,1.12f);Strike(Element.Shock,1.15f);
+        foreach(var type in new[]{Element.Frost,Element.Shock,Element.Ember,Element.Rift,Element.Poison}){
+            Equip(0,Fixed(0,"rough"));
+            var dangers=Enum.GetValues<Danger>();
+            var baseline=dangers.Select(d=>IncomingGuard(d)).ToArray();
+            Equip(0,Fixed(0,"fine",("stat_"+TypeKey(type)+"_resist",.1f)));
+            foreach(var d in dangers){
+                float expected=1-(1-baseline[(int)d])*(ThreatType(d)==type?.9f:1);
+                if(Math.Abs(IncomingGuard(d)-Math.Min(expected,Rules.ReductionCap))>.001f)throw new Exception("resist "+type+" "+d);
+            }
+        }
+        CheckVenom(m);
+        Equip(0,previous);Godot.GD.Print("TYPED DAMAGE MARK COOLDOWN RESISTS PASS");
     }
     void CheckCombatLimits(Mob m){
         var original=EquippedRoll(0);
@@ -65,7 +124,7 @@ public partial class Crossing
         a.hp=a.max/2;a.drained=0;a.regen=0;a.mp=0;a.charge=0;
         m.hp=m.max=100000;m.nextSeed=0;m.sprouts=0;
         float baseFactor=TargetFactor(m);
-        Via("fire",()=>{if(Math.Abs(TargetFactor(m)-baseFactor*(1+Stat("fire_edge")))>.0001f)throw new Exception("trail multiplier");});
+        telemetry.Via("fire",()=>{if(Math.Abs(TargetFactor(m)-baseFactor*(1+Stat("fire_edge")))>.0001f)throw new Exception("trail multiplier");});
         float start=a.hp;
         Hit(m,10,true,true);
         if(a.hp!=start||a.mp!=0||a.charge!=0||m.sprouts!=0)throw new Exception("automatic trigger leak");

@@ -1,0 +1,77 @@
+{
+  "Skills": [
+    {
+      "Id": "FireBallSkill",
+      "Targeting": "direction",
+      "Reach": "projectile",
+      "Blocks": [
+        { "Block": "fan", "Count": "shots", "Power": "power", "Speed": "speed", "Spread": "spread", "Radius": "area", "Detonate": { "Branch": 3 } }
+      ]
+    },
+    {
+      "Id": "FireFan",
+      "Targeting": "direction",
+      "Reach": "projectile",
+      "Blocks": [
+        { "Block": "fan", "Count": "shots", "Power": "power", "Speed": "speed", "Spread": "spread", "Radius": "area", "Detonate": { "Branch": 3 } }
+      ]
+    },
+    {
+      "Id": "WhirlSlash",
+      "Targeting": "self",
+      "Reach": "area",
+      "Blocks": [
+        { "Block": "delayed_zones", "When": { "Awaken": 2 }, "Count": 1, "Delay": 0.5, "Radius": "area", "Power": "power*0.65", "Follow": true, "PoisonBlade": { "Branch": 3 } },
+        { "Block": "area_damage", "Radius": "area", "Power": "power", "PoisonBlade": { "Branch": 3 } }
+      ]
+    },
+    {
+      "Id": "SwiftStep",
+      "Targeting": "self",
+      "Reach": "auto_range",
+      "Blocks": [
+        { "Block": "refresh_roll", "When": { "Awaken": 2 } },
+        { "Block": "haste", "Time": "step_time", "Value": "haste_value" }
+      ]
+    },
+    {
+      "Id": "VitalSurge",
+      "Targeting": "self",
+      "Reach": "auto_range",
+      "Requires": [ "hp_missing" ],
+      "Blocks": [
+        { "Block": "heal", "Power": "heal" },
+        { "Block": "barrier", "When": { "Awaken": 2 }, "Power": "heal*0.35" }
+      ]
+    },
+    {
+      "Id": "FrostNova",
+      "Targeting": "self",
+      "Reach": "area",
+      "Blocks": [
+        { "Block": "slow", "Radius": "area", "Duration": "slow_time" },
+        { "Block": "stagger", "When": { "Awaken": 2 }, "Radius": "area", "Duration": 0.8, "LesserOnly": true, "IdleOnly": true },
+        { "Block": "consume_mark", "When": { "Manual": true }, "Radius": "area", "Mark": "crack" },
+        { "Block": "flash", "Radius": "area" },
+        { "Block": "area_damage", "Radius": "area", "Power": "power" }
+      ]
+    },
+    {
+      "Id": "ChainBolt",
+      "Targeting": "self",
+      "Reach": "area",
+      "Requires": [ "enemy_in_range" ],
+      "Blocks": [
+        { "Block": "chain", "Count": "targets", "Radius": "area", "Power": "power", "LoneBonus": "power*0.5", "LoneBonusWhen": { "Awaken": 2 } }
+      ]
+    },
+    {
+      "Id": "StarRain",
+      "Targeting": "point",
+      "Reach": "range",
+      "Blocks": [
+        { "Block": "delayed_zones", "Count": "waves", "Delay": "delay", "Interval": "interval", "Radius": "area", "Power": "power", "Final": { "Radius": "area*0.65", "Power": "power*2" }, "FinalWhen": { "Awaken": 2 } }
+      ]
+    }
+  ]
+}

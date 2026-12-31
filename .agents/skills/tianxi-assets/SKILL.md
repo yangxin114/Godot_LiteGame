@@ -5,12 +5,12 @@ description: 为 Godot_LiteGame《天隙》用 ChatGPT 内置工具创作和验�
 
 # 天隙资产制作
 
-以含 project.godot 的仓库根目录为基准。先读 Game_Art_Bible/02_Design_Rules/像素资产规范_v05.md。涉及人物或地点再查 Game_Design/天隙_世界观核心设定.md 对应章节。讨论稿中的临时名和机制只用于明确要求的试制。
+以含 project.godot 的仓库根目录为基准。先读 Game_Design/05_体验与表现/美术/像素资产规范.md。涉及人物或地点再查 Game_Design/01_世界观/世界观核心设定.md 及对应分册，名称对照查 Game_Design/00_总纲/术语表.md。归档稿中的临时名和机制只用于明确要求的试制。
 
 ## 视觉任务必经步骤
 
 - 生成或修改前从项目根运行 `python Game_Art_Bible/QA/art_guard.py baseline` 和 `python Game_Art_Bible/QA/art_guard.py brief 类别`。查阅 Game_Art_Bible/RefugeNight/基准图册.md，核对原图。基准失配先查明版本，禁止自动改摘要。不能运行脚本时手工查 style.json 并记录待检项。
-- 按 Game_Art_Bible/QA/交付卡.md 记录章节变量与身份约束。将类型匹配的风格图作为图像参考，旧文件只约束已注明的布局或身份。先做样件，按最终显示大小与基准同屏复核后扩批。跨轮次沿用原始基准，禁止只传上一批衍生图。
+- 按 Game_Design/05_体验与表现/美术/交付卡.md 记录章节变量与身份约束。将类型匹配的风格图作为图像参考，旧文件只约束已注明的布局或身份。先做样件，按最终显示大小与基准同屏复核后扩批。跨轮次沿用原始基准，禁止只传上一批衍生图。
 - 成品运行 `python Game_Art_Bible/QA/art_guard.py check 类别 文件.png`。新规格先核对真实用途。逐项验收身份、灰度、空间、动作、交互与本地化，在报告中区分结构检查和实机验收。
 
 1. 从请求和实际使用位置提取用途、资产 ID、视角、逻辑尺寸、状态、背景、帧数或时长、输出范围。已有资源先查场景和数据契约。默认交付可检查的候选文件，明确要求接入时再修改游戏引用。

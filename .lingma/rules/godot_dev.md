@@ -7,7 +7,7 @@ trigger: always_on
 目的：为 AI（包括自动代码生成、回答编码问题与代码审查）提供本项目的上下文约束与编码指导，确保产出与现有代码库风格、性能与可维护性一致。
 
 ## 项目上下文（必读）
-- 引擎：Godot 4（.NET / C#）。API 以 **4.7 为准**：`Test.csproj` 使用 Godot.NET.Sdk/4.7.2，本地引擎 Godot_v4.7.2-stable_mono_win64；不得使用 4.8+/5.x 专属 API，也不再要求 4.6 兼容。
+- 引擎：Godot 4.8 stable Mono，C# 使用 .NET 10 和 Godot.NET.Sdk/4.8.0。通过仓库根目录 Godot48.cmd 启动。
 - 目录约定（实际目录，PascalCase；不进行全仓重命名）：
   - res://Scripts/ — C# 源码（.cs），子目录按领域：Core（纯 C# 服务）、Entities、Skills、Numerical、Components、Characters、Audio、Logs、Test 等
   - res://Scenes/ — 场景文件（.tscn）与场景专用脚本
@@ -34,15 +34,14 @@ trigger: always_on
   - 服务：`Skills/CooldownService.cs`、`SkillTriggerService.cs`（被动）、`TriggerEvaluator.cs`
   - 可插拔件：`Skills/Forms/StandardCastForm.cs`；`Skills/Delivery/InstantDelivery.cs`、`ProjectileDelivery.cs`；`Skills/Effects/DamageEffect.cs`、`HealEffect.cs`、`BuffEffect.cs`
 - Numerical：`Numerical/StatContainer.cs`（Modifier 缓存，改定义后须 InvalidateModifiers）、`StatDef.cs`、`ModifierDef.cs`、`ModifierInstance.cs`、`StatInstance.cs`、`StatCalculator.cs`、`StatContext.cs`、`StatOwner.cs`、`StatDefDataLoader.cs`（内置属性定义）
-- Components：`Components/ProjectileSpawnerComponent.cs`（对象池发射，ActiveProjectileCount）、`MovementComponent2D.cs`、`InputHandlerComponent.cs`、`AnimationComponent2D.cs`、`SkillTargetingComponent.cs`、`SkillAudioComponent.cs`、`SkillVFXComponent.cs`、`IComponent.cs`
+- Components：`Components/ProjectileSpawnerComponent.cs`（对象池发射，ActiveProjectileCount）、`MovementComponent2D.cs`、`InputHandlerComponent.cs`、`AnimationComponent2D.cs`、`LogicComponent.cs`、`IComponent.cs`
 - Projectiles：`Projectiles/ProjectileComponent.cs`（Area2D 运动/命中）、`ProjectileData.cs`、`ProjectilePayload.cs`、`ProjectileRegistry.cs`（内置注册表）
-- Scenes 切换：`Scripts/Scenes/SceneManager.cs`、`SceneTransition.cs`、`SceneUtils.cs`；UI：`Scripts/UI/StartMenu.cs`（开始→`Scenes/Lvl1.tscn`）、`GameLoad.cs`、`GameSettings.cs`
-  - `UI/HudLayer.cs` — 战斗 HUD（血/蓝/经验/技能栏/浮动数字/Boss 条）；`UI/FloatingDamageLabel.cs` — 浮动数字
-- Customization：`Customization/PlayerFactory.cs`、`EnemyFactory.cs`、`PlayerConfig.cs`、`EnemyConfig.cs`、`JsonConfigLoader.cs`、`WorkshopLoader.cs`、`SkillRegistry.cs`、`VisualApplier.cs`
-- Audio/Logs：`Audio/AudioManager.cs`；`Logs/Logger2.cs`（统一日志，内容英文）
-- 测试：`Scripts/Test/*.cs` + `Scenes/*Test.tscn`（headless 自检）
-- 资源：`Data/DefaultPlayer.tres`、`Scenes/SKills/FireBallSkill/FireBallSkillData.tres`（技能数据）、`Prefabs/Projectiles/Fireball.tscn`、`Asserts/`（玩家/敌人/地图素材）
-- 场景流：`Scenes/StartMenu.tscn`（主场景）→ 开始按钮 → `Scenes/Lvl1.tscn`；`Scenes/GameLoad.tscn` 为直入 Lvl1 的调试入口
+- 旧原型的场景切换、开始菜单、关卡、HUD、音频与角色工厂已移入仓库根 `Deprecated/`（Godot 忽略该目录，不要从中引用；还原方法见其清单）
+- Customization：`Customization/EnemyFactory.cs`、`EnemyConfig.cs`、`EnemyBehaviorData.cs`、`JsonConfigLoader.cs`、`SkillRegistry.cs`、`SkillSlot.cs`、`VisualApplier.cs`
+- Logs：`Logs/Logger2.cs`（统一日志，内容英文）
+- 测试：`Scripts/Test/Crossing*.cs` 是 `Crossing` 的分部自检，随 `crossing-test` 运行；独立场景自检为 `Scripts/Test/CrossingGearTestRunner.tscn`
+- 资源：`Scenes/SKills/FireBallSkill/FireBallSkillData.tres`（技能数据）、`Data/Skills/*.tres`、`Data/Growth/PlayerGrowth.tres`、`Prefabs/Projectiles/{Fireball,EnemyBolt}.tscn`、`Asserts/`（只保留仍在用的素材）
+- 场景流：主场景为 `Chapter/Crossing.tscn`，由自动加载 `AutoLoadStart` 初始化 GameRoot，没有开始菜单
 
 ## 运行时服务与数值约定（项目基建，必读）
 - 时间权威：玩法计时统一读 `Core.TimeService.Instance.Now`（缩放后游戏秒）；逐帧推进由 `Core.GameRoot._Process` 泵入，禁止玩法代码自行驱动时间。随机统一走 `Core.RandomService.Instance`，禁止直接 new System.Random 或 GD.Rand 做玩法随机。
@@ -121,8 +120,8 @@ trigger: always_on
 - 注释：注释必须使用中文。所有类都需要有注释。函数顶端写简短描述与参数说明；复杂逻辑需内联注释。
 - 优先使用项目 res://Scripts/ 目录下已有的工具类与方法，避免重复造轮子。
 - 日志：统一使用 Logger2，日志内容用英文。禁止逐帧日志（_process/_physics_process 内不得记 Info/Debug），高频事件走计数或降级采样。
-- 测试：headless 自检场景放 res://Scenes/*Test.tscn + res://Scripts/Test/，运行 `godot --headless --path <工作区> res://Scenes/XTest.tscn --quit-after 240`，以明确 PASS/FAIL 与退出码为准；不得使用 --import 模式（会重写 csproj SDK 版本）。
-  - `--quit-after` 帧预算按测试而定（见各测试文件头注释）；物理帧等待型测试（CombatLoopTest/EnemyAITest）需 6000，GrowthTest 需 600，LevelFlowTest 需 9000，HudTest 需 900。
+- 测试：`Crossing` 自检随主场景运行 `godot --headless --path <工作区> res://Chapter/Crossing.tscn -- crossing-test`，以 `CROSSING PASS` 与退出码为准；独立自检场景放 res://Scripts/Test/，运行 `godot --headless --path <工作区> res://Scripts/Test/X.tscn --quit-after N`，以明确 PASS/FAIL 与退出码为准；不得使用 --import 模式（会重写 csproj SDK 版本）。
+  - `--quit-after` 帧预算按测试而定（见各测试文件头注释）；`CrossingGearTestRunner.tscn` 用 240；新增等待型自检在文件头注释写明预算。
 
 ## 设计与实现原则
 - 最小侵入：修改应局限于指定文件，避免不必要的大规模重构；重大改动先提出方案并征求确认。

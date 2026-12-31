@@ -1,5 +1,4 @@
 using Godot;
-using Audio;
 using System.IO;
 using Logs;
 public partial class AutoLoadStart : Node
@@ -11,31 +10,6 @@ public partial class AutoLoadStart : Node
 
 		// 同步挂载 GameRoot(服务托管),保证主场景 Ready 前可访问;仅在没有有效主根时创建
 		InitGameRoot();
-
-		// 在游戏启动时初始化并加入 AudioManager（若你更喜欢 Autoload，可以在项目设置中设置）
-		if (AudioManager.Instance == null)
-		{
-			var audio = new AudioManager();
-			audio.Name = "AudioManager";
-			// 将其挂到根节点，保证在全局可访问
-			GetTree().Root.CallDeferred("add_child", audio);
-		}
-
-		// 初始化 SceneManager（如果未在 Autoload 中配置）
-		if (Scenes.SceneManager.Instance == null)
-		{
-			var sm = new Scenes.SceneManager();
-			sm.Name = "SceneManager";
-			GetTree().Root.CallDeferred("add_child", sm);
-		}
-
-		// 初始化 LevelManager（关卡推进状态机,常驻根节点）
-		if (Scenes.LevelManager.Instance == null)
-		{
-			var lm = new Scenes.LevelManager();
-			lm.Name = "LevelManager";
-			GetTree().Root.CallDeferred("add_child", lm);
-		}
 
 		// 这里可以加入其它启动初始化逻辑
 	}

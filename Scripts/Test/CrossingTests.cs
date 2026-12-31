@@ -33,9 +33,18 @@ public partial class Crossing
         if(a.hp!=89)throw new Exception("stacked mitigation");
         GD.Print("TIDES LOCK RESUME PAYOUT DEFENSE PASS");
     }
+    void CheckTypography(){
+        if(!DamageNumber("123!")||!DamageNumber("-30")||!DamageNumber("9")||DamageNumber("+8 XP")||DamageNumber("破势"))
+            throw new System.Exception("Combat text classification");
+        foreach(string label in new[]{"火焰伤害","Frost damage","护盾 +12%","Ctrl + Shift"}){
+            var line=Fit(label,14,114);
+            if(line.Size<10||line.Width!=114||TextWidth(label,line.Size)>114)throw new System.Exception("Text metrics "+label);
+        }
+        GD.Print("TYPOGRAPHY LABELS AND CRITS PASS");
+    }
     async void Preview()
     {
-        for (int i = 0; i < 106; i++)
+        for (int i = 0; i < 111; i++)
         {
             if(i==34){Begin();profile.redraw=true;a.xp=100;Offer();clock+=1;}
             if(i==46){SetLanguage("zh");Page(3);Allocate("edge");Allocate("sight");Allocate("iron");Allocate("vow");}
@@ -92,6 +101,11 @@ public partial class Crossing
             if(i==103){OpenGuide();guidePage=4;}
             if(i==104){CloseGuide();OpenCamp(0);}
             if(i==105){talk=-1;settings=true;settingsPage=3;}
+            if(i==106){settings=false;closest=0;TouchResident(0);touchTime=clock-.32;}
+            if(i==107){Begin();OpenGear();Page(3);statPage=6;previewPointer=new V(315,212);}
+            if(i==108){Page(2);previewPointer=new V(300,127);}
+            if(i==109){SetLanguage("en");Page(3);statPage=6;previewPointer=new V(315,177);}
+            if(i==110){screen="camp";title=true;previewPointer=null;}
             if(i==102){screen="camp";title=false;talk=-1;profile.active=null;view=new V(80,62);notice=0;honorQueue.Clear();honorUntil=0;}
             if(i==83){CloseGuide();SetLanguage("zh");}
             if(i==74){SetLanguage("en");previewPointer=new V(130,125);}
@@ -168,6 +182,14 @@ public partial class Crossing
                 full.SavePng("res://.gpt-test/snap27.png");continue;
             }
             preview.Resize(800,450); preview.SavePng("res://.gpt-test/snap" + i + ".png");
+            if(OS.GetCmdlineUserArgs().Contains("type-audit")){
+                string lang=opt.locale;double until=notice;
+                SetLanguage(lang=="en"?"zh":"en");notice=until;QueueRedraw();
+                await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                using var other=GetViewport().GetTexture().GetImage();
+                other.Resize(800,450);other.SavePng($"res://.gpt-test/alt{i}.png");
+                SetLanguage(lang);notice=until;
+            }
         }
         GetTree().Quit();
     }
@@ -395,7 +417,7 @@ public partial class Crossing
             for(int j=0;j<50;j++)Walk(.016f);
             if(screen!="play"||passage>0)throw new Exception("gate transfer");
             GD.Print("CAMP WALK TRAINING GATE PASS");
-            CheckTides();CheckReview();CheckBuilds();CheckArmory();CheckRewards();CheckStats();CheckFoundry();CheckGuide();CheckStrategy();CheckRefugeGrowth();CheckTrialDuel();
+            CheckTides();CheckReview();CheckBuilds();CheckArmory();CheckRewards();CheckStats();CheckFoundry();CheckGuide();CheckStrategy();CheckRefugeGrowth();CheckTrialDuel();CheckRuleEngine();CheckRuleEngineRules();CheckSkillBlocks();CheckTalents();CheckContent();
             if (victories == 0) throw new Exception("no route completed"); GD.Print("CROSSING PASS"); GetTree().Quit();
         }
         catch (Exception e) { GD.PrintErr(e); GetTree().Quit(1); }

@@ -1,6 +1,6 @@
 # 《天隙》第一章 · 荒村过闸
 
-Godot 4.7.2 .NET，默认入口 Chapter/Crossing.tscn。F5 运行，方向键或 WASD 选项，F 出发或继续，M 静音。Esc 可查看装备、存档返回或放弃。仅用游戏窗口正常退出或暂停保存，强制终止可能回到上一记录。
+Godot 4.8 .NET，默认入口 Chapter/Crossing.tscn。F5 运行，方向键或 WASD 选项，F 出发或继续，M 静音。Esc 可查看装备、存档返回或放弃。仅用游戏窗口正常退出或暂停保存，强制终止可能回到上一记录。
 
 WASD 移动，鼠标瞄准，长按左键攻击，右键武器技，Q 火球，升级获得第二技能后用 E。空格闪避，R 满槽爆发，F 操作，Tab 开关地图并暂停战斗，方向键选择地点，F 标记或取消。营地、升级、换装、交易、结算均可用 F 或左键确认，也保留右键点击选项。走近设施后，左键点设施、名称或提示条，与按交互键相同。左键点空地或敌人仍攻击。可在设置切换语言。战斗中右键仍是武器技。悬停下方技能图标可查看详情，遮罩代表冷却或充能进度。
 
@@ -8,7 +8,7 @@ WASD 移动，鼠标瞄准，长按左键攻击，右键武器技，Q 火球，�
 
 营地点击试剑桩进入练功房：使用当前角色与远征中的装备、技能、冷却和移动，打三个固定耐久 300 的木桩，击破后重铸。右上方统计总伤害、命中、暴击、单击最高和每秒伤害。木桩不还手，不刷怪，不获得经验、旧币或灯芯，不写入存档。Esc 或点击营门回到营地原位，进行中的远征不受影响。
 
-本章使用 GameRoot、CharacterEntity 及组件、SkillRegistry、CooldownService 和章节战斗规则，存档 user://crossing1。参阅 [配置和扩展](../Data/Crossing/README.md)。旧主场景、测试和数据保留。自动测试参数为 --headless --path . -- crossing-test；预览参数为 -- crossing-preview。测试使用独立存档。脚本试玩使用自动瞄准与闪避，仅覆盖部分路线。
+本章使用 GameRoot、CharacterEntity 及组件、SkillRegistry、CooldownService 和章节战斗规则，存档 user://crossing1。参阅 [配置和扩展](../Data/Crossing/README.md)。旧原型的场景、测试和数据已移入仓库根 `Deprecated/`；脚本按职责分在 `Chapter/Crossing/` 的 Core、Combat、Progression、Data、Interface 目录。自动测试参数为 --headless --path . -- crossing-test；预览参数为 -- crossing-preview。测试使用独立存档。脚本试玩使用自动瞄准与闪避，仅覆盖部分路线。
 
 ## 资产记录
 

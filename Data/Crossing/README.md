@@ -1,6 +1,12 @@
 # 《天隙》第一章配置和扩展
 
-Godot .NET 4.7.2，F5 进入 Chapter/Crossing.tscn。改好 JSON 后重新启动场景。PNG 和 .tres 先等编辑器导入完成。导出时将 Data/Crossing/*.json 包含在非资源文件过滤器里，并包含动态加载的图片、技能资源和翻译。
+## 第一章伤害类型（第一阶段）
+
+skills.json 的 Form 只定义施放方式。伤害技能必填 Damage，可用 physical（物理）、ember（火焰）、frost（冰霜）、shock（闪电）、riftbite（隙蚀）、poison（毒素）、soul（灵魂）。heal 与 speed 不填。弹体、星陨和跟随区域在施放时保存类型，改变类型不会改变技能本身的控场与弹道。
+
+非物理类型在 balance.json 成对配置 _power 和 _resist。保留旧词缀键和存档编号。毒素和灵魂目前只注册基础伤害、抗性与面板，无正式掉落、状态或敌招。下方旧五行表对应目标条件及招式减伤，与伤害类型分开。
+
+Godot .NET 4.8，F5 进入 Chapter/Crossing.tscn。改好 JSON 后重新启动场景。PNG 和 .tres 先等编辑器导入完成。导出时将 Data/Crossing/*.json 包含在非资源文件过滤器里，并包含动态加载的图片、技能资源和翻译。
 
 ## 常用改法
 
@@ -72,9 +78,18 @@ items.json 中的装备是基础件，补给箱（补给站点）开启时按远
 
 中文是源文本。界面调用 L，动态文本用 {0}、{1} 等占位符。配置 Name、Description 和技能资源中的显示文本也要有对应译文。复制 [英文 PO](../Localization/crossing.en.po)，修改文件名、Language 头和 msgstr，保留 msgid、占位符及格式。加入 Godot 项目设置的国际化翻译列表，设置页自动枚举已注册语言。缺失译文回退中文。切换语言写入 user://crossing_settings.json，不改变远征存档。
 
+译文同步工具（`Scripts/Content/ContentTools.cs`）：
+
+```text
+godot --headless --path . res://Chapter/Crossing.tscn -- crossing-l10n
+godot --headless --path . res://Chapter/Crossing.tscn -- crossing-l10n --write
+```
+
+不带参数只核对并以 1 退出表示有问题，带 `--write` 把缺失的源文本追加到译文文件末尾，译文留空。核对范围：代码里的 `L` 与 `Tr` 字面量、场景文件里的界面文字、`actors`/`perks`/`items` 的 Name 与 Description、`sites`/`weapons`/`gear` 的 Name，以及技能资源的 SkillName 与 Description。带 English、Hint 字段的配置和 `Word(zh, en)` 不经过译文文件，不在核对范围内。新增或修改中文后运行一次 `--write`，再补 msgstr；`crossing-test` 会在有源文本缺少条目时失败。
+
 ## 运行路径和验证
 
-[入口](../../Chapter/Crossing.cs)负责场景生命周期。[运行时适配](../../Chapter/Crossing.Runtime.cs)连接 CharacterEntity 与存档。[配置加载](../../Scripts/Customization/CrossingCatalog.cs)复用 JsonConfigLoader 和 SkillRegistry。Scripts/Scenes/Crossing*.cs 分担输入、状态、遭遇和战斗。Scripts/UI/CrossingViews.cs 绘制视图。Chapter 下的 Visual、Extras、Details 仍保留第一章专用展示及事件。
+[入口](../../Chapter/Crossing/Core/Crossing.cs)负责场景生命周期。[运行时适配](../../Chapter/Crossing/Core/Crossing.Runtime.cs)连接 CharacterEntity 与存档。[配置加载](../../Chapter/Crossing/Data/CrossingCatalog.cs)复用 JsonConfigLoader 和 SkillRegistry。`Chapter/Crossing/` 下是同一个 `partial class Crossing` 的分部文件：Core 放入口、运行时、状态类型、存档、输入、地图与导航，Combat 放遭遇、伤害、技能积木、规则与数值，Progression 放构筑、装备、天赋、铸炼、训练与营地，Data 放数值表与目录加载，Interface 放视图、引导与排版。Chapter 下的 Visual、Extras、Details 仍保留第一章专用展示及事件。
 
 使用 Godot .NET 控制台运行：
 
@@ -88,7 +103,7 @@ godot --path . -- crossing-preview
 
 ## 第一章地图编辑
 
-用 Godot 打开 [CrossingMap.tscn](../../Chapter/CrossingMap.tscn)，从场景树选择对应 TileMapLayer 直接绘制。画布 48×36，每格 32 像素。共用 [CrossingTiles.tres](../../Chapter/CrossingTiles.tres)。地图生成脚本用于重建初始布局，运行会覆盖手工调整，普通编辑无需运行。
+用 Godot 打开 [CrossingMap.tscn](../../Chapter/Crossing/Core/CrossingMap.tscn)，从场景树选择对应 TileMapLayer 直接绘制。画布 48×36，每格 32 像素。共用 [CrossingTiles.tres](../../Chapter/CrossingTiles.tres)。地图生成脚本用于重建初始布局，运行会覆盖手工调整，普通编辑无需运行。
 
 - Ground 和 Road 是底色、道路和标线，不阻挡。Walls 是墙体和边界，Props 是固定障碍，Clutter 是可打碎的杂物。后三层使用 TileSet 物理层 0 的碰撞多边形，保持同格仅一层实体。64 像素的物件图可跨格显示，碰撞以脚下占地为准。
 - Clutter 受击后移除，记录到本局 broken，重载同局保持已破坏状态。另有按种子散布的可击碎小杂物，可穿行。任务交互位置由 sites.json 决定，预留随机偏移与角色通道。
@@ -173,3 +188,323 @@ TerrainInk.png 是四象限 AI 材质原件，左上苔地、右上沥青、左�
 - ScoutPack 控制探索批量，WavePack 与 WaveLimit 分别控制两潮基础批量和在场上限。骨雨后骨鸣锁定释放瞬间的玩家位置，BoneEchoDelay 为预警秒数，BoneEchoPower 为基础伤害。站在圈外可让百骸破势 0.72 秒，圈内免伤不触发破势。
 - 全屏震动只改变战斗世界的绘制偏移。地图和演员使用相同的整数偏移，交互坐标与 HUD 不变。轻震和强震共享 0.24 秒触发间隔。
 - 专项测试见 Scripts/Test/CrossingGrowthTests.cs，场景预览 95 至 105 覆盖商摊、照骨镜、成就、五行、合成、骨鸣、营地与设置。
+
+# 配置字段参考
+
+本节逐文件列出字段、类型、含义与取值限制，依据为各 JSON 的当前内容、`Chapter/Crossing/Data/CrossingCatalog.cs` 与 `Chapter/Crossing/Data/CrossingBalance.cs` 的加载与校验代码，以及上文已有说明。含义无法从代码或说明核实的字段标为"待确认"。名称对照见[术语表](../../Game_Design/00_总纲/术语表.md)。
+
+通用约定：除 `gear.json`、`balance.json` 和 `dialogue.json` 外，各文件都是对象数组。带 `Index` 的文件按 `Index` 排序后加载，`Index` 必须从 0 起连续；`Id` 在文件内唯一且不能为空。`Icon` 类字段是 `Chapter/marks.png` 的图标序号。
+
+## actors.json
+
+必须恰好 8 条。`Index` 0 和 1 为可选角色，2 至 7 为敌人。
+
+| 字段 | 类型 | 含义 | 取值或限制 |
+| --- | --- | --- | --- |
+| Index | 整数 | 存档中的位置 | 0 至 7 连续，已发布的编号保持稳定 |
+| Id | 字符串 | 内容引用名 | 非空，文件内唯一 |
+| Name | 字符串 | 显示名称 | 非空 |
+| Description | 字符串 | 角色一句话说明，营地对话直接显示 | 角色条目使用 |
+| Sheet | 字符串 | 角色或敌人的图集路径 | 非空，`res://` 路径 |
+| Role | 字符串 | 敌人的角色类别 | 空、`fodder`、`skill`、`elite`、`boss` 之一 |
+| Stats.hp | 数值 | 生命 | 大于 0 |
+| Stats.speed | 数值 | 移动速度，世界单位每秒 | 大于 0 |
+| Stats.damage | 数值 | 攻击伤害 | 敌人不小于 0 |
+| XpReward | 整数 | 击杀时给予的经验 | 敌人条目使用 |
+| Wind | 数值 | 攻击前摇秒数 | 敌人必须大于 0 |
+| Reach | 数值 | 攻击距离 | 敌人条目使用 |
+| Interval | 数值 | 攻击间隔秒数 | 敌人必须大于 0 |
+| Abilities | 字符串数组 | 角色可用的术法 Id | 角色必填且不能为空；第一项为主技，必须是 `skills.json` 中的 Id |
+| Talent | 字符串 | 角色天赋规则 Id | 两名角色必填，必须是 `Data/Content/rules/talents.json` 中的规则 Id |
+
+## weapons.json
+
+`Index` 从 0 起连续，数量不少于 6，新增兵器按末尾追加。
+
+| 字段 | 类型 | 含义 | 取值或限制 |
+| --- | --- | --- | --- |
+| Index | 整数 | 存档中的兵器位置 | 从 0 起连续，数量不少于 6 |
+| Id | 字符串 | 兵器引用名，合成技与试炼构筑引用它 | 非空，唯一 |
+| Name | 字符串 | 显示名称，当前格式为"兵器名 / 招式名" | 非空 |
+| Description / English | 字符串 | 中文与英文说明 | 显示用 |
+| Icon / SpecialIcon | 整数 | 普攻与武器技的图标序号 | 0 至 31 |
+| Glyph | 整数 | 兵器在兵器栏中的图标序号 | 0 至 5 |
+| Damage | 数值 | 普攻基础伤害 | 大于 0 |
+| Interval | 数值 | 普攻间隔秒数 | 大于 0 |
+| SpecialDamage | 数值 | 武器技伤害 | 大于 0 |
+| SpecialCooldown | 数值 | 武器技冷却秒数 | 大于 0 |
+| Speed | 数值 | 弹体速度，世界单位每秒 | 大于 0 |
+| Technique | 数值 | 每把兵器专属的招式系数，按 `Mode` 解释：短剑为三连后剑气增伤，步枪为重弹命中裂纹增伤，长枪为枪尖命中增伤，散射铳为同敌第三丸起增伤，重锤为额外破势秒数，弩为每贯穿一敌增伤 | 不小于 0 |
+| Mode | 字符串 | 普攻行为 | `gun`、`thrust`、`sweep`、`slash` 之一 |
+| Reach | 数值 | 近战作用距离 | 非 `gun` 必须大于 0 |
+| Shots / SpecialShots | 整数 | 普攻与武器技的弹数 | 1 至 32 |
+| Arc | 数值 | 多弹道之间的夹角，弧度 | 不小于 0 |
+| Pierce | 布尔 | 弹体是否贯穿敌人 | 是或否 |
+| Slow | 数值 | 武器技命中后的减速秒数 | 不小于 0 |
+| Life / SpecialLife | 数值 | 普攻与武器技弹体的存活秒数 | 大于 0 |
+
+## skills.json
+
+每条对应 `SkillRegistry` 中一个已注册的技能。冷却、灵力消耗、投射物数量、治疗量、加速比例和持续时间以该技能的 `SkillData` 资源为准，本文件只覆盖本章的形态、图标、伤害、范围和弹速。
+
+| 字段 | 类型 | 含义 | 取值或限制 |
+| --- | --- | --- | --- |
+| Id | 字符串 | 技能资源 Id | 非空，唯一，必须在 `SkillRegistry` 中注册 |
+| Icon | 整数 | 术法图标序号 | 0 至 31 |
+| Form | 字符串 | 施放方式 | `projectile`、`area`、`speed`、`heal`、`frost`、`arc`、`rain` 之一 |
+| Damage | 字符串 | 伤害类型 | `physical`、`ember`、`frost`、`shock`、`riftbite`、`poison`、`soul` 之一；`heal` 与 `speed` 不填 |
+| Spread | 数值 | 弹体之间的夹角，弧度 | `projectile` 使用，不小于 0 |
+| Power | 数值 | 基础威力 | 伤害技能使用 |
+| Radius | 数值 | 作用范围半径 | `projectile`、`area`、`arc`、`frost`、`rain` 必须大于 0 |
+| Speed | 数值 | 弹速，世界单位每秒 | `projectile` 必须大于 0 |
+| Cue | 整数 | 施放音效编号 | 0 至 11 |
+| Targets | 整数 | 雷击的目标数 | `arc` 必须大于 0 |
+| Duration | 数值 | 减速持续秒数 | `frost` 必须大于 0 |
+| Waves | 整数 | 落下的轮数 | `rain` 取 1 至 20 |
+| Delay | 数值 | 第一轮落下前的延迟秒数 | `rain` 使用，不小于 0 |
+| Interval | 数值 | 轮次之间的间隔秒数 | `rain` 必须大于 0 |
+| Range | 数值 | 瞄准落点的最远距离 | `rain` 必须大于 0 |
+
+## perks.json
+
+`Index` 0 至 15 为原有强化，`Index` 16 起必须是关联术法的主动强化。数量不少于 16。
+
+| 字段 | 类型 | 含义 | 取值或限制 |
+| --- | --- | --- | --- |
+| Index | 整数 | 存档中的强化位置 | 从 0 起连续，数量不少于 16 |
+| Id | 字符串 | 强化引用名，基础件的 `Requires`、试炼构筑的 `Talent` 引用它 | 非空，唯一 |
+| Name | 字符串 | 显示名称 | 非空 |
+| Description | 字符串 | 说明文本 | 数值改动后同步更新 |
+| Icon | 整数 | 图标序号 | 0 至 31 |
+| Value | 数值 | 强化数值，按各项强化自身的逻辑解释 | 纯开关或主动术法为 0 |
+| Skill | 字符串 | 关联的术法 Id | `Index` 16 起必填，必须是 `skills.json` 中的 Id |
+| Repeatable | 布尔 | 是否可以重复获得 | 是或否 |
+
+## items.json
+
+必须恰好 6 条，`Index` 0 至 5。至少要有一件既不需要工坊也没有前置强化的装备。
+
+| 字段 | 类型 | 含义 | 取值或限制 |
+| --- | --- | --- | --- |
+| Index | 整数 | 存档中的基础件位置 | 0 至 5 连续 |
+| Id | 字符串 | 装备引用名 | 非空，唯一 |
+| Icon | 整数 | 图标序号 | 0 至 31 |
+| Name | 字符串 | 显示名称 | 非空 |
+| Description | 字符串 | 说明文本 | 显示用 |
+| Slot | 整数 | 穿戴位置 | 0 防具、1 足具、2 饰物 |
+| Value | 数值 | 效果数值，按 `Effect` 解释 | 不小于 0 |
+| Effect | 字符串 | 生效方式 | `rapid_guard`、`first_guard`、`move_bonus`、`dash_speed`、`extra_chain`、`fire_seconds` 之一，含义见上文"增加一件装备" |
+| NeedsForge | 布尔 | 是否需要营地修好工坊后才进入补给池 | 可省略，默认否 |
+| Requires | 字符串 | 需要持有的强化 Id | 可省略；填写时必须是 `perks.json` 中的 Id |
+
+## gear.json
+
+顶层对象，含 `Qualities` 与 `Affixes` 两个数组。
+
+| 字段 | 类型 | 含义 | 取值或限制 |
+| --- | --- | --- | --- |
+| Qualities[].Id | 字符串 | 品质引用名 | 非空，唯一 |
+| Qualities[].Name | 字符串 | 品质显示名 | 非空 |
+| Qualities[].Weight | 整数 | 品质的抽取权重 | 不小于 0，总和大于 0 |
+| Qualities[].Affixes | 整数 | 该品质的词缀条数 | 不小于 0；每个槽位的可用词缀数必须不少于最高档的条数 |
+| Qualities[].Lo / Hi | 数值 | 词缀数值在 Min 到 Max 之间的落点范围 | 0 至 1，Lo 不大于 Hi |
+| Affixes[].Id | 字符串 | 词缀引用名 | 非空，唯一 |
+| Affixes[].Name | 字符串 | 词缀显示名 | 非空 |
+| Affixes[].Stat | 字符串 | 词缀修改的属性 Id | 必须是 `balance.json` 的 `Stats` 中的 Id，或 `max_hp` |
+| Affixes[].Min / Max | 数值 | 词缀数值范围 | 不小于 0，Min 不大于 Max |
+| Affixes[].Slots | 整数数组 | 只出现在哪些槽位 | 可省略或为空，表示任意槽位；取值 0 至 2 |
+
+## loot.json
+
+数组。必须包含 Id 为 `coin` 的一条，击杀与破坏杂物的权重总和都要大于 0。
+
+| 字段 | 类型 | 含义 | 取值或限制 |
+| --- | --- | --- | --- |
+| Id | 字符串 | 掉落引用名 | 非空，唯一；`coin` 必须存在 |
+| Icon | 整数 | 地面掉落的图标序号 | 0 至 31 |
+| Weight | 整数 | 击杀后掉落的相对权重 | 不小于 0 |
+| PropWeight | 整数 | 破坏杂物后掉落的相对权重 | 不小于 0 |
+| Heal | 整数 | 拾取时恢复的生命 | 不小于 0；满血时整件折为旧币 |
+| Mana | 整数 | 拾取时恢复的灵力 | 不小于 0；满灵力时整件折为旧币 |
+| Coins | 整数 | 拾取时获得的旧币 | 不小于 0 |
+| Charge | 整数 | 拾取时获得的源质 | 不小于 0 |
+
+## resonances.json
+
+必须恰好 3 条，`Index` 0 至 2，`Id` 依次为 `kindle`、`fork`、`riposte`。
+
+| 字段 | 类型 | 含义 | 取值或限制 |
+| --- | --- | --- | --- |
+| Index | 整数 | 存档中的联动位置 | 0 至 2 连续 |
+| Id | 字符串 | 联动引用名 | 固定为 `kindle` 踏焰、`fork` 回雷、`riposte` 刃阵 |
+| Name / English | 字符串 | 中文与英文名称 | 非空 |
+| First / Second | 整数 | 两项前置强化的 `Index` | 0 至强化总数减 1，两者不能相同 |
+| Damage | 数值 | 联动效果的基础伤害 | 大于 0 |
+| Radius | 数值 | 联动效果的作用半径 | 大于 0 |
+| Hits | 整数 | 次数或目标数：回雷为目标数，刃阵为环斩次数 | 可省略，默认 1，不小于 1 |
+| Period | 数值 | 刃阵两次环斩的间隔秒数 | 刃阵必须大于 0 |
+| Description | 字符串 | 中文说明，可用 `{hits}` 占位 | 显示用 |
+| Hint | 字符串 | 英文提示，可用 `{hits}` 占位 | 显示用 |
+
+## sites.json
+
+必须恰好 10 条，`Index` 0 至 9。代码按 `Index` 读取地点职能，不能调换顺序。
+
+| 字段 | 类型 | 含义 | 取值或限制 |
+| --- | --- | --- | --- |
+| Index | 整数 | 地点职能的位置：0 断桥、1 车道、2 古庙为供电点，3 总闸，4 和 5 补给，6 药棚，7 商摊，8 照骨镜，9 剑炉 | 0 至 9 连续 |
+| Id | 字符串 | 地点引用名 | 非空，唯一 |
+| Name | 字符串 | 地点显示名 | 非空 |
+| X / Y | 数值 | 地点的世界坐标 | X 取 64 至 1472，Y 取 145 至 1049；远征开始时 `Index` 4 至 9 的位置按种子随机偏移 |
+| Icon | 整数 | 地点物件图标序号 | 8 至 15 |
+
+## dialogue.json
+
+二维字符串数组，当前 6 组。每组内中文与英文交替排列，偶数位为中文，奇数位为对应英文。营地中反复与同一人交谈时按组轮换显示。
+
+| 字段 | 类型 | 含义 | 取值或限制 |
+| --- | --- | --- | --- |
+| 数组下标 | 整数 | 营地人物序号：0 系绳人，1 铁匠，2 藏架人，3 商人，4 守镜人，5 剑师 | 0 至 5 |
+| 元素 | 字符串 | 对白的一行，中文与英文成对出现 | 每组行数为偶数 |
+
+## balance.json
+
+顶层对象，按系统分组。难度 `Tides` 不在本文件，见 `Chapter/Crossing/Combat/Crossing.Difficulty.cs`。
+
+| 键 | 所属系统 | 含义 |
+| --- | --- | --- |
+| TemperCost | 兵器制造 | 兵器升锻与满锻后改铸一次的旧币费用 |
+| TemperPaths | 兵器制造 | 淬火路线数组，每项含 `Id`、`Name`、`English` 与每层附加的 `Bonus`（键为属性 Id） |
+| ForgeCosts | 兵器制造 | 升锻每级的旧币费用，数组长度决定锻造等级上限 |
+| ForgeGain | 兵器制造 | 每级锻造提升的兵器威力比例 |
+| QualityGain | 兵器制造 | 每提高一档品质提升的兵器威力比例 |
+| FusionCost | 兵器制造 | 兵器合成一次的旧币费用 |
+| Traits | 兵器制造 | 兵器词缀池，每项含属性 Id `Stat` 与倍数 `Scale` |
+| TraitBase / TraitStep | 兵器制造 | 兵器词缀数值等于（TraitBase + 品质序号 × TraitStep）× Scale |
+| PolishCost | 兵器制造 | 磨砺一次的旧币费用 |
+| PolishStep | 兵器制造 | 每次磨砺推进词缀取值范围的比例，0 到 1 |
+| EtchCost | 兵器制造 | 换纹一次的旧币费用 |
+| EtchRoll | 兵器制造 | 换纹后新值落在可取范围中的位置，0 到 1 |
+| SalvageBase / SalvageStep | 兵器制造 | 拆解返还的旧币等于 SalvageBase 加品质序号乘 SalvageStep |
+| SkillMax | 术法分支与专精 | 术法可以升到的最高等级 |
+| RankPower / RankHaste / RankCooldown | 术法分支与专精 | 每超过一级线性累计的威力比例、加速效果与冷却缩短 |
+| BranchRank | 术法分支与专精 | 解锁分支所需的术法等级 |
+| AwakenRank | 术法分支与专精 | 解锁专精所需的术法等级，必须高于 BranchRank |
+| RespecCost | 术法分支与专精 | 改选分支或专精的旧币费用，练功房免费 |
+| FlowCost / FlowCooldown | 术法分支与专精 | 分支选项中降低灵耗与缩短冷却的比例，0 到 1 |
+| AwakenCharge | 术法分支与专精 | 专精在成功施法时增加的源质 |
+| AwakenRoll | 术法分支与专精 | 专精改为回退时，返还的闪避充能秒数 |
+| StudyCap | 术法分支与专精 | 一局内术法共享技能点的上限 |
+| ShapeShots | 术法形态 | 分焰分支增加的弹数 |
+| ShapeWaves | 术法形态 | 星瀑分支增加的轮次 |
+| ShapeTargets | 术法形态 | 引雷分支增加的目标数 |
+| ShapeDuration | 术法形态 | 长风与凝霜分支增加的持续秒数 |
+| ShapePower | 术法形态 | 续灯分支提高的治疗量比例 |
+| ShapeArea | 术法形态 | 环刃分支扩大的范围比例 |
+| RepeatBlast | 术法形态 | 弹体类术法在同次施法中重叠命中时的伤害倍率，0 到 1 |
+| AutoHealAt | 自动副技 | 治疗类副技触发时的生命比例上限，0 到 1 |
+| AutoRange | 自动副技 | 副技自动施放时使用的默认范围半径 |
+| PointsPerLevel | 修行 | 每次发放修行点时的点数 |
+| PathLevels | 修行 | 分批发放修行点的等级列表，各项互不相同，取 2 至 8 |
+| PathCap | 修行 | 每条修行路线的投入次数上限 |
+| Paths | 修行 | 修行路线数组，每项含 `Id`、`Name`、`English` 与每次投入的 `Bonus` |
+| ArmorScale | 防御与护盾 | 近战与冲锋减伤公式的常数：铁衣 ÷（ArmorScale + 铁衣） |
+| ReductionCap | 防御与护盾 | 各类条件减伤相乘后的总减伤上限，0 到 1 之间 |
+| BarrierDelay | 防御与护盾 | 无伤多少秒后灯盾开始恢复 |
+| BarrierRate | 防御与护盾 | 灯盾每秒恢复的速度 |
+| RollTime | 防御与护盾 | 闪避的充能时间，秒 |
+| DrainLimit | 防御与护盾 | 汲生每秒可回复的生命额度 |
+| ExecuteAt | 防御与护盾 | 斩决生效的敌人生命比例阈值，0 到 1 |
+| ScoutPack | 炮灰与刷怪 | 探索期每批增援的数量 |
+| WavePack | 炮灰与刷怪 | 两波怪潮各自的基础批量，长度为 2 |
+| WaveLimit | 炮灰与刷怪 | 两波怪潮各自的在场上限，长度为 2 |
+| WaveHeal | 炮灰与刷怪 | 每波怪潮结束后恢复的生命 |
+| FodderSeconds / FodderMin / FodderMax | 炮灰与刷怪 | 上文描述为炮灰生命随玩家近期输出浮动的统计窗口与上下限。当前代码只在 `CrossingBalance.Validate` 中校验，战斗逻辑未读取，现行炮灰生命固定。实际是否启用：待确认 |
+| EnvironmentCoin | 环境击杀奖励 | 每次借闸门或火带击杀获得的旧币 |
+| EnvironmentCharge | 环境击杀奖励 | 每次借势击杀获得的源质 |
+| RouteWindow | 环境击杀奖励 | 借势连杀的续接秒数 |
+| BonusKills | 环境击杀奖励 | 每累计多少次借势击杀追加一笔旧币 |
+| EnvironmentBonus | 环境击杀奖励 | 每满 BonusKills 追加的旧币 |
+| BossFinalAt | 首领百骸 | 百骸进入末段时的生命比例，大于 0 且小于 0.5 |
+| BossLastTempo | 首领百骸 | 末段的出招间隔秒数 |
+| BossPressure | 首领百骸 | 首领场内除落闸以外的敌方伤害倍率 |
+| CrossWarning | 首领百骸 | 截江预警的秒数 |
+| CrossSafeHalf | 首领百骸 | 截江安全横道的半宽，30 至 65 |
+| CrossDamage | 首领百骸 | 截江的伤害 |
+| BoneEchoDelay / BoneEchoPower | 首领百骸 | 骨鸣的预警秒数与基础伤害 |
+| BoneGuard | 首领百骸 | 百骸骨甲的减伤比例，破甲按比例抵消 |
+| FirstGuard | 首领百骸 | 百骸第一阶段蓄力期间的减伤比例，破甲按比例抵消 |
+| FractureBonus | 首领百骸 | 裂纹期间破甲带来的额外增伤系数 |
+| GateHeal | 首领百骸 | 进入首领场时恢复的生命 |
+| ReactionDelay | 首领百骸 | 生成新预警时假定的玩家反应秒数，用于检验预警能否步行避开，0 到 1 |
+| ShopPrices | 难度与商店 | 商摊八种商品的价格，顺序为药汤、灵茶、源晶、行囊、风符、燕羽、玄甲符、灵墨，长度为 8，不得重排 |
+| ShopRefresh | 难度与商店 | 商摊换货的旧币费用 |
+| GazeSteps | 照骨镜注视 | 三条注视路线每层的 `Power` 收益与 `Cost` 代价，顺序为赤瞳、听潮、石心；石心按护盾点数，其余按百分数 |
+| GazeCap | 照骨镜注视 | 每条注视路线的层数上限，1 至 5 |
+| Combos | 强化与联动 | 六个兵器合成技，字段见下方说明 |
+| ComboCost | 强化与联动 | 合成技强化版额外消耗的灵力，0 到 100 |
+| ScatterRefund | 强化与联动 | 坠星命中后缩短的闪避充能秒数，必须小于 RollTime |
+| EmberSeconds / EmberRadius | 强化与联动 | 余火印在闪避起点留下火带的秒数与半径 |
+| TwinAngle / TwinDamage | 强化与联动 | 双鸣印追加两枚穿透弹的夹角与伤害比例 |
+| ThunderTargets / ThunderRadius / ThunderDamage | 强化与联动 | 惊蛰印与引雷符的雷击目标数、半径与伤害 |
+| SealGuard | 强化与联动 | 折锋、烬衣、定岳三枚印的减伤比例，0 到 1 |
+| RootHeal | 强化与联动 | 复苏印在受伤后避战回血的生命 |
+| TideDash | 强化与联动 | 回潮印在完美闪避或避开截江后缩短的闪避充能秒数 |
+| CounterWard | 强化与联动 | 近战携带刃阵联动时，完美闪避后返刃命中回复的灯盾点数 |
+| PoisonTicks / PoisonInterval | 毒素与流血 | 每层毒素的跳数与间隔秒数 |
+| PoisonLimit | 毒素与流血 | 同一敌人身上的毒素层数上限，1 至 10 |
+| BloodSpeed | 毒素与流血 | 流血时毒发速度的倍率，1 至 5 |
+| BowPoison / BladePoison | 毒素与流血 | 弩与旋风斩附加的毒伤比例 |
+| BleedTicks | 毒素与流血 | 流血的跳数，间隔与毒素相同 |
+| PoisonMain / PoisonSplash | 毒素与流血 | 毒爆对本体与邻近敌人的伤害比例 |
+| PoisonRadius | 毒素与流血 | 毒爆的作用半径 |
+| BlastTargets | 毒素与流血 | 毒爆影响的邻近敌人数量上限 |
+| Legacy | 传承 | 三项传承数组，每项含 `Id`（固定为 `salvage`、`scribe`、`scout`）、`Name`、`English`、`Cost`（灯芯费用）与 `Value` |
+| Stats | 属性与分组 | 全部属性的数组，每项含 `Id`、`Name`、`English`、`Base` 初值、`Cap` 上限、`Flat`（是否按数值显示）、`Hint` 中文说明与 `Info` 英文说明 |
+| StatGroups | 属性与分组 | 属性面板的分组数组，每项含 `Name`、`English` 与组内属性 `Keys`；所有分组合起来必须恰好覆盖全部属性 |
+| Trials | 其他 | 练功房的六套试炼构筑，字段见下方说明 |
+| LevelDamage | 其他 | 每升一级增加的全局伤害比例 |
+| StaggerSeconds | 其他 | 打断蓄力或冲锋造成的破势持续秒数 |
+| StaggerBonus | 其他 | 对破势目标的增伤比例 |
+| HeavyReduction | 其他 | 铁甲尸将蓄力期间的减伤比例，破甲可抵消，0 到 1 |
+| Finisher | 其他 | 近战第三击的伤害倍率 |
+| MarkSeconds | 其他 | 裂纹与三击标记的持续秒数 |
+| ReactionWindow | 其他 | 打断后接手动霜环时延长的破势秒数 |
+| BloomGain | 其他 | 踏焰命中三击标记时的额外伤害倍率 |
+| ThawDelay | 其他 | 迟缓与破势并存时延长破势的判定间隔秒数 |
+| SeedInterval / SeedMana | 其他 | 追伤回灵要求同敌手动三击的最小间隔秒数，以及达成的回灵量 |
+| StrikeDelay / StrikeCharge / CriticalCharge / StrikeMana | 其他 | 手动直击获得源质的最小间隔秒数、普通命中与会心命中的源质，以及同时回复的灵力 |
+| CinderTime | 其他 | 烬印的持续秒数 |
+| CinderBoost | 其他 | 引爆烬印的增伤比例，0 到 1 |
+| CinderRefund | 其他 | 引爆烬印后缩短的闪避充能秒数 |
+| DischargeBoost | 其他 | 雷击命中迟缓目标的增伤比例，0 到 1 |
+| ReactDelay | 其他 | 同一目标两次元素反应之间的最短间隔秒数 |
+| HuntWindow | 其他 | 击杀持灯者后解锁专精的窗口秒数 |
+| RelayRetry | 其他 | 供电点挑战失败后再次尝试的间隔秒数 |
+
+`Combos` 每项的字段：
+
+| 字段 | 类型 | 含义 | 取值或限制 |
+| --- | --- | --- | --- |
+| Weapon | 字符串 | 触发该合成技的兵器 Id | 必须与 `weapons.json` 的六把兵器一一对应 |
+| Name / English | 字符串 | 合成技名称 | 非空 |
+| First / Second | 字符串 | 两个组成术法的 Id | 须为 `skills.json` 中的 Id |
+| StatA / StatB | 字符串 | 强化版所需的词缀属性，满足其一即可 | 属性 Id |
+| Window | 数值 | 施放第一个术后触发第二个术的窗口秒数 | 大于 0 |
+| Cooldown | 数值 | 触发后的冷却秒数 | 大于 0 |
+| Radius | 数值 | 效果半径 | 除回春外必须大于 0 |
+| Value | 数值 | 按合成技解释：焰轮为火带秒数，回雷为目标数（整数），寒锋为减速秒数，坠星为爆炸延迟秒数，镇岳为补盾点数，回春为回复生命 | 大于 0 |
+| Power | 数值 | 基础伤害 | 除焰轮外必须大于 0 |
+
+`Trials` 每项的字段：
+
+| 字段 | 类型 | 含义 | 取值或限制 |
+| --- | --- | --- | --- |
+| Name / Label | 字符串 | 试炼构筑的名称与短标签 | 非空 |
+| Weapon | 字符串 | 使用的兵器 Id | 须在 `weapons.json` 中 |
+| Talent | 字符串 | 预设携带的强化 Id | 须在 `perks.json` 中 |
+| Main / Auto | 字符串 | 主技与副技的术法 Id | 两者不能相同 |
+| Focus | 整数 | 预设的专精序号：0 扩散，1 聚势，2 破甲凝霜，3 三击踏焰 | 0 至 3 |
+| Hero | 整数 | 使用的角色：0 拾荒者，1 旧世猎人 | 0 或 1 |
+| MainMax | 布尔 | 为真时主技满级并获得专精，为假时由副技满级并获得专精 | 是或否 |
+| Path1 / Path2 | 字符串 | 预设投入的两条修行路线 Id | 须在 `Paths` 中，两者不能相同 |

@@ -1,0 +1,73 @@
+{
+  "Rules": [
+    {
+      "Id": "talent_scavenger",
+      "Name": "穿敌追斩",
+      "English": "Pursuit",
+      "Source": { "Type": "talent" },
+      "Lore": "L1",
+      "Chapter": 1,
+      "Triggers": [
+        {
+          "Id": "ready",
+          "On": "on_dash_through_enemy",
+          "Do": [ { "Effect": "mark", "Tag": "pursuit" } ]
+        },
+        {
+          "Id": "strike",
+          "On": "on_hit",
+          "Where": [ { "Check": "manual" }, { "Check": "self_has_mark", "Is": "pursuit" } ],
+          "Do": [ { "Effect": "damage_target", "Power": 8, "ConsumeMark": "pursuit" } ]
+        },
+        {
+          "Id": "strike_burst",
+          "On": "on_hit",
+          "Where": [ { "Check": "manual" }, { "Check": "self_state", "Is": "burst" }, { "Check": "self_has_mark", "Is": "pursuit", "Not": true } ],
+          "Do": [ { "Effect": "damage_target", "Power": 8 } ]
+        },
+        {
+          "Id": "lose_ready",
+          "On": "on_cast",
+          "Where": [ { "Check": "self_has_mark", "Is": "pursuit" }, { "Check": "volley_is", "Is": "pierce" } ],
+          "Do": [ { "Effect": "unmark", "Tag": "pursuit" } ]
+        }
+      ]
+    },
+    {
+      "Id": "talent_hunter",
+      "Name": "连击贯穿",
+      "English": "Piercing Streak",
+      "Source": { "Type": "talent" },
+      "Lore": "L1",
+      "Chapter": 1,
+      "Triggers": [
+        {
+          "Id": "wave",
+          "On": "on_hit",
+          "Where": [ { "Check": "manual" }, { "Check": "weapon_class_is", "Is": "melee" } ],
+          "Count": { "Events": 3, "Window": 3600, "ResetOn": [ "on_cast|volley:pierce", "#pierce_ready", "#pierce_burst" ] },
+          "Do": [ { "Effect": "projectile", "Power": 14, "Speed": 295, "Pierce": true } ]
+        },
+        {
+          "Id": "ready",
+          "On": "on_hit",
+          "Where": [ { "Check": "manual" }, { "Check": "weapon_class_is", "Is": "ranged" }, { "Check": "hit_is", "Is": "volley_first" } ],
+          "Count": { "Events": 3, "Window": 3600, "ResetOn": [ "on_cast|volley:pierce", "#pierce_ready", "#pierce_burst" ] },
+          "Do": [ { "Effect": "mark", "Tag": "pierce_ready" } ]
+        },
+        {
+          "Id": "pierce_ready",
+          "On": "on_cast",
+          "Where": [ { "Check": "self_has_mark", "Is": "pierce_ready" } ],
+          "Do": [ { "Effect": "volley", "Pierce": true }, { "Effect": "unmark", "Tag": "pierce_ready" } ]
+        },
+        {
+          "Id": "pierce_burst",
+          "On": "on_cast",
+          "Where": [ { "Check": "self_state", "Is": "burst" } ],
+          "Do": [ { "Effect": "volley", "Pierce": true } ]
+        }
+      ]
+    }
+  ]
+}

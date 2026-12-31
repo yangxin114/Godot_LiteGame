@@ -4,10 +4,44 @@ using System.Linq;
 using V=Godot.Vector2;
 public partial class Crossing
 {
+    void CheckCombos(){
+        for(int i=0;i<Trials.Length;i++){
+            LoadSample(i);ToggleDuel();
+            var id=EquippedWeapon.Id;var c=ComboFor(id);
+            var m=a.mobs[0];m.hp=m.max=100000;
+            a.aim=V.Up;m.p=a.p+a.aim*(id=="pike"?Reach*.85f:28);
+            var opener=ComboSlot(c.First)?c.First:c.Second;
+            bool secondary=Primary.Id!=opener;
+            if(secondary){a.autoMode=2;PrimeCombo(opener);if(a.comboUntil>0)throw new Exception("paused opener");a.autoMode=0;}
+            if(id=="bow"){Skill(true,m.p);if(a.comboUntil>0)throw new Exception("denied heal primed");a.hp=a.max*.25f;}
+            Skill(secondary,m.p);
+            if(a.comboUntil<=0)throw new Exception("cast not primed "+id);
+            a.beat=2;a.attack=a.special=0;a.rolls=1;a.roll=Rules.RollTime;
+            Attack(id is "rifle" or "hammer" or "bow");
+            for(int f=0;f<30;f++)Projectiles(.016f);
+            if(a.comboHits!=1)throw new Exception("weapon follow-up "+id);
+            if(id=="scatter"&&a.roll!=Rules.RollTime-Rules.ScatterRefund)throw new Exception("scatter dodge");
+            PrimeCombo(opener);
+            if(a.comboUntil!=0)throw new Exception("combo cooldown "+id);
+            a.time+=c.Cooldown+.01f;PrimeCombo(opener);a.time+=c.Window+.01f;ResolveCombo(m,id);
+            if(a.comboHits!=1)throw new Exception("expired combo");
+            var affix=config.Affixes.First(x=>x.Stat==c.StatA);
+            Equip(0,Fixed(1,"fine",(affix.Id,affix.Max)));a.barrierHp=0;
+            a.conserve=false;a.mp=100;PrimeCombo(opener);ResolveCombo(m,"other");
+            if(a.mp!=100||a.comboHits!=1)throw new Exception("wrong weapon");
+            ResolveCombo(m,id);ResolveCombo(m,id);
+            if(a.mp!=100-Rules.ComboCost||a.comboHits!=2)throw new Exception("boost debit "+id);
+            a.mp=0;a.time+=c.Cooldown+.01f;PrimeCombo(opener);ResolveCombo(m,id);
+            if(a.mp!=0||a.comboHits!=3)throw new Exception("no MP fallback "+id);
+            ToggleDuel();
+        }
+        LoadSample(-1);
+        GD.Print("SIX CAST FOLLOWUPS BOOST COST COOLDOWN PASS");
+    }
     void CheckTrialDuel(){
         profile=new Profile();Begin();
         string Snapshot()=>System.Text.Json.JsonSerializer.Serialize(profile,json);
-        var baseline=Snapshot();EnterTraining();
+        var baseline=Snapshot();EnterTraining();CheckCombos();
         foreach(int seed in new[]{1001,1002,1003})for(int i=0;i<Trials.Length;i++){
             LoadSample(i);ToggleDuel();
             for(int y=65;y<=315;y+=25){

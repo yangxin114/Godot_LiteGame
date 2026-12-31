@@ -867,3 +867,150 @@ msgstr "Shock up to five nearby enemies"
 
 msgid "在瞄准处降下三轮星火"
 msgstr "Three strikes at the aimed point"
+
+msgid "主音量"
+msgstr ""
+
+msgid "以自身为中心挥出旋风,伤害周围敌人。"
+msgstr ""
+
+msgid "会心伤害"
+msgstr ""
+
+msgid "全屏"
+msgstr ""
+
+msgid "兵刃威力"
+msgstr ""
+
+msgid "冰霜伤害"
+msgstr ""
+
+msgid "冰霜抗性"
+msgstr ""
+
+msgid "冲震减伤"
+msgstr ""
+
+msgid "出手速度"
+msgstr ""
+
+msgid "分辨率"
+msgstr ""
+
+msgid "同时掷出三个火球,呈扇形飞出。"
+msgstr ""
+
+msgid "回灵"
+msgstr ""
+
+msgid "天 隙"
+msgstr ""
+
+msgid "开始游戏"
+msgstr ""
+
+msgid "截击增伤"
+msgstr ""
+
+msgid "截江减伤"
+msgstr ""
+
+msgid "护心"
+msgstr ""
+
+msgid "控场增伤"
+msgstr ""
+
+msgid "斩决"
+msgstr ""
+
+msgid "毒素伤害"
+msgstr ""
+
+msgid "毒素抗性"
+msgstr ""
+
+msgid "汲取自然之力,立即恢复 30 点生命。"
+msgstr ""
+
+msgid "汲生"
+msgstr ""
+
+msgid "流血"
+msgstr ""
+
+msgid "火带增伤"
+msgstr ""
+
+msgid "火焰伤害"
+msgstr ""
+
+msgid "火焰抗性"
+msgstr ""
+
+msgid "灯火护盾"
+msgstr ""
+
+msgid "灯芯不足"
+msgstr ""
+
+msgid "疾行"
+msgstr ""
+
+msgid "破甲"
+msgstr ""
+
+msgid "箭爆减伤"
+msgstr ""
+
+msgid "聚源"
+msgstr ""
+
+msgid "裂甲增伤"
+msgstr ""
+
+msgid "设 置"
+msgstr ""
+
+msgid "设置"
+msgstr ""
+
+msgid "轻身"
+msgstr ""
+
+msgid "近战减伤"
+msgstr ""
+
+msgid "返回"
+msgstr ""
+
+msgid "追伤回灵"
+msgstr ""
+
+msgid "铁衣"
+msgstr ""
+
+msgid "镇邪"
+msgstr ""
+
+msgid "镇隙"
+msgstr ""
+
+msgid "闪电伤害"
+msgstr ""
+
+msgid "闪电抗性"
+msgstr ""
+
+msgid "闸骨减伤"
+msgstr ""
+
+msgid "隙蚀伤害"
+msgstr ""
+
+msgid "隙蚀抗性"
+msgstr ""
+
+msgid "风灵附体,3 秒内移动速度提升 60%。"
+msgstr ""

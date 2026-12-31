@@ -1,0 +1,544 @@
+{
+  "Stats": [
+    {
+      "Id": "bleed",
+      "Name": "流血",
+      "English": "Bleed",
+      "Base": 0,
+      "Cap": 0.35,
+      "Flat": false,
+      "Group": "兵刃",
+      "Hint": "物理直击附加流血，与中毒共存时加速毒发",
+      "Info": "Physical hits inflict bleeding and accelerate poison"
+    },
+    {
+      "Id": "poison_power",
+      "Name": "毒素伤害",
+      "English": "Poison dmg",
+      "Base": 0,
+      "Cap": 0.4,
+      "Flat": false,
+      "Group": "伤害",
+      "Hint": "提高造成的毒素伤害",
+      "Info": "Increases outgoing Poison damage"
+    },
+    {
+      "Id": "poison_resist",
+      "Name": "毒素抗性",
+      "English": "Poison res",
+      "Base": 0,
+      "Cap": 0.28,
+      "Flat": false,
+      "Group": "抗性",
+      "Hint": "抵御腐胀尸的自爆伤害",
+      "Info": "Resist bloated corpse blasts"
+    },
+    {
+      "Id": "soul_power",
+      "Name": "灵魂伤害",
+      "English": "Soul dmg",
+      "Base": 0,
+      "Cap": 0.4,
+      "Flat": false,
+      "Group": "伤害",
+      "Hint": "提高造成的灵魂伤害",
+      "Info": "Increases outgoing Soul damage"
+    },
+    {
+      "Id": "soul_resist",
+      "Name": "灵魂抗性",
+      "English": "Soul res",
+      "Base": 0,
+      "Cap": 0.28,
+      "Flat": false,
+      "Group": "抗性",
+      "Hint": "减少受到的灵魂伤害",
+      "Info": "Reduces incoming Soul damage"
+    },
+    {
+      "Id": "weapon",
+      "Name": "兵刃威力",
+      "English": "Weapon power",
+      "Base": 0,
+      "Cap": 0.8,
+      "Flat": false,
+      "Group": "兵刃",
+      "Hint": "武器普攻与武器技",
+      "Info": "Normal and special attacks"
+    },
+    {
+      "Id": "skill_power",
+      "Name": "术法威力",
+      "English": "Spell power",
+      "Base": 0,
+      "Cap": 0.9,
+      "Flat": false,
+      "Group": "术法",
+      "Hint": "提高伤害术法基础威力，不增强治疗或火带",
+      "Info": "Spell hits only, not heals or trails"
+    },
+    {
+      "Id": "crit",
+      "Name": "会心率",
+      "English": "Critical rate",
+      "Base": 0.05,
+      "Cap": 0.75,
+      "Flat": false,
+      "Group": "兵刃",
+      "Hint": "直接命中时判定",
+      "Info": "Direct hits only"
+    },
+    {
+      "Id": "crit_power",
+      "Name": "会心伤害",
+      "English": "Critical damage",
+      "Base": 1.5,
+      "Cap": 2.6,
+      "Flat": false,
+      "Group": "兵刃",
+      "Hint": "会心时的总倍率",
+      "Info": "Total crit multiplier"
+    },
+    {
+      "Id": "breach",
+      "Name": "破甲",
+      "English": "Pierce",
+      "Base": 0,
+      "Cap": 0.8,
+      "Flat": false,
+      "Group": "兵刃",
+      "Hint": "穿透尸将蓄力与百骸骨甲，后段裂纹再增伤",
+      "Info": "Pierce windup and bone armor. Boost late fracture hits"
+    },
+    {
+      "Id": "execute",
+      "Name": "斩决",
+      "English": "Finisher",
+      "Base": 0,
+      "Cap": 0.6,
+      "Flat": false,
+      "Group": "对敌",
+      "Hint": "敌人生命低于阈值时增伤",
+      "Info": "Bonus vs low health"
+    },
+    {
+      "Id": "elite",
+      "Name": "镇邪",
+      "English": "Exorcism",
+      "Base": 0,
+      "Cap": 0.55,
+      "Flat": false,
+      "Group": "对敌",
+      "Hint": "对重甲、持灯者及百骸增伤",
+      "Info": "Vs elites, lantern carriers and boss"
+    },
+    {
+      "Id": "speed",
+      "Name": "出手速度",
+      "English": "Attack speed",
+      "Base": 0,
+      "Cap": 1.8,
+      "Flat": false,
+      "Group": "兵刃",
+      "Hint": "缩短普攻间隔",
+      "Info": "Faster basic attacks"
+    },
+    {
+      "Id": "armor",
+      "Name": "铁衣",
+      "English": "Armor",
+      "Base": 0,
+      "Cap": 90,
+      "Flat": true,
+      "Group": "生存",
+      "Hint": "抵御近战与冲锋，收益递减",
+      "Info": "Melee and rush resistance, diminishing returns"
+    },
+    {
+      "Id": "ward",
+      "Name": "护心",
+      "English": "Projectile ward",
+      "Base": 0,
+      "Cap": 0.42,
+      "Flat": false,
+      "Group": "生存",
+      "Hint": "抵御箭矢与骨雨",
+      "Info": "Arrows and bone rain"
+    },
+    {
+      "Id": "rift",
+      "Name": "镇隙",
+      "English": "Rift ward",
+      "Base": 0,
+      "Cap": 0.42,
+      "Flat": false,
+      "Group": "生存",
+      "Hint": "抵御落闸、截江、裂地、骨鸣与自爆",
+      "Info": "Gate, crosscut, rupture, echo and blast"
+    },
+    {
+      "Id": "barrier",
+      "Name": "灯火护盾",
+      "English": "Lantern shield",
+      "Base": 0,
+      "Cap": 22,
+      "Flat": true,
+      "Group": "生存",
+      "Hint": "脱战后充能，先于生命承伤",
+      "Info": "Recharges after avoiding damage"
+    },
+    {
+      "Id": "siphon",
+      "Name": "汲生",
+      "English": "Life drain",
+      "Base": 0,
+      "Cap": 0.06,
+      "Flat": false,
+      "Group": "生存",
+      "Hint": "直接命中按实际伤害回血，每秒有上限",
+      "Info": "Direct damage heals, capped per second"
+    },
+    {
+      "Id": "mana_regen",
+      "Name": "回灵",
+      "English": "Mana / s",
+      "Base": 1,
+      "Cap": 12,
+      "Flat": true,
+      "Group": "术法",
+      "Hint": "每秒自然恢复灵力",
+      "Info": "Passive mana recovery"
+    },
+    {
+      "Id": "charge_gain",
+      "Name": "聚源",
+      "English": "Essence gain",
+      "Base": 0,
+      "Cap": 0.7,
+      "Flat": false,
+      "Group": "术法",
+      "Hint": "提升源质获取",
+      "Info": "Bonus essence gained"
+    },
+    {
+      "Id": "dash_cd",
+      "Name": "轻身",
+      "English": "Dodge recovery",
+      "Base": 0,
+      "Cap": 0.4,
+      "Flat": false,
+      "Group": "身法",
+      "Hint": "缩短闪避充能时间",
+      "Info": "Faster dash recharge"
+    },
+    {
+      "Id": "move",
+      "Name": "疾行",
+      "English": "Move speed",
+      "Base": 0,
+      "Cap": 0.95,
+      "Flat": false,
+      "Group": "身法",
+      "Hint": "提高步行速度",
+      "Info": "Bonus movement speed"
+    },
+    {
+      "Id": "cooldown",
+      "Name": "调息",
+      "English": "Cooldown",
+      "Base": 0,
+      "Cap": 0.5,
+      "Flat": false,
+      "Group": "术法",
+      "Hint": "主动技能冷却缩短",
+      "Info": "Active skills"
+    },
+    {
+      "Id": "mana_cost",
+      "Name": "节灵",
+      "English": "Mana efficiency",
+      "Base": 0,
+      "Cap": 0.6,
+      "Flat": false,
+      "Group": "术法",
+      "Hint": "主动技能消耗降低",
+      "Info": "Active skills"
+    },
+    {
+      "Id": "area",
+      "Name": "扩域",
+      "English": "Area",
+      "Base": 0,
+      "Cap": 0.6,
+      "Flat": false,
+      "Group": "术法",
+      "Hint": "扩大技能半径",
+      "Info": "Skill radius"
+    },
+    {
+      "Id": "heal",
+      "Name": "回春",
+      "English": "Healing",
+      "Base": 0,
+      "Cap": 0.8,
+      "Flat": false,
+      "Group": "生存",
+      "Hint": "强化治疗术及其回盾，不影响汲生和补给",
+      "Info": "Healing spell and its ward only, not drain or supplies"
+    },
+    {
+      "Id": "damage",
+      "Name": "全伤加成",
+      "English": "All damage",
+      "Base": 0,
+      "Cap": 0.8,
+      "Flat": false,
+      "Group": "兵刃",
+      "Hint": "与等级倍率相乘，固定机关伤害除外",
+      "Info": "Multiplies level scaling. Excludes fixed hazards"
+    },
+    {
+      "Id": "metal_edge",
+      "Name": "裂甲增伤",
+      "English": "Sunder",
+      "Base": 0,
+      "Cap": 0.32,
+      "Flat": false,
+      "Group": "对敌",
+      "Hint": "对重甲与首领增伤，打断后 3 秒效果翻倍",
+      "Info": "Bonus vs armor and bosses, doubled for 3s on interrupt"
+    },
+    {
+      "Id": "wood_edge",
+      "Name": "追伤回灵",
+      "English": "Pursuit",
+      "Base": 0,
+      "Cap": 0.32,
+      "Flat": false,
+      "Group": "对敌",
+      "Hint": "半血下增伤，连续命中三次回灵 4",
+      "Info": "Bonus below half HP. Three spaced hits restore 4 MP"
+    },
+    {
+      "Id": "water_edge",
+      "Name": "控场增伤",
+      "English": "Control",
+      "Base": 0,
+      "Cap": 0.32,
+      "Flat": false,
+      "Group": "对敌",
+      "Hint": "对迟缓或破势增伤，两者重合延长破势",
+      "Info": "Bonus vs slow or stagger. Combining them extends stagger"
+    },
+    {
+      "Id": "fire_edge",
+      "Name": "火带增伤",
+      "English": "Fire trail",
+      "Base": 0,
+      "Cap": 0.32,
+      "Flat": false,
+      "Group": "术法",
+      "Hint": "强化火带持续伤害与踏焰引爆",
+      "Info": "Strengthens fire trails and detonations"
+    },
+    {
+      "Id": "earth_edge",
+      "Name": "截击增伤",
+      "English": "Intercept",
+      "Base": 0,
+      "Cap": 0.32,
+      "Flat": false,
+      "Group": "对敌",
+      "Hint": "对蓄力或冲锋增伤，打断时延长破势",
+      "Info": "Bonus vs windup and rush. Interrupts extend stagger"
+    },
+    {
+      "Id": "metal_ward",
+      "Name": "闸骨减伤",
+      "English": "Gate & bone",
+      "Base": 0,
+      "Cap": 0.32,
+      "Flat": false,
+      "Group": "招式减伤",
+      "Hint": "减免落闸与骨雨伤害",
+      "Info": "Resist Gates and bone rain"
+    },
+    {
+      "Id": "wood_ward",
+      "Name": "近战减伤",
+      "English": "Melee",
+      "Base": 0,
+      "Cap": 0.32,
+      "Flat": false,
+      "Group": "招式减伤",
+      "Hint": "减免近身攻击伤害",
+      "Info": "Resist Melee"
+    },
+    {
+      "Id": "water_ward",
+      "Name": "截江减伤",
+      "English": "Crosscut",
+      "Base": 0,
+      "Cap": 0.32,
+      "Flat": false,
+      "Group": "招式减伤",
+      "Hint": "减免截江伤害",
+      "Info": "Resist Crosscut"
+    },
+    {
+      "Id": "fire_ward",
+      "Name": "箭爆减伤",
+      "English": "Arrow & blast",
+      "Base": 0,
+      "Cap": 0.32,
+      "Flat": false,
+      "Group": "招式减伤",
+      "Hint": "减免自爆与箭矢伤害",
+      "Info": "Resist Explosions and arrows"
+    },
+    {
+      "Id": "earth_ward",
+      "Name": "冲震减伤",
+      "English": "Rush & quake",
+      "Base": 0,
+      "Cap": 0.32,
+      "Flat": false,
+      "Group": "招式减伤",
+      "Hint": "抵御冲锋、裂地与骨鸣",
+      "Info": "Rush, rupture and echo"
+    },
+    {
+      "Id": "frost_power",
+      "Name": "冰霜伤害",
+      "English": "Frost dmg",
+      "Base": 0,
+      "Cap": 0.4,
+      "Flat": false,
+      "Group": "伤害",
+      "Hint": "霜环、寒锋。迟缓时挨雷击会导电",
+      "Info": "Nova and Frost tip. Shock slowed foes"
+    },
+    {
+      "Id": "frost_resist",
+      "Name": "冰霜抗性",
+      "English": "Frost res",
+      "Base": 0,
+      "Cap": 0.28,
+      "Flat": false,
+      "Group": "抗性",
+      "Hint": "抵御截江，与招式减伤按剩余伤害叠加",
+      "Info": "Resist Crosscut on remaining damage"
+    },
+    {
+      "Id": "shock_power",
+      "Name": "闪电伤害",
+      "English": "Shock dmg",
+      "Base": 0,
+      "Cap": 0.4,
+      "Flat": false,
+      "Group": "伤害",
+      "Hint": "雷击、回雷。对迟缓目标触发导电",
+      "Info": "Lightning & Relay. Shock slowed foes"
+    },
+    {
+      "Id": "shock_resist",
+      "Name": "闪电抗性",
+      "English": "Shock res",
+      "Base": 0,
+      "Cap": 0.28,
+      "Flat": false,
+      "Group": "抗性",
+      "Hint": "抵御落闸、骨鸣，与招式减伤按剩余伤害叠加",
+      "Info": "Resist Gate and echo on remaining damage"
+    },
+    {
+      "Id": "ember_power",
+      "Name": "火焰伤害",
+      "English": "Fire dmg",
+      "Base": 0,
+      "Cap": 0.4,
+      "Flat": false,
+      "Group": "伤害",
+      "Hint": "火球、烈焰扇、火带与踏焰留下烬印",
+      "Info": "Fireballs, fan, trails and Firestep mark foes"
+    },
+    {
+      "Id": "ember_resist",
+      "Name": "火焰抗性",
+      "English": "Fire res",
+      "Base": 0,
+      "Cap": 0.28,
+      "Flat": false,
+      "Group": "抗性",
+      "Hint": "抵御箭矢，与招式减伤按剩余伤害叠加",
+      "Info": "Resist arrows on remaining damage"
+    },
+    {
+      "Id": "riftbite_power",
+      "Name": "隙蚀伤害",
+      "English": "Rift dmg",
+      "Base": 0,
+      "Cap": 0.4,
+      "Flat": false,
+      "Group": "伤害",
+      "Hint": "星陨、坠星、武器技命中裂纹引爆烬印",
+      "Info": "Starfall, Aftershock and specials on fractures ignite marks"
+    },
+    {
+      "Id": "riftbite_resist",
+      "Name": "隙蚀抗性",
+      "English": "Rift res",
+      "Base": 0,
+      "Cap": 0.28,
+      "Flat": false,
+      "Group": "抗性",
+      "Hint": "抵御裂地、骨雨，与招式减伤按剩余伤害叠加",
+      "Info": "Resist Rupture and bones on remaining damage"
+    },
+    {
+      "Id": "all_ward",
+      "Name": "通用减伤",
+      "English": "All guard",
+      "Base": 0,
+      "Cap": 0.3,
+      "Flat": false,
+      "Group": "生存",
+      "Hint": "受到任何攻击时额外减伤，与招式减伤相乘",
+      "Info": "Extra reduction against every hit, multiplicative with move guards"
+    }
+  ],
+  "Groups": [
+    {
+      "Name": "兵刃",
+      "English": "Offense"
+    },
+    {
+      "Name": "对敌",
+      "English": "Targets"
+    },
+    {
+      "Name": "术法",
+      "English": "Spells"
+    },
+    {
+      "Name": "生存",
+      "English": "Survival"
+    },
+    {
+      "Name": "招式减伤",
+      "English": "Guards"
+    },
+    {
+      "Name": "身法",
+      "English": "Agility"
+    },
+    {
+      "Name": "伤害",
+      "English": "Types"
+    },
+    {
+      "Name": "抗性",
+      "English": "Resist"
+    }
+  ]
+}

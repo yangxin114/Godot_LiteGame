@@ -1,0 +1,34 @@
+{
+  "DamageTypes": [
+    { "Key": "plain", "Name": "物理", "English": "Physical", "Prefix": "" },
+    { "Key": "frost", "Name": "冰霜", "English": "Frost", "Prefix": "frost" },
+    { "Key": "shock", "Name": "闪电", "English": "Lightning", "Prefix": "shock" },
+    { "Key": "ember", "Name": "火焰", "English": "Fire", "Prefix": "ember" },
+    { "Key": "poison", "Name": "毒素", "English": "Poison", "Prefix": "poison" },
+    { "Key": "soul", "Name": "灵魂", "English": "Soul", "Prefix": "soul" },
+    { "Key": "rift", "Name": "隙蚀", "English": "Rift", "Prefix": "riftbite" }
+  ],
+  "Classes": [
+    { "Key": "source", "Name": "来源", "English": "Source", "Values": [ "weapon_basic", "weapon_special", "skill", "auto", "zone", "hazard", "soul_strike" ] },
+    { "Key": "move", "Name": "招式类别", "English": "Move", "Values": [ "melee", "rush", "arrow", "bone_rain", "gate", "crosscut", "rupture", "echo", "blast" ] },
+    { "Key": "hit", "Name": "命中方式", "English": "Hit", "Values": [ "direct", "dot", "area", "projectile", "volley_first" ] },
+    { "Key": "kind", "Name": "敌人种类", "English": "Enemy kind", "Values": [ "husk", "machine", "fused", "echo", "beast", "projection" ] },
+    { "Key": "role", "Name": "目标身份", "English": "Rank", "Values": [ "normal", "elite", "lantern", "boss" ] },
+    { "Key": "state", "Name": "目标行为状态", "English": "Behaviour", "Values": [ "windup", "charge", "slow", "stagger", "armored" ] },
+    { "Key": "status", "Name": "状态标记", "English": "Ailment", "Values": [ "bleed", "burn", "ember_mark", "chill", "freeze", "electrified", "poison", "soul_mark", "rift_mark" ] },
+    { "Key": "hp", "Name": "目标生命", "English": "Target HP", "Values": [ "low_hp", "execute" ] },
+    { "Key": "self", "Name": "自身状态", "English": "Self state", "Values": [ "moving", "still", "in_dash", "burst" ] },
+    { "Key": "weapon_class", "Name": "武器门类", "English": "Weapon class", "Values": [ "melee", "ranged" ] },
+    { "Key": "volley", "Name": "本轮攻击的性质", "English": "Volley", "Values": [ "pierce" ] },
+    { "Key": "path", "Name": "途径", "English": "Path", "Values": [ "cultivation", "anomaly", "tech", "blood", "mutation" ] },
+    { "Key": "tide", "Name": "潮型", "English": "Tide", "Values": [ "calm", "bounty", "sink", "mirror", "weld" ] },
+    { "Key": "region", "Name": "区域", "English": "Region", "Values": [ "village", "oldcity", "zone", "estuary", "upstream" ] }
+  ],
+  "Events": [
+    "on_hit", "on_crit", "on_kill", "on_cast", "on_interrupt", "on_hurt", "on_dodge", "on_perfect_dodge",
+    "on_dash_through_zone", "on_dash_through_enemy", "on_walk_through_zone", "on_projectile_return",
+    "on_status_applied", "on_poison_burst", "on_soul_collect", "on_soul_release", "on_rift_settle",
+    "on_still", "on_interval", "on_wave_start", "on_wave_end", "on_gate_kill", "on_pickup", "on_boss_phase"
+  ],
+  "BannedTerms": [ "入侵", "拯救世界" ]
+}

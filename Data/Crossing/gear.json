@@ -5,7 +5,7 @@
       "Name": "粗制",
       "Weight": 40,
       "Affixes": 0,
-      "Lo": 0.0,
+      "Lo": 0,
       "Hi": 0.4
     },
     {
@@ -30,10 +30,13 @@
       "Weight": 7,
       "Affixes": 3,
       "Lo": 0.75,
-      "Hi": 1.0
+      "Hi": 1
     }
   ],
   "Affixes": [
+    { "Id": "stat_bleed", "Name": "流血", "Stat": "bleed", "Min": 0.12, "Max": 0.24, "Slots": [1,2] },
+    { "Id": "stat_poison_power", "Name": "毒素伤害", "Stat": "poison_power", "Min": 0.07, "Max": 0.16, "Slots": [1,2] },
+    { "Id": "stat_poison_resist", "Name": "毒素抗性", "Stat": "poison_resist", "Min": 0.05, "Max": 0.13, "Slots": [0,1] },
     {
       "Id": "keen",
       "Name": "锋锐",
@@ -360,6 +363,94 @@
       "Stat": "earth_ward",
       "Min": 0.06,
       "Max": 0.16,
+      "Slots": [
+        0,
+        1
+      ]
+    },
+    {
+      "Id": "stat_frost_power",
+      "Name": "冰霜伤害",
+      "Stat": "frost_power",
+      "Min": 0.07,
+      "Max": 0.16,
+      "Slots": [
+        1,
+        2
+      ]
+    },
+    {
+      "Id": "stat_frost_resist",
+      "Name": "冰霜抗性",
+      "Stat": "frost_resist",
+      "Min": 0.05,
+      "Max": 0.13,
+      "Slots": [
+        0,
+        1
+      ]
+    },
+    {
+      "Id": "stat_shock_power",
+      "Name": "闪电伤害",
+      "Stat": "shock_power",
+      "Min": 0.07,
+      "Max": 0.16,
+      "Slots": [
+        1,
+        2
+      ]
+    },
+    {
+      "Id": "stat_shock_resist",
+      "Name": "闪电抗性",
+      "Stat": "shock_resist",
+      "Min": 0.05,
+      "Max": 0.13,
+      "Slots": [
+        0,
+        1
+      ]
+    },
+    {
+      "Id": "stat_ember_power",
+      "Name": "火焰伤害",
+      "Stat": "ember_power",
+      "Min": 0.07,
+      "Max": 0.16,
+      "Slots": [
+        1,
+        2
+      ]
+    },
+    {
+      "Id": "stat_ember_resist",
+      "Name": "火焰抗性",
+      "Stat": "ember_resist",
+      "Min": 0.05,
+      "Max": 0.13,
+      "Slots": [
+        0,
+        1
+      ]
+    },
+    {
+      "Id": "stat_riftbite_power",
+      "Name": "隙蚀伤害",
+      "Stat": "riftbite_power",
+      "Min": 0.07,
+      "Max": 0.16,
+      "Slots": [
+        1,
+        2
+      ]
+    },
+    {
+      "Id": "stat_riftbite_resist",
+      "Name": "隙蚀抗性",
+      "Stat": "riftbite_resist",
+      "Min": 0.05,
+      "Max": 0.13,
       "Slots": [
         0,
         1

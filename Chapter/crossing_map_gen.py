@@ -1,4 +1,4 @@
-"""Bootstrap for Chapter/CrossingTiles.tres and Chapter/CrossingMap.tscn.
+"""Bootstrap for Chapter/CrossingTiles.tres and Chapter/Crossing/Core/CrossingMap.tscn.
 
 Re-running overwrites both files. Edit the scene in the Godot editor afterwards
 instead of regenerating. Run from the project root:
@@ -250,7 +250,7 @@ def tileset():
 
 def scene(layers):
     out = ['[gd_scene load_steps=4 format=3]', '',
-           '[ext_resource type="Script" path="res://Scripts/Scenes/CrossingMap.cs" id="1_script"]',
+           '[ext_resource type="Script" path="res://Chapter/Crossing/Core/CrossingMap.cs" id="1_script"]',
            '[ext_resource type="TileSet" path="res://Chapter/CrossingTiles.tres" id="2_tiles"]', '',
            '[ext_resource type="Script" path="res://Chapter/TerrainInk.gd" id="3_ink"]', '',
            '[node name="CrossingMap" type="Node2D"]', 'z_index = -1', 'script = ExtResource("1_script")', '']
@@ -286,6 +286,6 @@ def preview(layers, path):
 if __name__ == "__main__":
     layers = build()
     (ROOT / "Chapter/CrossingTiles.tres").write_text(tileset(), encoding="utf-8", newline="\n")
-    (ROOT / "Chapter/CrossingMap.tscn").write_text(scene(layers), encoding="utf-8", newline="\n")
+    (ROOT / "Chapter/Crossing/Core/CrossingMap.tscn").write_text(scene(layers), encoding="utf-8", newline="\n")
     preview(layers, ROOT / ".gpt-test/map_preview.png")
     print("cells", [len(l.cells) for l in layers])

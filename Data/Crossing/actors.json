@@ -10,6 +10,7 @@
       "damage": 0
     },
     "Description": "穿敌闪避后追加追斩",
+    "Talent": "talent_scavenger",
     "Abilities": [
       "FireBallSkill"
     ]
@@ -25,6 +26,7 @@
       "damage": 0
     },
     "Description": "连续命中后贯穿目标",
+    "Talent": "talent_hunter",
     "Abilities": [
       "FireBallSkill"
     ]

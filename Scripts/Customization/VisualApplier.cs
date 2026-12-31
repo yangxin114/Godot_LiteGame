@@ -66,7 +66,7 @@ namespace Customization
 
             var frames = new SpriteFrames();
             frames.AddAnimation("idle");
-            frames.SetAnimationLoop("idle", true);
+            frames.SetAnimationLoopMode("idle", Godot.SpriteFrames.LoopMode.Linear);
             frames.AddFrame("idle", texture);
             frames.SetAnimationSpeed("idle", 5f);
             return frames;
