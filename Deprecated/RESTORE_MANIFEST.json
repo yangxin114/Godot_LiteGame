@@ -1,0 +1,853 @@
+{
+  "archive_root": "Deprecated",
+  "file_count": 121,
+  "files": [
+    {
+      "original": "Asserts/Enemy/Kitsune/Attack_1.png",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Attack_1.png",
+      "sha256": "73a6ca31652c9d5b937fa3bfeaf8ce16b9a9d8f2b94f9d7fd99b958881414e9c",
+      "bytes": 31444,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Attack_1.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Attack_1.png.import",
+      "sha256": "0af468c1487cc02c929b7dd9712ad5af5991d94007e8a0db4e41fa7465e2dff7",
+      "bytes": 949,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Attack_2.png",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Attack_2.png",
+      "sha256": "809778b80c9326ed100ac54174b25274db13e93543b4ffd0b0c27616cb5deffc",
+      "bytes": 31058,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Attack_2.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Attack_2.png.import",
+      "sha256": "246e68e9af4e2dea9258f67eaef467d803515f626e2717ced476c8102cb22b2e",
+      "bytes": 950,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Attack_3.png",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Attack_3.png",
+      "sha256": "aeeb1ca74f8001d3625f6e15e1aae1595331c0c986fc8c8d1df84d071fafd774",
+      "bytes": 26527,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Attack_3.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Attack_3.png.import",
+      "sha256": "586b55e2befca4d520cb2529004f1090c035018b0b072a4a887fe9bb32a1abdd",
+      "bytes": 950,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Dead.png",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Dead.png",
+      "sha256": "d616ac614fed93c8b877a841fee6bd1ac6720e5ad8716918c2a9cbc7f2475062",
+      "bytes": 32952,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Dead.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Dead.png.import",
+      "sha256": "26fc99e99a3e20b224d2992b32ee350e9eb2abbc4c9865d6ac460c8d80a8166f",
+      "bytes": 937,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Fire_1.png",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Fire_1.png",
+      "sha256": "90e88fddbe040a14cfa204fc3a1a248db1cef8dd3e9562d40a4db18d01a4bf9e",
+      "bytes": 19947,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Fire_1.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Fire_1.png.import",
+      "sha256": "6a36513efe4b851aa554279f588617f15756b46099325a812d754a13d5af494f",
+      "bytes": 944,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Fire_2.png",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Fire_2.png",
+      "sha256": "364a555055e1237d61022e1fdf7b09f8c90ab3dd6c76e422075ef14eda2bbc39",
+      "bytes": 20908,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Fire_2.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Fire_2.png.import",
+      "sha256": "27d57552229b8951a0127ac36d2cff76045ea0c7a68904460bbe1bc2b4e0d22a",
+      "bytes": 944,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Hurt.png",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Hurt.png",
+      "sha256": "987d5362b9d5b898209c189796388fc0c30bbd5cbe8e98848dcc2f9567b2dc60",
+      "bytes": 20730,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Hurt.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Hurt.png.import",
+      "sha256": "a38b015bc67cd752ccf338e335f4248abb8db870aa2d53ebd2ed5c013972fcf9",
+      "bytes": 938,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Idle.png",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Idle.png",
+      "sha256": "cbea9b67070966db1aa9e7d8043279bc8146980eca5fa3ddcc18a7f34852c18c",
+      "bytes": 25759,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Idle.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Idle.png.import",
+      "sha256": "5e8bb30cb1125a745b7de9471c6812c4a92aa2a092f08b11095191d62cad3077",
+      "bytes": 938,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Idle_2.png",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Idle_2.png",
+      "sha256": "d4d4e9be2bacb67a6806b8d4f34aee490557073e9d5bf77077258de9535b665c",
+      "bytes": 24751,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Idle_2.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Idle_2.png.import",
+      "sha256": "e1d14eac674c22b7ac5ac9b7c07b16e48ad506556c038c5c0909d2ab43344832",
+      "bytes": 944,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Jump.png",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Jump.png",
+      "sha256": "14e8fde498823d037268b412b246c14cd80a5789afaf89f24c85cb63b02a6615",
+      "bytes": 31710,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Jump.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Jump.png.import",
+      "sha256": "963b853e941ea9a1c734b41a4e1f090239f5b3b0643209b2863d3f305eba120c",
+      "bytes": 938,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Run.png",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Run.png",
+      "sha256": "dde4793a7bf26f4ae0692c6b92105c49d3a34b672adbb31eab76979d12957fc6",
+      "bytes": 27898,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Run.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Run.png.import",
+      "sha256": "3266c07446a5b354f139745936a187a54b6c1ece7f2a53e2d1a34a39faf2435d",
+      "bytes": 935,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Walk.png",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Walk.png",
+      "sha256": "80855e5e9a192de89fb14863d8a2bc743c308a75e46705de0985d504c32b9515",
+      "bytes": 26623,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Kitsune/Walk.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Kitsune/Walk.png.import",
+      "sha256": "f4172daafc0652e4f74a392d5034ddd953b5cb2676816b271645c56732f2e5a8",
+      "bytes": 937,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Attack 1.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Attack 1.png",
+      "sha256": "81c75f1dc8c849847401576e0e953b9626e6c301f50b71b54cf9d6d36bc4b4fa",
+      "bytes": 27195,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Attack 1.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Attack 1.png.import",
+      "sha256": "61cb7ba81cf7dbeffc348262a781075d36133bece7b03dca0bb4c461e9851543",
+      "bytes": 951,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Attack 2.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Attack 2.png",
+      "sha256": "be928375f7ffb2247b2bf1ad94e632c8e2a9edd8e5a6855438e43fd6cb6d6ae4",
+      "bytes": 26658,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Attack 2.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Attack 2.png.import",
+      "sha256": "aec3820649385f77ee90e794f71f3d22af42c4ee5331512bdc82b299fbc73069",
+      "bytes": 951,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Attack 3.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Attack 3.png",
+      "sha256": "fefca42ad0c24a3f39eace109581b361be274eb284d05b4b2c7bec742967cbca",
+      "bytes": 27045,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Attack 3.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Attack 3.png.import",
+      "sha256": "678a62b1689613aebf9c3c27770c53c6b5bd8b777edf336efbfce263dd7ed178",
+      "bytes": 951,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Dead.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Dead.png",
+      "sha256": "abad208628fb9ebcafd705ed806e31647849c310becaa98de67991564995f0b2",
+      "bytes": 27925,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Dead.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Dead.png.import",
+      "sha256": "25dc8e0923e5c718f10aae24f88f8e7e0040a044b3f44a5339938563b99c111d",
+      "bytes": 939,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Defend.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Defend.png",
+      "sha256": "8fdf79b8c8bca614e50a19b18ab19d58aee6aaec0d480f263e02efeb337ab4f0",
+      "bytes": 24651,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Defend.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Defend.png.import",
+      "sha256": "386e97d082c0eacde6283a013bdce84d6755f092d1013e7f142f63a909ca670e",
+      "bytes": 945,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Hurt.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Hurt.png",
+      "sha256": "8259b029ac40580040f8468159158d2094180312bd7b376cea97daa1ea9fdbdd",
+      "bytes": 23402,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Hurt.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Hurt.png.import",
+      "sha256": "099973a6e5b79aa6d3976a336cf32ce92ed638e52005c28af5b6010b53d1e44e",
+      "bytes": 939,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Idle.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Idle.png",
+      "sha256": "00fc7ceb2b1bcd4ce5d2d2e5b1f3a22733c77728b66e5924124c82df96368899",
+      "bytes": 25775,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Idle.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Idle.png.import",
+      "sha256": "096ab02630a99f68f8952ef8a8a4a153e5e6b6d9bab7476fcdfc87a9d2f96152",
+      "bytes": 938,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Jump.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Jump.png",
+      "sha256": "6cb61c7614407b9ab6db007fda9a181471aa9576b0475c55ee03b5f1c442917d",
+      "bytes": 31220,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Jump.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Jump.png.import",
+      "sha256": "03dc88976a6852f95f078b8c8c57c51ef1c2f9cef04d17956d6072cb2234683b",
+      "bytes": 939,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Protect.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Protect.png",
+      "sha256": "061eb4e679832bdc0018aea3b0da01473f54b748e17727f344a6da9e86418fa0",
+      "bytes": 22229,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Protect.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Protect.png.import",
+      "sha256": "6d05039557da5417dfc59ac6d8c59e3615980ea443356ab7adb2cf092639a9db",
+      "bytes": 948,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Run+Attack.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Run+Attack.png",
+      "sha256": "53112b4f39813e43ecc9a35648fd4893395ce1dc838e86108014b3e67e922c02",
+      "bytes": 30757,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Run+Attack.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Run+Attack.png.import",
+      "sha256": "351d75af81c1eb1f355ca8cdbdfe623010c7315d2d6e3d4fbeaae4b65a8c4a38",
+      "bytes": 957,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Run.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Run.png",
+      "sha256": "248527632f3dfa7be176498030f37603903a0dccc4a79e171281f42e5d4d453c",
+      "bytes": 31050,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Run.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Run.png.import",
+      "sha256": "bb5b1b282e9c4db58495011ef4165e52a8954c2895b86db4026f7b26be3cd89b",
+      "bytes": 936,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Walk.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Walk.png",
+      "sha256": "8f436164232fe2aab32677cd40e96be18f3368dec086c3163d4db94736d5e8cf",
+      "bytes": 33385,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_2/Walk.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_2/Walk.png.import",
+      "sha256": "3f8787aa6a89dbbb462d77bfcc9276cfbe3d75b131e1e4309eaaec68b688abdf",
+      "bytes": 939,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Attack 1.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Attack 1.png",
+      "sha256": "081520b7a861f42886103f9b800f173ccb03a05cee5221756882a25a2ca2f845",
+      "bytes": 28829,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Attack 1.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Attack 1.png.import",
+      "sha256": "0a2b8660841f35881e4a1f7e09f27670a070c953059971bedff876c54c3ef9fc",
+      "bytes": 951,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Attack 2.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Attack 2.png",
+      "sha256": "6fb8c6866a2c770dd524dce5e518845cf9cbe8029e176f5c5716ed43d2ec05de",
+      "bytes": 26686,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Attack 2.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Attack 2.png.import",
+      "sha256": "c1d1455f2065ce03a3b43cb4b1aa2256f6a4bf7429417af9304be65e70e8b5f2",
+      "bytes": 951,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Attack 3.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Attack 3.png",
+      "sha256": "d6923df0d56ba04725906dd45fe245a4c351ac7da1ed059b503f98dc60b06155",
+      "bytes": 27013,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Attack 3.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Attack 3.png.import",
+      "sha256": "00d47f26e1f37108dbd8f9db7e34b53b140c6d88f0c420dd0c704e48109634d7",
+      "bytes": 951,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Dead.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Dead.png",
+      "sha256": "c97e5331b532ab2bb50367e6e8f4390d4ea3b314913151cbb19575f94e66b9ee",
+      "bytes": 27984,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Dead.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Dead.png.import",
+      "sha256": "b4d4987064ce68c7f50150908a2539da9554219a46a099edbd0c9ef8fb813d7d",
+      "bytes": 939,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Defend.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Defend.png",
+      "sha256": "299364d442489ed6680c6b63e38fe06730ce2996b6ffc2e18ee68ac6410c9087",
+      "bytes": 24663,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Defend.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Defend.png.import",
+      "sha256": "d47ced2af80fdefa56a77f5364d3af68d4984314d70b01570523dbc86e95a962",
+      "bytes": 945,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Hurt.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Hurt.png",
+      "sha256": "5d65734b7fde994ffc9c2b9b7efdc9c3284de146361525a1e61b4878f572b27d",
+      "bytes": 23394,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Hurt.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Hurt.png.import",
+      "sha256": "7fff6ca7d86fc09796f2dd8b2bdb5aff234cd230baa052f6d91fd2963e4449db",
+      "bytes": 939,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Idle.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Idle.png",
+      "sha256": "c05bd8910683eea2d87940ddc93cd1e8f5aac5375e506860d321a45060a71659",
+      "bytes": 25767,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Idle.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Idle.png.import",
+      "sha256": "39361265794ab496f413d1408d4f6deb16dced25f020d00f2c26ea868545d1f1",
+      "bytes": 939,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Jump.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Jump.png",
+      "sha256": "6d5d15dd95ec4005b9c5f78c4899635aebb9d747712ba1e5a0b9e0610fc1cc23",
+      "bytes": 31197,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Jump.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Jump.png.import",
+      "sha256": "37709150c137be650700db297fa4bd3e9d7dc87d62e41e3e09d1b781787fb519",
+      "bytes": 938,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Protect.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Protect.png",
+      "sha256": "cb9b204a8d0069bbb55937684efd13ee9911e3e74e929d270c1faf34974820d0",
+      "bytes": 22231,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Protect.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Protect.png.import",
+      "sha256": "6c0ed1743be0416626c46b2f70cdacd3173e08a410bb2c0ac4a99fcc1491ccc5",
+      "bytes": 948,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Run+Attack.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Run+Attack.png",
+      "sha256": "b3d93370106e6fac83c67d40d4b6b53386e9cdbc002f42e242843b39a27fbaf5",
+      "bytes": 30846,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Run+Attack.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Run+Attack.png.import",
+      "sha256": "be33658756a32370d8192b6179e058672b4d33d210d8b6153eff8bbb47ac1b40",
+      "bytes": 957,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Run.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Run.png",
+      "sha256": "ff66be8825bbf2fe3d5397d0dbc17680d3c2811d66d6eed76a96ae99e90c1ad4",
+      "bytes": 31051,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Run.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Run.png.import",
+      "sha256": "b8ea9adfbbc566d15c5841344d02cb632fb9d5feb77749a6f12030563206f2cf",
+      "bytes": 936,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Walk.png",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Walk.png",
+      "sha256": "eb3d7fe7c9ed38588a66cc52718ad9754c7096ac25c4c279aa3cf65b22d398a6",
+      "bytes": 33396,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Enemy/Knight_3/Walk.png.import",
+      "archived": "Deprecated/Asserts/Enemy/Knight_3/Walk.png.import",
+      "sha256": "260700b0990bc988d1b659784604eebb5671f8ec70ee23b86d4acf6472b037c2",
+      "bytes": 939,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Attack_1.png",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Attack_1.png",
+      "sha256": "50768f405d2b85d92a99a3edc8f5ea70f305b69ffe48246f81b667c29934c43b",
+      "bytes": 28291,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Attack_1.png.import",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Attack_1.png.import",
+      "sha256": "bcf6c54580335dc43d036f10fa01a813e81639abc86fa7f12018384fc29ebf9b",
+      "bytes": 961,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Attack_2.png",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Attack_2.png",
+      "sha256": "406ab249e9fde97a32eb9b0a580a0ad54de6ea38fadc11d82e77393ac67fa6dd",
+      "bytes": 26968,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Attack_2.png.import",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Attack_2.png.import",
+      "sha256": "f87cceb5495207ef7b986a0a5ff19f50f40b9ca66fff7efab6f57ac62fe79388",
+      "bytes": 961,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Charge_1.png",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Charge_1.png",
+      "sha256": "8b22cb5186c7c3b4f5e0849ed6e0975c7a6373c1a426642a5ab6935570c6542d",
+      "bytes": 21937,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Charge_1.png.import",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Charge_1.png.import",
+      "sha256": "c2c5ed0ab9e7e52a450da817556a132552edf585bccf74353aabbe85c21c7710",
+      "bytes": 961,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Charge_2.png",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Charge_2.png",
+      "sha256": "4f433dce6ee4806dba1090e5a713205ebdc684870bddbff67affa4f0f8da6180",
+      "bytes": 18378,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Charge_2.png.import",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Charge_2.png.import",
+      "sha256": "448fc78c5085e002b426852f92c3dc739ea0d33d45cfaa3b4d116e2a10c7af5f",
+      "bytes": 961,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Dead.png",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Dead.png",
+      "sha256": "85a85f66d0702a365a6c398d21542be4f59843b76ca343c64329c552effc2e9d",
+      "bytes": 20892,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Dead.png.import",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Dead.png.import",
+      "sha256": "c2272f654b42923c0108065422ff2e1adff6ea03b35faf993e885bc7169c1d10",
+      "bytes": 949,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Hurt.png",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Hurt.png",
+      "sha256": "3c7570aff2934a4bd65a31e2dec0e22a59179dd4106e1e21fe03ac9020e01928",
+      "bytes": 19974,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Hurt.png.import",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Hurt.png.import",
+      "sha256": "0646dbf69f78df2592d8a635758d04deefdefa64e5f8abe606fb6b92b8e855c2",
+      "bytes": 948,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Idle.png",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Idle.png",
+      "sha256": "e0855ebdb5c4a8128b4593d9a302bf9850a1642ad3e3d57b23cc132ad080c77d",
+      "bytes": 23761,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Idle.png.import",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Idle.png.import",
+      "sha256": "efe787430c7c7d423dd55f236a1f0dc7eb6cca361d020d5b335a22c98250054d",
+      "bytes": 949,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Jump.png",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Jump.png",
+      "sha256": "97ed31d61fd90059310228b17ca1559d5a2950a0258ac000450316ac43d6c10a",
+      "bytes": 25763,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Jump.png.import",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Jump.png.import",
+      "sha256": "77f461fdb6f3f77f5a7336752e15723f3a2793815c26fd19cd4039920a709082",
+      "bytes": 948,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Magic_arrow.png",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Magic_arrow.png",
+      "sha256": "a1175a4510c73a97b917bd05f4908b171ff29b32df62114998445d36ce0f3b75",
+      "bytes": 22707,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Magic_arrow.png.import",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Magic_arrow.png.import",
+      "sha256": "d9d7939e0edc0376b46cf16c9125675d6ba0f9d040f04f20965d140b0e4ae8ab",
+      "bytes": 970,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Magic_sphere.png",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Magic_sphere.png",
+      "sha256": "e4008f7cfd39253190e7c032437268a0f83e082b08e0c278875888e5ff0db850",
+      "bytes": 30245,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Magic_sphere.png.import",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Magic_sphere.png.import",
+      "sha256": "61e19d937d51b6f7be5dab7d95a8ef9fc38d50a10a0ab7ba9635be38435c924e",
+      "bytes": 973,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Run.png",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Run.png",
+      "sha256": "640fb053a1ffceb3c00c5d488c5f9dc22da3fd7857d13ecac1de64f3a049a92d",
+      "bytes": 25841,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Run.png.import",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Run.png.import",
+      "sha256": "8748e4c11639f74b325651c5b3a0597a59262f89be80a5fa746851155235c7f7",
+      "bytes": 946,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Walk.png",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Walk.png",
+      "sha256": "2249fddaf440c0b06cbc4ea98dc20d47141d7a68f30e901192a6015018cad3f4",
+      "bytes": 23451,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Wanderer Magican/Walk.png.import",
+      "archived": "Deprecated/Asserts/Players/Wanderer Magican/Walk.png.import",
+      "sha256": "df66d3cf9ecf0176a4af7bf691889e464b053a9b06596611f8b215912d620a8e",
+      "bytes": 949,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Attack_1.png",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Attack_1.png",
+      "sha256": "d87297ed156b148b54fc9a591f959a54894bb887d6c29a79eece03295d315806",
+      "bytes": 29932,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Attack_1.png.import",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Attack_1.png.import",
+      "sha256": "ea3e177a75efae764bf995b447ae44730b3b7407151e701437abdafe90b040b3",
+      "bytes": 959,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Attack_2.png",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Attack_2.png",
+      "sha256": "aff6fff9762ba2c1ed9dcf31d1f2594a2292eb530d93c1a55273422cac37e5a3",
+      "bytes": 23199,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Attack_2.png.import",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Attack_2.png.import",
+      "sha256": "0b8f36cb2f402785cabdb35734c1106262f6b48b9d139c530db9d8ba7a234af7",
+      "bytes": 958,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Charge.png",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Charge.png",
+      "sha256": "ff2bc148eb6335347307ee93bf008a93a2e83825bc3d116959b29ff75920f331",
+      "bytes": 19813,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Charge.png.import",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Charge.png.import",
+      "sha256": "2c29aab0258018777a61fe07b7650fd6db96105a080b9de2d623df03062a74e4",
+      "bytes": 953,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Dead.png",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Dead.png",
+      "sha256": "210f4f12b1bee736c4c7341384e2ec3bb77f3444b600c79a3930b3ff2cfe2d9b",
+      "bytes": 21373,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Dead.png.import",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Dead.png.import",
+      "sha256": "6b6a9c6f3aff0591e725b691f886318c80bd34d6c2340bee22a182d421d08474",
+      "bytes": 946,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Hurt.png",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Hurt.png",
+      "sha256": "04b6e1f6f08986077bbad194101b7133222e688ad9defe2c847deab0d045b8de",
+      "bytes": 19327,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Hurt.png.import",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Hurt.png.import",
+      "sha256": "3d0a2be3f16d939e77e894bbbf4ce2784e7f2d3b9fbe146354d367862eafbd47",
+      "bytes": 947,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Idle.png",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Idle.png",
+      "sha256": "9379920f30ccfd9b087ab0081d9b344ecb3c3c906c2ddc46832fa1ec6b597fdf",
+      "bytes": 22359,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Idle.png.import",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Idle.png.import",
+      "sha256": "1cd82b449f51fc5321d7ce56a4ca271f9970e9c42660289f11ac4ecde5ab87b9",
+      "bytes": 947,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Jump.png",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Jump.png",
+      "sha256": "1badff1b5468acba719417c9c6ed6d6a6b15d460a0bb37b16a2ece36f305fcb1",
+      "bytes": 23927,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Jump.png.import",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Jump.png.import",
+      "sha256": "471cb01d1d4b36a65377c1685d268d26da2c69fb6ee5802de82a29c9a0b0eed8",
+      "bytes": 947,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Light_ball.png",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Light_ball.png",
+      "sha256": "f50449edbac5104d23b1fdeb1834e54f885b97d8d08dca0701d6ac4930e6c761",
+      "bytes": 21905,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Light_ball.png.import",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Light_ball.png.import",
+      "sha256": "56d591e6636dbc4aee4f5e9243f448a855181a266671f75b29622bba541572af",
+      "bytes": 965,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Light_charge.png",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Light_charge.png",
+      "sha256": "f04cfd5152bf270a3f5e99793546978b8f2e00d44be17313824f29708bf9b04e",
+      "bytes": 28735,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Light_charge.png.import",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Light_charge.png.import",
+      "sha256": "9f7485af9ae68e08f4c44a49ab5c0b381819f9cb9f4db727a7c0c8163ea100c0",
+      "bytes": 970,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Run.png",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Run.png",
+      "sha256": "9f2560a96c19ad144ccc93923c1707ba0d20a179074598f02404e50241535ebd",
+      "bytes": 23406,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Run.png.import",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Run.png.import",
+      "sha256": "5ba808ddea9f12539c4d6ceeee3563b646c1d57a1f89a4647296492183ea86cf",
+      "bytes": 944,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Walk.png",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Walk.png",
+      "sha256": "e57fd363ce8e7bd81ea0a27c91c07d1b3eb717fa386af1708f153e60025dae2e",
+      "bytes": 21672,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "Asserts/Players/Lightning Mage/Walk.png.import",
+      "archived": "Deprecated/Asserts/Players/Lightning Mage/Walk.png.import",
+      "sha256": "736e0e73d181e3365593a093a564ddd244016f9b89f9392e708cf7ae66fb715d",
+      "bytes": 947,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；仅被同批归档的 UI/DefaultPlayerSpriteFrames.tres 引用"
+    },
+    {
+      "original": "UI/DefaultPlayerSpriteFrames.tres",
+      "archived": "Deprecated/UI/DefaultPlayerSpriteFrames.tres",
+      "sha256": "ba61e30db98bd4837fa950635d4c0f2bbb354c94b1067b93f0c6033e9164f086",
+      "bytes": 9794,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用"
+    },
+    {
+      "original": "UI/DefaultPlayerShape.tres",
+      "archived": "Deprecated/UI/DefaultPlayerShape.tres",
+      "sha256": "935ff3fd421d4553ab8e5914c0636f644226eef3a3bebc7a762ab95bfd1eff48",
+      "bytes": 111,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；已被 Player.tscn 内联 CapsuleShape2D 取代"
+    },
+    {
+      "original": "Data/Stat1.tres",
+      "archived": "Deprecated/Data/Stat1.tres",
+      "sha256": "6158b174a77258b6be0f0e2e0b7f15cfcb65db25e9f4c39d286a8f8671aaf8e2",
+      "bytes": 296,
+      "reason": "2026-02 原型期资源；全仓（场景/动态加载/UID/配置/工具/文档）零引用；当前主场景 Chapter/Crossing.tscn 与默认角色均不使用；StatDef 已由 Scripts/Numerical/StatDefDataLoader.cs 代码生成"
+    }
+  ]
+}

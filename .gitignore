@@ -45,3 +45,4 @@ Thumbs.db
 .qoder/
 .superpowers/
 .gpt-test/
+__pycache__/
