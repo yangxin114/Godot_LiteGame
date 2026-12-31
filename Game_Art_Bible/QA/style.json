@@ -1,0 +1,195 @@
+{
+  "version": "v05",
+  "palette": {
+    "炭墨": "10161E",
+    "青石": "39434A",
+    "松青": "244044",
+    "冷灰": "748083",
+    "玉青": "78B4AC",
+    "骨白": "E4D6B9",
+    "朱砂": "83352B",
+    "灯火": "DF8440"
+  },
+  "shared": "天隙，天裂约一百二十年后的东方聚落。低分辨率像素块，叠墨分远近，冷暗大面、克制暖光，左上受光，材质两三档。优先轮廓与负空间。拒绝塑料高光、满边描金、霓虹、细碎噪点、烘焙文字和水印。",
+  "anchors": {
+    "night": {
+      "path": "Game_Art_Bible/RefugeNight/night.png",
+      "sha256": "4460dd57bee5600f4422f217983f2040010f69fca78b38208f4ff8b096e341dd"
+    },
+    "stand": {
+      "path": "Game_Art_Bible/RefugeNight/stand.png",
+      "sha256": "2542c6053d5cec396719f8adf4cec1c5252032cce6238e7bfff41f8210ab8aea"
+    },
+    "trim": {
+      "path": "Game_Art_Bible/RefugeNight/trim.png",
+      "sha256": "4fb7686907048b4d33df27c583eb51068f77234330299232c513162e216bb412"
+    },
+    "sample_camp": {
+      "path": "Game_Art_Bible/RefugeNight/sample_camp.png",
+      "sha256": "e6567cb26c73c6ce01814ddd68518bc466758541b3aeb0cfba18fd12a1b7e10d"
+    },
+    "sample_talk": {
+      "path": "Game_Art_Bible/RefugeNight/sample_talk.png",
+      "sha256": "c60913cd336b666029d785e3d0e24a51e6d75f532f5fde1ea4a581d6d8aa3628"
+    },
+    "sample_settings": {
+      "path": "Game_Art_Bible/RefugeNight/sample_settings.png",
+      "sha256": "157d328c5289a209ffbc302e463d3fe3deaf72b2f2b56beaffa8ee15064d3bc0"
+    },
+    "sample_combat": {
+      "path": "Game_Art_Bible/RefugeNight/sample_combat.png",
+      "sha256": "de632683cd10853195989f4a99cf4db98bd7e5d7efec91e68347c009096f6803"
+    }
+  },
+  "profiles": {
+    "player": {
+      "anchor": "stand",
+      "rule": "斜俯视，目标角色身份与握点不变，双脚站定的独立待机。四列六行，第五行只放左一头像。",
+      "sample": "Asserts/Crossing/scavenger.png",
+      "size": [
+        256,
+        384
+      ],
+      "alpha": true
+    },
+    "enemy": {
+      "anchor": "stand",
+      "rule": "借用像素颗粒与光向，不继承英雄身份。以身形和武器预示攻击，死亡末帧可作尸体。四列五行，第五行只放左一头像。",
+      "sample": "Asserts/Crossing/archer.png",
+      "size": [
+        256,
+        320
+      ],
+      "alpha": true
+    },
+    "npc": {
+      "anchor": "stand",
+      "rule": "职业工具、工作姿势、独立轮廓，脚底稳定。现行合表四列三行。",
+      "sample": "Chapter/people.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "alpha": true
+    },
+    "scene": {
+      "anchor": "night",
+      "rule": "斜俯视，按章节变更天气与地貌，前实远虚，通路留白。按地图坐标对齐占地。",
+      "sample": "Chapter/refuge_night.png",
+      "size": null,
+      "alpha": false
+    },
+    "refuge": {
+      "anchor": "night",
+      "rule": "归墟雨夜。保留门、灯、道路、人物落点，动态雨雾与光效单独分层。",
+      "sample": "Chapter/refuge_night.png",
+      "size": [
+        1672,
+        941
+      ],
+      "alpha": false
+    },
+    "tile": {
+      "anchor": "night",
+      "rule": "正交地表，明暗安静，边缘无缝，验证三乘三拼接和转角。",
+      "sample": "Chapter/ground.png",
+      "size": null,
+      "alpha": false
+    },
+    "prop": {
+      "anchor": "night",
+      "rule": "破损材料与修补痕迹，支点明确。分完整和破坏状态。",
+      "sample": "Asserts/Crossing/props.png",
+      "size": [
+        256,
+        128
+      ],
+      "alpha": true
+    },
+    "building": {
+      "anchor": "night",
+      "rule": "斜俯视，按人高定比例，旧用途、灾后改造与现用途可读。屋顶遮挡分层。",
+      "sample": null,
+      "size": null,
+      "alpha": true
+    },
+    "panel": {
+      "anchor": "trim",
+      "rule": "九切深色面板，四角克制，边缘有材质，中央净空。",
+      "sample": "Chapter/night_book.png",
+      "size": [
+        618,
+        280
+      ],
+      "alpha": true
+    },
+    "tab": {
+      "anchor": "trim",
+      "rule": "常态深色，三段横切，两端轮廓与其他状态一致，中心可延展。",
+      "sample": "Chapter/night_tab.png",
+      "size": [
+        512,
+        76
+      ],
+      "alpha": true
+    },
+    "focus": {
+      "anchor": "trim",
+      "rule": "聚焦暖纸色，三段横切，两端轮廓与其他状态一致，中心可延展。",
+      "sample": "Chapter/night_focus.png",
+      "size": [
+        512,
+        76
+      ],
+      "alpha": true
+    },
+    "hud": {
+      "anchor": "trim",
+      "rule": "信息优先，按键、数字、选中态和遮罩独立绘制，透明分件。",
+      "sample": null,
+      "size": null,
+      "alpha": true
+    },
+    "icon": {
+      "anchor": "trim",
+      "rule": "只借用笔触与材质。圆形安全区内一个醒目剪影。八列四行，半遮罩仍可辨。",
+      "sample": "Chapter/marks.png",
+      "size": [
+        1024,
+        512
+      ],
+      "alpha": true
+    },
+    "loot": {
+      "anchor": "night",
+      "rule": "单一物品轮廓，保留金色拾取识别点，缩至十四像素复核。",
+      "sample": null,
+      "size": null,
+      "alpha": true
+    },
+    "vfx": {
+      "anchor": "night",
+      "rule": "只借用配色与墨层。预警、命中、衰减分开；敌方定向朱红，友方青白扩散。",
+      "sample": "Chapter/vfx.png",
+      "size": [
+        256,
+        256
+      ],
+      "alpha": true
+    },
+    "portrait": {
+      "anchor": "stand",
+      "rule": "身份特征与实际小人相同，保留裁切空间。",
+      "sample": null,
+      "size": null,
+      "alpha": true
+    },
+    "keyart": {
+      "anchor": "night",
+      "rule": "封面或剧情插画，保留前中远层次与标题安全区。",
+      "sample": null,
+      "size": null,
+      "alpha": false
+    }
+  }
+}

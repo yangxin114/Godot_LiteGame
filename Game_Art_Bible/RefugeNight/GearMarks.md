@@ -1,0 +1,5 @@
+# 装备印记
+
+Chapter/GearMarks.png · 参考 Chapter/marks.png · 3 × 2，单格 512px。按行从左至右对应 items.json 的 Icon 0–5。
+
+Create a new equipment icon sprite sheet for this dark Chinese ink roguelike. Landscape aspect 3:2. EXACTLY 3 equal columns and 2 equal rows of six centered separate round charcoal-black rough ink medallions, fully transparent outside, ample clear margins around each. Each equal square cell contains ONE distinct large, extremely recognizable inventory object in bold solid bone-white ink silhouette with a small colored accent, a few black graphic cutouts. Like the original brush icons, clean readable at 24 pixels, no text, no labels, no ornate frames. Row 1 left to right: woven rattan short sleeve shoulder armor with ochre basket weave, steel sleeveless armored tactical vest with cyan chest plate, single straw yellow woven slipper with wings. Row 2: heavy steel boot with a visible large coiled spring under the sole, copper bracelet with tiny turquoise lightning bolt, vermilion glowing flame shaped jade pendant with red hanging tassel. Exactly six icons. Even grid with icons centered at x 1/6 3/6 5/6 and y 1/4 and 3/4.
