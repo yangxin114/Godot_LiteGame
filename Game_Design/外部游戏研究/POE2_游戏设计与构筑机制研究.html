@@ -1,0 +1,1969 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>流放之路 2 · 游戏设计与构筑机制研究</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;--paper:#f7f5ee;--ink:#1c2c2b;--mute:#576965;--line:#d6d9cd;--wash:#edefe7;--highlight:#04635f;--accent:#96501e;--night:#132b2c;--gold:#e3ba79;--font:17px;background:var(--paper);color:var(--ink);font:var(--font)/1.92 "Microsoft YaHei UI",system-ui,sans-serif}body.dark{--paper:#142223;--ink:#e5e8dd;--mute:#a6bbb6;--line:#364c49;--wash:#1b3130;--highlight:#7dd2c0;--accent:#efbf84;--night:#0e191a}button,input,select{font:inherit;color:inherit}button,summary,select{cursor:pointer}button{background:none;border:1px solid var(--line);border-radius:5px;padding:3px 12px;font-size:14px}button:hover{background:var(--wash)}a{color:var(--highlight);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}aside{position:fixed;inset:0 auto 0 0;width:280px;background:var(--night);padding:27px 16px 25px;color:#e1e9dd;overflow:auto;scrollbar-width:thin;scrollbar-color:#465e5a transparent;z-index:3}aside a{color:inherit;text-decoration:none;display:flex;gap:11px;align-items:baseline;font-size:14px;line-height:1.44;padding:8px 9px;border-radius:3px}aside a:hover,aside a.on{background:#254446;color:white}aside a.on{box-shadow:inset 2px 0 var(--gold)}aside i{font:13px ui-monospace,monospace;color:var(--gold)}aside b{letter-spacing:2px;color:var(--gold);font:600 15px/1.6 Georgia,serif}aside header{padding:0 9px 17px;font-size:13px;border-bottom:1px solid #435655;margin-bottom:12px}aside small{font-size:11px;letter-spacing:2px;color:#a6bbb6;padding:15px 10px 5px;display:block}aside input{border-radius:4px;padding:6px 9px;background:#193435;border:1px solid #4d6865;width:100%;font-size:14px}aside input::placeholder{color:#bacbc7}aside button{color:var(--gold);border-color:#516765}aside button:hover{background:#254446}#found{color:#bdd1c9;font-size:12px;padding:5px 9px}main{margin-left:280px;padding:0 clamp(22px,5vw,88px) 80px}article,.tools{max-width:980px;margin:auto}.tools{display:flex;align-items:center;justify-content:space-between;padding:20px 0;color:var(--mute);gap:9px;font-size:13px}.tools div{display:flex;gap:6px}.intro{background:linear-gradient(115deg,#132b2c,#204244);padding:clamp(25px,4vw,58px);color:#fcf6e5;position:relative;isolation:isolate;overflow:hidden;border-top:4px solid #c3995f}.intro:after{content:"";position:absolute;z-index:-1;right:-115px;top:-80px;width:405px;height:405px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 24px,#ddb0714a 25px,transparent 26px 34px),repeating-conic-gradient(#ddb07139 0deg .32deg,transparent .33deg 15deg);mask:radial-gradient(circle,transparent 35%,#000 36%,#000 68%,transparent 69%)}.intro small{letter-spacing:3px;color:var(--gold);font:14px Georgia;letter-spacing:3px}.intro h1{font-size:clamp(29px,3.3vw,49px);line-height:1.43;margin:23px 0;font-weight:600}.intro p{color:#d0ded5;font-size:14px;margin:0}.intro a{color:var(--gold);font-size:14px;margin-right:18px;display:inline-block}.intro footer{margin-top:22px;padding-top:12px;border-top:1px solid #fff3}h1,h2{font-family:"Songti SC","Noto Serif CJK SC",SimSun,serif;letter-spacing:.035em}h2{font-size:1.72em;line-height:1.55;border-top:1px solid var(--accent);padding-top:24px;margin:64px 0 22px}h3{line-height:1.6;margin:38px 0 12px;font-size:1.17em;color:var(--highlight)}p{margin:13px 0}strong{font-weight:650}blockquote{margin:25px 0;background:var(--wash);border-left:4px solid var(--accent);padding:12px 24px}li{margin:10px 0}ul,ol{padding-left:1.5em}li::marker{color:var(--accent)}.scroll{overflow:auto;margin:20px 0 28px}table{width:100%;border-collapse:collapse;font-size:.88em;line-height:1.7}th,td{border-bottom:1px solid var(--line);padding:12px 14px;vertical-align:top;text-align:left}th{background:var(--night);color:#f0e4cd;font-weight:500;white-space:nowrap}td:first-child{font-weight:600;min-width:96px;color:var(--highlight)}tr:nth-child(even){background:var(--wash)}td a{overflow-wrap:anywhere}article p a[href^="http"]:after{content:"↗";font-size:.65em;vertical-align:super}mark{background:#f9d890;color:#243632}#rail{position:fixed;top:0;left:0;height:3px;background:#ca914b;z-index:8}#menu{display:none}.lab{border:1px solid var(--line);border-top:3px solid var(--highlight);margin:27px 0;padding:21px 25px;background:var(--wash);break-inside:avoid}.lab h4{margin:0 0 12px;font-size:1.05em}.lab label{display:grid;grid-template-columns:135px 1fr 76px;gap:12px;font-size:14px;align-items:center}.lab output{text-align:right;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--highlight)}.bar{display:grid;grid-template-columns:135px 1fr 76px;align-items:center;gap:12px;font-size:14px;margin:9px 0}.bar i{height:13px;background:var(--highlight);display:block;border-radius:2px}.bar:nth-child(even) i{background:#be833b}.lab p{font-size:.88em;margin:12px 0 0;color:var(--mute)}.lab button{float:right}#up{position:fixed;right:14px;bottom:14px;background:var(--paper);color:var(--highlight);font-size:18px}
+@media(max-width:960px){aside{display:none;box-shadow:10px 0 80px #0008}aside.open{display:block}main{margin:0;padding:0 5vw 60px}#menu{display:block;position:fixed;bottom:15px;left:12px;z-index:4;background:var(--night);color:white}aside{padding-bottom:70px}.tools>span{display:none}.tools{justify-content:flex-end}}
+@media(max-width:600px){body{--font:16px}.intro{padding:20px}.intro a{margin-right:10px}.intro small{letter-spacing:1px}h2{font-size:1.42em}td{min-width:135px}.lab{padding:15px 10px}.bar,.lab label{grid-template-columns:105px 1fr 53px;gap:6px;font-size:13px}.lab h4{font-size:15px}blockquote{padding:8px 13px}}
+@media print{aside,.tools,#menu,#up,#rail,.lab button,.intro footer{display:none!important}body,body.dark{--paper:white;--ink:black;--line:#ccc;--highlight:#163e39;--wash:#f5f5f5;--mute:#333;--accent:#633;font-size:10.5pt}main{margin:0;padding:0}h2{break-before:page;margin-top:0}h2,h3{break-after:avoid}tr{break-inside:avoid}.scroll{overflow:visible}.intro,.intro p,.intro small,th{background:white;color:black}.intro:after{display:none}table{font-size:9pt}td,th{min-width:0!important;padding:5px 6px}a{color:inherit}}
+</style></head><body><div id="rail"></div><button id="menu">目录 / 检索</button><aside><header><b>POE II　 /　 01</b><br>外部游戏设计研究</header><input id="search" type="search" placeholder="检索正文，例如 破甲" aria-label="检索正文"><div id="found" aria-live="polite"></div><nav><small>导览</small><a href="#s00"><i>00</i>怎么读这份研究</a><small>体验与系统</small><a href="#s01"><i>01</i>玩家真正重复的循环</a><a href="#s02"><i>02</i>职业、升华、天赋与武器如何分工</a><a href="#s03"><i>03</i>技能系统如何产生组合</a><a href="#s04"><i>04</i>资源经济、触发器与自动化</a><small>战斗与构筑</small><a href="#s05"><i>05</i>攻击系统</a><a href="#s06"><i>06</i>异常状态、控制与破防</a><a href="#s07"><i>07</i>防御系统</a><a href="#s08"><i>08</i>八个构筑案例</a><a href="#s09"><i>09</i>比较构筑时要算什么</a><small>物品与内容</small><a href="#s10"><i>10</i>装备与词缀</a><a href="#s11"><i>11</i>制作系统</a><a href="#s12"><i>12</i>动作、地图、敌人与首领设计</a><a href="#s13"><i>13</i>战役、试炼和终局</a><a href="#s14"><i>14</i>掉落、市场、赛季及重复游玩</a><a href="#s15"><i>15</i>世界、视听、界面和知识传递</a><small>评审与资料</small><a href="#s16"><i>16</i>反向评审</a><a href="#s17"><i>17</i>跨品类迁移</a><a href="#s18"><i>18</i>可复用的设计评审方法</a><a href="#s19"><i>19</i>证据索引与后续复核</a></nav></aside><main><div class="tools"><span>研究笔记　／　2026.12.31</span><div><button id="size">大字</button><button id="theme">夜读</button><button onclick="print()">打印</button></div></div><article><div class="intro" id="start"><small>PATH OF EXILE 2　·　DESIGN STUDY</small><h1>流放之路 2<br>游戏设计与构筑机制研究</h1><p>20 节研究　 ·　8 个构筑案例　 ·　3 个交互算例　 ·　77 个外部来源链接</p><footer><a href="#s08">构筑案例</a><a href="#lab1">护甲与承伤</a><a href="#lab2">输出窗口</a><a href="#lab3">制作风险</a><a href="#s17">跨品类迁移</a></footer></div><blockquote>
+<p><strong>核心判断</strong>　POE2 最值得拆解的是，玩家可以用几种不同的方法解决同一个战斗问题，而每个解法又会改变下一个问题。能稳定冰冻的人可以少退一步，多打一次。为此牺牲的单次伤害，又可能让首领战里第一次冰冻来得太晚。角色面板只记录了这段因果关系的一部分。</p>
+</blockquote>
+<h2 id="s00">00　怎么读这份研究</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>想回答的问题</th>
+<th>优先阅读</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>为什么玩家愿意反复练新角色</td>
+<td>01 体验循环、02 角色身份、14 赛季与经济</td>
+</tr>
+<tr>
+<td>怎样让技能之间发生关系</td>
+<td>03 技能系统、04 资源与触发、08 构筑拆解</td>
+</tr>
+<tr>
+<td>为什么面板很高却打不动、扛不住</td>
+<td>05 攻击、06 异常与控制、07 防御、09 量化比较</td>
+</tr>
+<tr>
+<td>怎样让掉落有期待、制作有决策</td>
+<td>10 装备、11 制作、13 终局、14 市场与赛季</td>
+</tr>
+<tr>
+<td>怎样把操作和构筑放在一起考验</td>
+<td>12 遭遇与首领、13 试炼与地图、15 反馈与可读性</td>
+</tr>
+<tr>
+<td>如何判断某个理念能否借鉴</td>
+<td>16 反例与取舍、17 跨品类边界、18 评审和验证、19 证据索引</td>
+</tr>
+</tbody></table></div>
+<h3>证据与版本边界</h3>
+<p><strong>规则</strong>依赖公开产品说明、补丁记录及数据词条。<strong>访谈</strong>只在设计人员明确表达过的地方据其归因。<strong>分析</strong>代表本研究的因果解释，<strong>算例</strong>使用假设参数，<strong>验证</strong>提出可证伪的观察方法。凡文中提到“为什么有效”“风险”“推论”，均属分析，不代替官方意图或真实用户统计。</p>
+<p>以可查的正式版公开材料为背景，按机制注明版本。官方<a target="_blank" rel="noopener noreferrer" href="https://www.pathofexile.com/forum/view-thread/4023062">发布迁移公告</a>指向<a target="_blank" rel="noopener noreferrer" href="https://pathofexile2.com/community/post/683">正式版 1.0.0 公告</a>，后者正文依赖脚本，本次未能逐条读取。正式版结构以<a target="_blank" rel="noopener noreferrer" href="https://store.steampowered.com/app/2694490/Path_of_Exile_2/">开发商在 Steam 的产品说明</a>和<a target="_blank" rel="noopener noreferrer" href="https://www.pcgamer.com/games/rpg/path-of-exile-2-review/">正式版长评</a>交叉理解。0.3 和 0.5 采用当期官方原文，作为设计演变案例。PoE2DB 是社区维护的游戏数据镜像，可能同时收录历史、隐藏和已改动内容。下文按词条讨论规则，避免把词条收录等同于某个版本必能取得。</p>
+<p>这是一份资料研究，未登录游戏、未对战斗逐帧采样、未采集服务器数据。中文名称用于说明，关键处附英文检索词。引用按段就近给出。文中没有《天隙》的变更承诺、数值表或待执行任务。</p>
+<h2 id="s01">01　玩家真正重复的循环</h2>
+<h3>1.1 四个时间尺度</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时间尺度</th>
+<th>玩家在问什么</th>
+<th>产生决定的条件</th>
+<th>结果如何传到下一层</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一次出招</td>
+<td>现在能不能贪这一击</td>
+<td>前摇、朝向、距离、敌人的下一动作</td>
+<td>命中、控制积累、暴露时间、剩余资源</td>
+</tr>
+<tr>
+<td>一场遭遇</td>
+<td>先拆谁、在哪打、何时收尾</td>
+<td>目标类型、地形、药剂余量、状态窗口</td>
+<td>是否保留资源、路径是否安全、掉落是否可拿</td>
+</tr>
+<tr>
+<td>一次构筑调整</td>
+<td>短板能用哪个部位最低成本补上</td>
+<td>技能插槽、属性要求、抗性缺口、货币与备件</td>
+<td>可挑战的内容、每轮成本、战斗节奏</td>
+</tr>
+<tr>
+<td>一个角色或赛季</td>
+<td>值得去哪里、是否换一个解法重新玩</td>
+<td>终局目标、专属掉落、物价、版本规则</td>
+<td>下一条路线、下一次转型或新角色</td>
+</tr>
+</tbody></table></div>
+<p><strong>最短的闭环</strong>可以只用一场首领战解释。玩家发现首领在自己蓄力时离开，于是考虑加快动作、让敌人留在原地、换攻击角度、在敌人出手后再蓄力，或换成能追踪的技能。这五种做法分别占用装备、控制、位置、等待时间和技能选择。任何一种成功，都会改变玩家下一次看掉落时的优先级。</p>
+<p><strong>最长的闭环</strong>需要目标内容反过来挑选构筑。一个在密集敌群中靠击杀维持资源的角色，可能先选择高密度玩法赚取材料，再用这笔资源补足单体续航。若所有内容都只比清场速度，整个终局会把不同构筑压回同一条赛道。</p>
+<h3>1.2 三种乐趣相互牵制</h3>
+<ul>
+<li><strong>理解的乐趣</strong>。发现两个原本各自有用的技能可以共享同一个状态，玩家获得一条可迁移的知识。</li>
+<li><strong>执行的乐趣</strong>。知道组合成立之后，还要把敌人留在作用范围内。动作成败让同一套配置有发挥差异。</li>
+<li><strong>成长的乐趣</strong>。早期需要手动处理的杂兵，成型后可以一击处理。节约的注意力可以分给稀有敌人的危险动作。</li>
+</ul>
+<p>这三者并不总是同时增强。若每群小怪都必须完整施放三段连招，成长会失去“我已经能省掉这一步”的体感。若任何敌人都在攻击前死亡，读招和防御就失去检验场。值得观察的是<strong>玩家成型后可以省掉哪些步骤，仍需亲自判断哪些步骤</strong>。</p>
+<h3>1.3 用版本变化看设计团队如何纠错</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>有记录的变化</th>
+<th>设计分析</th>
+<th>新风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>早期公开设计</td>
+<td>技能连接与装备分离，部分招式能移动、修正目标</td>
+<td>减轻尝试技能和换装时的重复劳动，保留动作判断</td>
+<td>复杂性转移到技能标签和说明</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>取消每角色同一种辅助只能用一份的限制，扩展层级与血脉辅助</td>
+<td>原有限制让玩家为不同技能争夺基础组件，组合成本可能超过乐趣</td>
+<td>通用强辅助趋同，需要行为差异和机会成本</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>终局加入固定地标、机制任务、独立故事线与专精</td>
+<td>为随机地图提供可追踪的中期目标</td>
+<td>多个系统同时解锁会占用学习时间</td>
+</tr>
+<tr>
+<td>正式版公开体验</td>
+<td>完整战役、长线终局与赛季内容并行</td>
+<td>战役本身要有完整价值，也要服务第二个角色</td>
+<td>重复战役的学习收益与时间成本会逐季变化</td>
+</tr>
+</tbody></table></div>
+<p>依据见 <a target="_blank" rel="noopener noreferrer" href="https://news.xbox.com/en-us/2024/07/24/path-of-exile-2-more-fun-more-flexible-more-evil/">Xbox Wire 对 Jonathan Rogers 的访谈</a>、<a target="_blank" rel="noopener noreferrer" href="https://www.pathofexile.com/forum/view-thread/3826682">0.3 官方改动</a>、<a target="_blank" rel="noopener noreferrer" href="https://www.pathofexile.com/forum/view-thread/3932540">0.5 官方改动</a>、<a target="_blank" rel="noopener noreferrer" href="https://www.pcgamer.com/games/rpg/path-of-exile-2-review/">正式版评测</a>。后两列是研究判断。</p>
+<h2 id="s02">02　职业、升华、天赋与武器如何分工</h2>
+<h3>2.1 身份从一个容易理解的起点开始</h3>
+<p>Rogers 在<a target="_blank" rel="noopener noreferrer" href="https://news.xbox.com/en-us/2024/07/24/path-of-exile-2-more-fun-more-flexible-more-evil/">访谈</a>中把职业与玩家预期的幻想联系起来。选择德鲁伊时，变形是玩家期待的一部分。职业让人能在尚未理解几百项技能时回答“我想成为谁”。<a target="_blank" rel="noopener noreferrer" href="https://store.steampowered.com/app/2694490/Path_of_Exile_2/">官方商店页</a>同时强调跨职业组合技能和双重专精。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>系统</th>
+<th>主要决定</th>
+<th>限制来源</th>
+<th>它为其他系统腾出的空间</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基础职业</td>
+<td>初始方向、天赋起点、可选升华</td>
+<td>天赋距离、初始属性和升华路径</td>
+<td>技能可以跨职业尝试</td>
+</tr>
+<tr>
+<td>武器类型</td>
+<td>具体动作、可使用的技能及攻击基础</td>
+<td>武器要求、攻速、射程、手部占用</td>
+<td>职业不必承担全部动作差异</td>
+</tr>
+<tr>
+<td>技能宝石</td>
+<td>这次按键进行什么行为</td>
+<td>技能需求、资源、瞄准、时间</td>
+<td>不必靠一件固定装备维持整组连接</td>
+</tr>
+<tr>
+<td>辅助宝石</td>
+<td>行为怎样改变、为了改变付什么代价</td>
+<td>兼容性、插槽、成本倍率和限制</td>
+<td>同一主技能允许多个用途</td>
+</tr>
+<tr>
+<td>普通天赋</td>
+<td>路径、资源效率、弥补短板</td>
+<td>连接成本、有限点数</td>
+<td>为多种终点提供共同工具</td>
+</tr>
+<tr>
+<td>关键天赋 Keystone</td>
+<td>改写一条基础规则</td>
+<td>显式代价、其他投入失效</td>
+<td>允许形成非常规生存或输出架构</td>
+</tr>
+<tr>
+<td>升华 Ascendancy</td>
+<td>让某些投资拥有独特回报</td>
+<td>职业、试炼、点数与前置</td>
+<td>建立同技能不同角色的长期分歧</td>
+</tr>
+<tr>
+<td>装备</td>
+<td>承接数值缺口、稀有规则、转型条件</td>
+<td>槽位、词缀、需求、获得成本</td>
+<td>把一次掉落接到多条成长线上</td>
+</tr>
+</tbody></table></div>
+<h3>2.2 天赋盘的价格包含“路费”</h3>
+<p>假设节点甲提供 18% 增加伤害，走过去额外要三点，途中没有当前需要的属性。节点乙只有 12%，但就在旁边。甲每点平均获得 4.5%，乙当下每点获得 12%。如果甲后方还有两个计划必经的核心节点，那么这三点又不能全部算在甲头上。</p>
+<p><strong>评审方式</strong>。分别算“现在多走几步”“最后成型总共用几步”“退掉旧路径需要替哪些装备补属性”。一张好的天赋盘允许短期最优与长期最优有合理分歧，并给玩家看得懂的过渡路线。若从每个起点到同一个必点区域都只是在交税，地图再大也很少产生选择。</p>
+<h3>2.3 规则型天赋怎样改变估价</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>例子</th>
+<th>可查规则</th>
+<th>重新变值钱的东西</th>
+<th>被削弱的旧投资</th>
+<th>转型前要验证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Chaos_Inoculation">异灵之体 Chaos Inoculation</a></td>
+<td>最大生命降至 1，免疫混沌伤害与流血</td>
+<td>能量护盾总量及恢复、避免连续受击</td>
+<td>普通最大生命投资</td>
+<td>护盾被打空前能否脱离，弱点是否已覆盖</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Eldritch_Battery">异能魔力 Eldritch Battery</a></td>
+<td>最大能量护盾转为最大魔力，魔力消耗也提高</td>
+<td>护盾底材作为资源容量，回魔与费用控制</td>
+<td>原有护盾防线</td>
+<td>额外容量能多施放几次，失去的生存由谁承担</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Resolute_Technique">Resolute Technique</a></td>
+<td>词条与 0.3 记录显示命中值翻倍、无法暴击</td>
+<td>稳定命中的攻击与非暴击收益</td>
+<td>暴击率、暴击收益和依赖暴击触发的技能</td>
+<td>实际命中率改善是否抵得上整条暴击链损失</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Sanguimancy">血法师 Sanguimancy</a></td>
+<td>版本记录显示部分魔力消耗转成生命消耗</td>
+<td>施法时的生命恢复、危险期的成本管理</td>
+<td>只考虑魔力循环的配装方式</td>
+<td>连发时生命下降与首领爆发是否重叠</td>
+</tr>
+</tbody></table></div>
+<p><strong>版本陷阱</strong>。把旧作或旧版本的“永不落空”直接套到 Resolute Technique 就会得出错误结论。数值改动可以改变一条规则的性质，设计参考要记录日期、原始措辞对应的行为和失效场景。</p>
+<h3>2.4 双武器专精解决同一角色的两个工作</h3>
+<p>双重专精允许一部分天赋点随武器组切换。可以把一组设想为控制与准备，另一组负责兑现伤害。实际成本包括第二套可用装备、属性需求、动作衔接、切换时失去的防御或持续能力。技能仍有武器要求，常驻效果能否跨组保留要逐条核对。</p>
+<p><strong>反例</strong>。假设第二组只是每十秒切过去按一次始终需要维持的增益，玩家没有理由考虑何时切换。此时第二组增加了操作税。若第二组能让角色在怪群包围时换成带盾近战，安全后恢复远程输出，切换才与战场信息发生关系。</p>
+<h2 id="s03">03　技能系统如何产生组合</h2>
+<h3>3.1 技能是行为，辅助负责改写行为</h3>
+<p>把一个技能拆成八个问题看，比较容易发现其可组合性。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>例子</th>
+<th>常见误判</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>谁使用</td>
+<td>玩家、召唤物、由其他技能触发</td>
+<td>把玩家的攻击增伤给了召唤物</td>
+</tr>
+<tr>
+<td>怎样启动</td>
+<td>按下、引导、击杀、暴击后累积能量</td>
+<td>把一次满足条件当作必定立即施放</td>
+</tr>
+<tr>
+<td>要支付什么</td>
+<td>魔力、生命、精魂预留、充能、动作时间</td>
+<td>只算触发器，漏了被触发技能的限制</td>
+</tr>
+<tr>
+<td>作用在哪里</td>
+<td>近身、投射物路径、范围、地面物体</td>
+<td>把半径增长当成单体命中次数增长</td>
+</tr>
+<tr>
+<td>一次动作包含什么</td>
+<td>初次击中、爆炸、余波、持续减益</td>
+<td>所有部分都套用同一类加成</td>
+</tr>
+<tr>
+<td>产生什么条件</td>
+<td>冰冻、破甲、击杀、残留物、标记</td>
+<td>忽视先后次序与事件归属</td>
+</tr>
+<tr>
+<td>谁拿走这个条件</td>
+<td>后续攻击、自动技能、队友、其他消耗行为</td>
+<td>两种兑现方式争用同一份资源</td>
+</tr>
+<tr>
+<td>何时结束</td>
+<td>次数耗尽、持续时间、目标死亡、离开范围</td>
+<td>按满持续时间算收益，目标早就转阶段</td>
+</tr>
+</tbody></table></div>
+<p><strong>设计细节</strong>。标签首先描述兼容性，不能代替技能分段说明。一枚造成直接命中并附带持续伤害的投射物，能插某种投射辅助，只证明这组连接合法。持续伤害是否同时受益，仍要看修饰语实际针对投射物、击中、技能本身还是减益。</p>
+<h3>3.2 辅助的六种作用</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>它重写的变量</th>
+<th>典型交换</th>
+<th>检验方法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>几何</td>
+<td>投射物数量、连锁、散布、范围</td>
+<td>覆盖与单目标强度</td>
+<td>同一波怪，首击到最后一个危险目标死亡的时间</td>
+</tr>
+<tr>
+<td>时间</td>
+<td>重复、延迟、持续、冷却</td>
+<td>单次收益与被迫站立</td>
+<td>首领短窗口里实际完成多少段</td>
+</tr>
+<tr>
+<td>状态</td>
+<td>异常积累、施加条件、消耗条件</td>
+<td>准备速度与直接伤害</td>
+<td>第一次可靠控制出现在哪一秒</td>
+</tr>
+<tr>
+<td>资源</td>
+<td>消耗、预留、充能</td>
+<td>启动能力与持续能力</td>
+<td>连续十秒和四十秒后的资源余量</td>
+</tr>
+<tr>
+<td>自动化</td>
+<td>事件触发、追加动作</td>
+<td>操作负担与触发不确定性</td>
+<td>单首领时最长断档</td>
+</tr>
+<tr>
+<td>约束换强度</td>
+<td>增加限制、放弃某类效果</td>
+<td>高峰值与适用场景</td>
+<td>换到移动目标或免疫目标后还剩什么</td>
+</tr>
+</tbody></table></div>
+<p><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Chain_II">Chain II 版本词条</a>展示了连锁次数与伤害之间的取舍。<a target="_blank" rel="noopener noreferrer" href="https://www.pathofexile.com/forum/view-thread/3826682">0.3 官方记录</a>明确表明，早期限制同一种辅助在全角色只能使用一次，后来取消了这层限制，同时引入更多层级与终局血脉辅助。这里应区分角色级重复、单技能兼容和特殊辅助自己的限制。</p>
+<h3>3.3 一套组合有四种不同的连接方式</h3>
+<ol>
+<li><strong>先置物，再利用空间</strong>。先放避雷杆，后续连锁找到额外节点。连接存在于场地，价值随敌人的位置变化。</li>
+<li><strong>先改变目标，再兑现</strong>。先削甲，随后重击命中完全破甲目标。连接存在于敌人身上，换目标可能要重新准备。</li>
+<li><strong>先取得事件，再改变自己</strong>。标记目标，暴击取得充能，下一次连射用掉。连接由角色携带，可以决定留给谁。</li>
+<li><strong>让死亡传播效果</strong>。带有减益的目标死亡后向附近转移。连接存在于敌群结构，第一只怪什么时候死比面板总量更关键。</li>
+</ol>
+<p>四种结构虽然都能写成“A 后接 B”，但各自考验落点、集火、资源计划和击杀顺序。详细技能与出处见第 08 节。</p>
+<h3>3.4 操作设计的底线</h3>
+<p>准备动作最好能独立解决一点问题。削甲本身能减轻物理减伤，冰墙本身能隔开敌人。若准备只负责让下一招从不可用变成可用，任何情境都先按同一个按钮，组合很容易退化成固定宏。问一个反事实问题最有效，<strong>这次我为什么有可能故意跳过第一步？</strong></p>
+<h2 id="s04">04　资源经济、触发器与自动化</h2>
+<h3>4.1 五种资源，五个不同的问题</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>资源</th>
+<th>回答的问题</th>
+<th>消耗或占用模式</th>
+<th>失衡症状</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>魔力 Mana</td>
+<td>这套动作能连续做多久</td>
+<td>频繁支付，靠恢复、药剂、偷取等补充</td>
+<td>攻速上升后反而常常空转</td>
+</tr>
+<tr>
+<td>精魂 Spirit</td>
+<td>哪些长期能力能够同时存在</td>
+<td>持续预留，分配给常驻技能、召唤或部分触发机制</td>
+<td>某个常驻组件成为所有角色的必选项</td>
+</tr>
+<tr>
+<td>充能球 Charges</td>
+<td>此前做成的事能留到何时使用</td>
+<td>由技能或事件生产，满足后续技能消耗</td>
+<td>清群常满，面对单个目标来源断绝</td>
+</tr>
+<tr>
+<td>触发能量 Energy</td>
+<td>某个事件发生多少次才值得自动兑现</td>
+<td>特定元技能积累，满足条件后触发</td>
+<td>从偶发突然跳到持续爆发，或首领战永不启动</td>
+</tr>
+<tr>
+<td>药剂与护符充能</td>
+<td>还能承受几次错误或异常</td>
+<td>有限次数，手动或自动消耗</td>
+<td>玩家以为是常驻免疫，实际关键时刻已耗空</td>
+</tr>
+</tbody></table></div>
+<p><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Spirit">Spirit</a> 是长期配置预算，<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Charges">Charges</a> 词条说明充能球本身默认不提供固有收益，需看消耗它的机制。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Cast_on_Critical">暴击时施放</a>与<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Cast_on_Freeze">冰冻时施放</a>各自有触发逻辑。触发能量不等于能量护盾，也不能把不同元技能当作共享同一条能量槽。</p>
+<h3>4.2 三道预算如何互相挤压</h3>
+<p><strong>出发前</strong>先分配持续预算。想维持更多召唤物，可能压缩其他常驻技能。<strong>战斗中</strong>再分配瞬时支付能力。想在敌人破势的两秒内连续施法，必须提前留足魔力。<strong>长战斗</strong>还要保证稳定流入，小怪击杀回复不能直接当成首领战的永久收益。</p>
+<p>算例。可用魔力 120，每次消耗 18，每秒施放 3 次，自然回复 24／秒。忽略离散结算，净消耗 30／秒，大约能连续施放 4 秒。攻速或施法速度提高到每秒 4 次后，净消耗 48／秒，持续时间约为 2.5 秒。在没有其他恢复和空档的长战里，两者都受制于每秒 24 ÷ 18 ≈ 1.33 次的补给上限。提速仍可能有用，因为它让同样的魔力在更短时间内打完，剩余时间可移动。</p>
+<p><strong>设计分析</strong>。玩家真正需要知道的是“刚好能不能打完这一套”。只显示每秒魔力恢复，很难理解为什么短窗口内会少放一次关键技能。</p>
+<h3>4.3 自动施法需要追踪四个环节</h3>
+<p>以暴击触发为例，先核对<strong>合格事件</strong>。玩家技能、召唤物或二次效果的暴击是否都被允许，不能凭动画判断。再核对<strong>能量收益</strong>。词条涉及敌人强度、命中相对异常门槛等条件，低伤高速暴击不一定与同次数强暴击等价。第三步检查<strong>兑现门槛</strong>，插入的法术及其限制可能改变节奏。最后看<strong>实际落点</strong>，法术成功触发时，原目标可能已经死亡。</p>
+<p>以简化系统举例，门槛 100，每次事件给 28，满后清零且溢出丢弃。每轮要 4 次，单次收益从 28 加到 32 仍需要 4 次。增加到 34 后只需 3 次。若每秒平均发生 2 次合格事件，理想触发频率从 0.5 次升到约 0.67 次。此处的门槛和增量都是示例，不代表某颗宝石的正式数值。</p>
+<p><strong>反馈需求</strong>。在显示进度条之外，玩家需要分清没有发生合格事件、发生但能量很少、已到门槛却无法施放、成功施放但没有命中。四者要修复的构筑部位完全不同。</p>
+<h3>4.4 触发链的边界</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Herald_of_Thunder">雷霆之捷 Herald of Thunder</a>要求特定来源的攻击击杀处于感电的敌人，后续攻击才获得额外落雷。把非捷技能来源写进条件，限制了效果自行续接的路径。对复杂系统，至少要区分动作发起者、事件所有者、伤害来源、是否允许二次触发、每个目标的触发次数、跨帧冷却和同时死亡的处理顺序。</p>
+<p><strong>可迁移的分析</strong>。把一套触发构筑画成有向图。每遇到从输出回到输入的环，就找其刹车。刹车可以是消耗、事件排除、内置冷却、目标数量或可持续时间。只检查一次出手的伤害，很容易漏掉高密度下每次释放都生成多个下一次释放条件的情况。</p>
+<h2 id="s05">05　攻击系统，从一次按键到敌人损失生命</h2>
+<h3>5.1 先把五条轴分开</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>轴</th>
+<th>典型取值</th>
+<th>它回答什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>来源</td>
+<td>攻击、法术、召唤物使用的技能、其他效果</td>
+<td>谁的武器、技能等级和增伤生效</td>
+</tr>
+<tr>
+<td>传递方式</td>
+<td>近战、投射、范围、连锁、地面区域</td>
+<td>能接触几个目标、能被哪些辅助改变</td>
+</tr>
+<tr>
+<td>伤害类型</td>
+<td>物理、火焰、冰冷、闪电、混沌</td>
+<td>使用哪些增伤、减免及异常基础</td>
+</tr>
+<tr>
+<td>结算形式</td>
+<td>击中 Hit、持续伤害 DoT</td>
+<td>是否涉及命中、格挡、击中触发、持续时间</td>
+</tr>
+<tr>
+<td>条件</td>
+<td>暴击、距离、敌人状态、近期事件</td>
+<td>何时有收益，是否存在覆盖率损失</td>
+</tr>
+</tbody></table></div>
+<p>攻击可以造成元素伤害，法术也可以造成物理伤害。投射物既可能来自攻击，也可能来自法术。火焰击中、点燃和燃烧地面即便颜色相似，也不能直接共享“击中时”的规则。参照 <a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Hit_Damage">Hit Damage</a>、<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/damage-defence-calc-order">伤害结算顺序</a>。</p>
+<h3>5.2 对一次普通击中的概念追踪</h3>
+<p>下面是用来排查的简化顺序，省略特定技能覆盖规则、取整、先后判定例外和多实体转移。它不等于引擎源码。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>要核对的信息</th>
+<th>遇到问题先看哪一处</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>接触与避免</td>
+<td>几何范围、目标有效性、命中与闪避、翻滚适用性</td>
+<td>技能看似碰到但没有击中事件</td>
+</tr>
+<tr>
+<td>基础伤害</td>
+<td>武器局部属性、攻击伤害系数、法术等级、附加伤害效用</td>
+<td>换了一件武器，法术数值为何基本没变</td>
+</tr>
+<tr>
+<td>类型转换与额外获得</td>
+<td>技能固有转换、其他来源转换、获得额外类型</td>
+<td>原类型增伤是否仍能作用</td>
+</tr>
+<tr>
+<td>输出修饰</td>
+<td>适用的增加与减少、更多与更少、暴击、伤害区间</td>
+<td>大数字究竟属于哪个计算环节</td>
+</tr>
+<tr>
+<td>承受转换与减免</td>
+<td>承受为其他类型、护甲、抗性、穿透</td>
+<td>同样伤害打不同怪的差异</td>
+</tr>
+<tr>
+<td>承受修饰与防御事件</td>
+<td>承伤修饰、偏斜、异常和眩晕相关计算、格挡</td>
+<td>零扣血是否仍发生击中</td>
+</tr>
+<tr>
+<td>资源损失</td>
+<td>保护效果、护盾、魔力代偿、生命、特殊后备资源</td>
+<td>哪层资源耗尽导致死亡</td>
+</tr>
+</tbody></table></div>
+<p>参考 <a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/damage-defence-calc-order">Mobalytics 结算顺序和例外</a>。触发、异常及持续伤害有独立规则，不应把下列期望值再整体乘一次来推算它们。</p>
+<h3>5.3 武器伤害为什么和法术等级分开</h3>
+<p>大量武器攻击从武器基础与技能列出的攻击伤害比例出发。法术往往自己列出随等级变化的基础伤害。可对照<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Lightning_Arrow">闪电箭</a>和<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Essence_Drain">精华吸取</a>。武器局部物理增伤可以先改变武器本体，角色的全局增伤再修改对应行为。施法者手里的武器即使有很高的攻击物理伤害，也需要技能有相应读取途径才会产生价值。</p>
+<p><strong>算例</strong>。忽略附加伤害、品质和取整，武器平均物理基础 80，局部增加 50% 后为 120。一次攻击使用 150% 武器伤害，得到 180。若角色层另有 100% 适用增伤，结果为 360。把局部 50% 和角色 100% 全都加在同一层，只会算出 300。先看物品本体上哪一行已经被改写，避免少算或双算。<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/item-modifiers">局部与全局词缀</a></p>
+<h3>5.4 加算、乘算和暴击期望</h3>
+<p>对同一部分伤害，可用下式做简化估算。</p>
+<p><strong>适用基础 ×（1 ＋ 增加合计 − 减少合计）× 各独立更多或更少因子之积 × 暴击期望 × 目标侧实际承受比例。</strong></p>
+<ul>
+<li>100 基础，已有 200% 增加，得到 300。再加 40 个百分点的增加得到 340，实际提升 13.33%。</li>
+<li>在原来 300 上获得独立的 20% 更多，得到 360，实际提升 20%。前提是作用于完整伤害且全程有效。</li>
+<li>如果 20% 更多只覆盖总伤害的 40%，并且只在其中一半伤害发生时生效，简化总提升是 4%。原来较小的常驻加算反而更好。</li>
+<li>同一效果的多层如何叠加要看说明。不能把“每层 5% 更多”一律解释为每层独立相乘。</li>
+</ul>
+<p><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Critical_Hits">暴击词条</a>区分攻击武器基础与法术技能基础。在只考虑一次普通暴击额外造成 100% 伤害的模型中，暴击率 25% 对应 1.25 倍期望。提高至 35% 后是 1.35 倍，实际相对增加 8%。如果提升的是“增加 40% 暴击率”，必须回到基础暴击率与同类增幅计算，不能直接加 40 个百分点。</p>
+<p>暴击还有一笔面板外价值。它可能触发元技能、消耗标记或取得充能。若暴击率上升恰好让关键技能能在首领每次破势内启动，其实际价值可能超过静态期望。反过来，三次攻击就结束的短窗口，平均值很好也可能一次暴击都没有。独立判定且每次 25% 时，三次全不暴击概率约 42.2%。实际技能是否共享一次暴击判定，必须另查。</p>
+<h3>5.5 转换与额外获得的区别</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Damage_Conversion">Damage Conversion</a>指出，技能自身的转换先于其他转换，转换完成后按新类型获得相关加成，持续伤害不能这样转换。常规转换重分配原有伤害，“额外获得”则可能在保留原有成分的同时产生另一份。不要照搬前作的类型记忆规则。</p>
+<p><strong>算例</strong>。一次攻击有 100 物理基础，技能转 60% 为冰，再有另一来源将剩余物理的 50% 转火。结果为 20 物理、60 冰、20 火。若全局物理增加 100%，冰增加 50%，火无额外加成，则分别为 40、90、20，共 150。此时一条适用于全部三部分的攻击增伤，和只影响 20 点基础的物理增伤，价值完全不同。</p>
+<p><strong>重要区别</strong>。武器局部物理词缀改变的是转换之前的武器基础。转换之后失去原类型的全局加成，不等于物理武器底材对元素转化流没有价值。<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/damage-defence-calc-order">结算章节</a></p>
+<h3>5.6 敌方抗性、曝露和穿透</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Resistances">抗性</a>对应元素与混沌等类型。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Exposure">曝露</a>是目标上的减益，作用强度可能受目标稀有度等因素影响。普通穿透针对相应伤害的有效减免计算，不自动等价于给目标挂一个全队共享的减抗状态。按<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/damage-defence-calc-order">计算指南</a>的常规规则，穿透不能独自把有效抗性穿到负值，而减抗可以。具体技能若显式改写这一规则，优先按技能处理。</p>
+<p>假设 100 点相应元素击中，目标可用抗性 40%。无修饰造成 60。先实际降低 15 个百分点，再穿透 10 个百分点，剩余 15%，造成 85，较原来提升 41.7%。换成只有 5% 抗性的目标，单独 10 点穿透在常规规则下只把 95 提到 100。<strong>同一词缀的价格随目标改变</strong>。另须区分抗性上限、超过上限的储备以及降低上限的效果。</p>
+<h3>5.7 清群与单体是两种不同的吞吐</h3>
+<ul>
+<li><strong>单体</strong>看同一目标每秒承受的有效命中。增加投射物不保证单目标可重复命中，重叠、穿透、返回与二次爆炸必须分别确认。</li>
+<li><strong>清群</strong>看从第一只怪到最后一只危险怪死亡的时间。打中 15 只已必死的怪，可能不如一发准确打断后排。</li>
+<li><strong>开荒</strong>看首击、第一次控制、首个击杀和下一次可安全移动的时间。把所有敌人都假设为“已处于全部减益”会严重高估启动慢的玩法。</li>
+<li><strong>长战</strong>看真正有资源、有目标且可以完成动作的时间。能边走边造成伤害的技能拥有额外的生存与输出价值。</li>
+</ul>
+<h2 id="s06">06　异常状态、控制与破防</h2>
+<h3>6.1 为什么状态不能只看概率和持续时间</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>机制</th>
+<th>形成与效果</th>
+<th>主要投资方向</th>
+<th>常见断点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Ignite">点燃 Ignite</a></td>
+<td>火焰击中参与相关易燃程度与点燃强度，产生火焰持续伤害</td>
+<td>有效首击、施加可靠性、异常强度和持续</td>
+<td>目标转阶段、强点燃已覆盖、重复小击未必等价</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Bleeding">流血 Bleeding</a></td>
+<td>需要施加来源，通常以击中的物理成分为基础，造成物理持续伤害</td>
+<td>单次物理强度、施加率、相关强化条件</td>
+<td>把物理伤害全部转换后失去普通基础</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Poison">中毒 Poison</a></td>
+<td>通常由物理和混沌击中贡献，需要施加来源，造成混沌持续伤害</td>
+<td>单层强度、同时生效上限、启动速度</td>
+<td>层数上限已满后，更多弱毒的边际收益下降</td>
+</tr>
+<tr>
+<td>冰缓与<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Frozen">冰冻</a></td>
+<td>减慢行动与积累到门槛后阻止行动是两种效果</td>
+<td>作用强度、积累速度、持续、对高门槛目标的有效性</td>
+<td>杂兵稳定冻结，首领迟迟不进窗口</td>
+</tr>
+<tr>
+<td>感电与电刑</td>
+<td>感电提高承伤，电刑提供动作中断与控制，施加规则不同</td>
+<td>感电效果与覆盖，电刑积累与释放时机</td>
+<td>把伤害放大和硬控视为同一个效果</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Heavy_Stun">重晕 Heavy Stun</a></td>
+<td>积累达到门槛后打断并限制动作</td>
+<td>单次击中、积累加成、兑现速度</td>
+<td>敌人在小技能时被控，大招时无控制可用</td>
+</tr>
+<tr>
+<td>破甲与完全破甲</td>
+<td>降低护甲，部分技能读取完全破甲状态获得额外效果</td>
+<td>破甲速度、物理占比、后续兑现</td>
+<td>削甲已完成但没有对口伤害，或兑现动作落空</td>
+</tr>
+</tbody></table></div>
+<p>补充依据见<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/ailments">异常综述</a>、<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/poison">中毒专项</a>、<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Armour_Breaker">碎甲打击</a>与<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Sunder">大地震击 Sunder</a>。不同资料对点燃、中毒的基础秒数存在版本差异，因此这里不拼接成一张所谓的最新时长表。</p>
+<h3>6.2 伤害型异常的关键是基础从哪里来</h3>
+<p>流血和中毒的常规说明指向击中的合格伤害成分，通常以目标减免前的相关成分为基础。不能直接拿怪物最终掉血量乘一个百分比，也不能把已提高击中基础的同一条增伤再默认为持续伤害多乘一次。随后要独立检查异常强度、持续时间、目标对此类持续伤害的减免，以及是否有专门限制为击中的词缀。</p>
+<p>例如目标有很高的护甲，一次物理击中扣血很少。只看这笔扣血就会低估可能产生的流血。相反，给击中增加穿透也不能直接推导持续部分同样享有穿透。<strong>击中、生成异常、异常伤害生效是三个检查点。</strong></p>
+<h3>6.3 三种优化方向很容易被混淆</h3>
+<ul>
+<li><strong>追求最强的一次</strong>。若同时生效的实例有限，大击中和能否把各种增益集中在同一击非常重要。</li>
+<li><strong>追求更快铺满</strong>。假定有效上限为 4 层，每秒命中 2 次，每次独立有 50% 成功率，平均约 4 秒才能积到 4 次成功，还没扣除过早到期的实例。目标只活两秒时，增加层数上限常常无效。</li>
+<li><strong>追求延长离场输出</strong>。持续时间增加可以使玩家有更多时间走位，但持续刷新同一效果且目标一直可打时，延长时长未必明显提高每秒强度。</li>
+</ul>
+<h3>6.4 控制同时改变攻防</h3>
+<p>一次两秒的控制若只让玩家多打一次，却取消了首领接下来四秒中最危险的追击，它的价值还包括保留药剂、护盾重启和避免队伍分散。控制也可能在敌人进入无敌或转场前被浪费。</p>
+<p><strong>验证</strong>。给同一个角色安排三种假想目标。第一种生命低、会被直接击杀。第二种生命高、控制可稳定生效。第三种控制门槛高、位移频繁。记录首次控制时间、被取消的攻击、控制内实际伤害、不能控制时的备用动作。只统计控制时长，无法判断它是否解决了问题。</p>
+<h2 id="s07">07　防御系统，先描述死亡，再选择属性</h2>
+<h3>7.1 一次伤害可以在哪里被处理</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>主要手段</th>
+<th>成功后发生什么</th>
+<th>仍然存在的威胁</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>不接触</td>
+<td>距离、横移、地形、先杀危险单位</td>
+<td>攻击没有接触角色</td>
+<td>封场、持续追踪、被包围</td>
+</tr>
+<tr>
+<td>避免击中</td>
+<td>适用的翻滚阶段、闪避</td>
+<td>该次符合条件的击中被规避</td>
+<td>持续地面、例外招式、下一次命中</td>
+</tr>
+<tr>
+<td>改变承受类型</td>
+<td>部分伤害由另一类型承受</td>
+<td>进入不同减免通道</td>
+<td>新类型抗性不足，转移只覆盖一部分</td>
+</tr>
+<tr>
+<td>减少伤害</td>
+<td>护甲、抗性、减伤、承伤修饰</td>
+<td>允许发生击中，但降低损失</td>
+<td>大击穿透、抗性缺口、易伤叠加</td>
+</tr>
+<tr>
+<td>偏斜 Deflect</td>
+<td>符合条件时部分削减击中伤害</td>
+<td>减轻本次损失</td>
+<td>仍发生击中，触发率有限</td>
+</tr>
+<tr>
+<td>格挡 Block</td>
+<td>阻止可格挡击中的伤害</td>
+<td>通常可以不扣该笔伤害</td>
+<td>仍可能受击中关联影响，某些招式不能挡</td>
+</tr>
+<tr>
+<td>资源吸收</td>
+<td>保护、能量护盾、部分构筑的魔力、生命及特殊资源</td>
+<td>把剩余损失分配给可用资源</td>
+<td>绕过、恢复延迟、共享资源枯竭</td>
+</tr>
+<tr>
+<td>恢复与重置</td>
+<td>药剂、再生、偷取、护盾充能、脱离</td>
+<td>为下一次失误准备</td>
+<td>单次致死、没有可攻击目标、持续压制</td>
+</tr>
+</tbody></table></div>
+<p>此表按功能分层，具体顺序随判定而异。参见<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/damage-defence-calc-order">结算顺序</a>、<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Block">格挡</a>、<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Deflect">偏斜</a>。</p>
+<h3>7.2 护甲对小击和大击的保护不同</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Armour">数据词条</a>明确护甲默认处理物理击中，越小的击中通常越容易被削减。下表采用<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/armour">Mobalytics 护甲指南</a>给出的模型 <strong>A ÷ (A + 10 × H)</strong> 作教学演算。A 为护甲，H 为一次参与计算的物理击中。这里不加入其他减伤和例外，不把系数当作永不变化的引擎常数。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>护甲</th>
+<th>物理输入</th>
+<th>单击减免</th>
+<th>总损失约值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>10,000</td>
+<td>10 次 × 100</td>
+<td>90.91%，按 90% 上限示意</td>
+<td>100</td>
+</tr>
+<tr>
+<td>10,000</td>
+<td>2 次 × 500</td>
+<td>66.67%</td>
+<td>333</td>
+</tr>
+<tr>
+<td>10,000</td>
+<td>1 次 × 1,000</td>
+<td>50%</td>
+<td>500</td>
+</tr>
+<tr>
+<td>10,000</td>
+<td>1 次 × 2,000</td>
+<td>33.33%</td>
+<td>1,333</td>
+</tr>
+</tbody></table></div>
+<p>同样总计 1,000 点输入，切成十次与一次，后果相差很大。因此护甲角色可能穿过杂兵箭雨却死于蓄力重击。单一“预计物理减免”百分比必须附带参考击中规模。</p>
+<section class="lab" id="lab1"></section><h3>7.3 闪避、偏斜、被动格挡、主动举盾与招架</h3>
+<ul>
+<li><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Evasion">闪避</a>与攻击者命中相关。<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/evasion">专项指南</a>还描述了熵值机制，连续判定不宜简化成独立抛硬币来估计连中概率。即使长期少吃很多伤害，也必须能承受漏进来的那一击。</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Deflect">偏斜</a>词条给出成功时部分减伤的规则。假设成功率 50%，成功削减 40%，在相同可偏斜击中和无其他交互的示例下，平均减伤 20%。未偏斜时仍需承受 100%。</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Block">格挡</a>通常阻止击中伤害，但格挡后仍可能受眩晕等影响。某些首领招式通过红色提示和声音声明不可格挡。</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Raise_Shield">主动举盾</a>为可格挡攻击提供主动答案，同时引入重晕风险，及时放下可衔接盾击。它改变玩家面对连续攻击时愿意坚持多久。</li>
+<li><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Parry">招架</a>把预判、挡下下一击与创造反攻机会组合起来。没有敌人出手时，主动防御不能凭空换取同样收益。</li>
+</ul>
+<p><strong>设计结论</strong>。格挡、闪避与部分减伤哪怕得到相同平均损失，也会产生不同的命中事件、资源缺口与反击节奏。比较时只看平均有效生命会抹掉这些差异。</p>
+<h3>7.4 抗性为什么越接近上限越显眼</h3>
+<p>若只承受一种可由抗性减免的伤害，生命为 P，抗性为 r，简化承受上限为 P ÷ (1 − r)。3,000 生命、60% 抗性可承受约 7,500 原始伤害，75% 时约为 12,000。抗性多了 15 个百分点，承受上限提高 60%，实际损失下降 37.5%。两个百分比回答不同问题。达到允许上限后，超出部分通常只在抵消相应降抗等场景有意义，不能当作已经提高了上限。</p>
+<h3>7.5 不同资源池有不同的失败方式</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Energy_Shield">能量护盾</a>对适用伤害先于生命承担损失，一段时间不损失护盾后可以快速重充。反复小额命中可能让它没有恢复窗口。按<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/damage-defence-calc-order">资源损失说明</a>，普通混沌伤害作用于护盾和中毒、流血绕过护盾是不同问题。不能简单写成“所有混沌都绕过护盾”。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://www.pathofexile.com/forum/view-thread/3932540">0.5 官方记录</a>还介绍了 Runic Ward，在生命降到 1 后才承接损失，并独立恢复。它和先于生命消耗的护盾拥有不同时间位置。即便两者面板容量相同，一个主要推迟掉血，另一个主要提供濒死缓冲。是否能承接某种例外损失要看具体条目。</p>
+<p>有魔力代偿的角色，受击消耗的可能也是紧急位移或反击的预算。只计算“生命加魔力”会忽略攻击对生存储备的挤占。生命施法同理，平时高频恢复很强，转场时却可能因为没有目标而停摆。</p>
+<h3>7.6 恢复决定第二次错误能否存活</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Leech">偷取</a>依赖合格事件与有效恢复实例，不能把所有命中逐次无上限相加。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Life_Flasks">生命药剂</a>、<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Mana_Flasks">魔力药剂</a>和<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Charms">护符</a>把主动补救和特定条件下自动保护分开。自动护符可以减少反应负担，但若被低危险事件提前消耗，重点攻击到来时可能不可用。</p>
+<p><strong>算例</strong>。最大生命 1,100，连续两次实际损失各 700，间隔 1 秒。第一次后剩 400。若下一秒内只恢复 250，第二击前只有 650，按普通致死规则死亡。恢复 350 则能剩 50。若第一击为 1,200，没有前置减免或保命机制，增加每秒恢复没有机会生效。</p>
+<h3>7.7 防御排查表</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>死亡表现</th>
+<th>第一怀疑</th>
+<th>应录什么</th>
+<th>可能无效的补救</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>满血被重击击杀</td>
+<td>单击承受不足、特定抗性缺口</td>
+<td>单击原始类型、受击前资源、有效减免</td>
+<td>只加击杀恢复</td>
+</tr>
+<tr>
+<td>频繁小伤后突然倒地</td>
+<td>恢复被压断、药剂耗尽</td>
+<td>最近五秒命中流和充能曲线</td>
+<td>只提高峰值护盾</td>
+</tr>
+<tr>
+<td>明明格挡仍无法操作</td>
+<td>眩晕、冰冻、不可挡招式</td>
+<td>击中是否成立、异常与动作状态</td>
+<td>继续堆同一种格挡率</td>
+</tr>
+<tr>
+<td>站着没怪也掉血</td>
+<td>持续地面或身上减益</td>
+<td>持续来源、剩余时间、位置</td>
+<td>继续堆只抵挡击中的属性</td>
+</tr>
+<tr>
+<td>能清图却打不过首领</td>
+<td>依赖击杀、控制门槛、输出窗口</td>
+<td>首领第一次断资源时刻、无小怪段落</td>
+<td>继续加清群范围</td>
+</tr>
+<tr>
+<td>换装后反而更脆</td>
+<td>属性要求或局部缺口连锁</td>
+<td>失效技能、抗性、预留和装备启用状态</td>
+<td>只比较新旧物品品质</td>
+</tr>
+</tbody></table></div>
+<h2 id="s08">08　八个构筑案例，从技能说明追踪到战斗行为</h2>
+<p>以下是<strong>机制样本</strong>，不宣称赛季强度、完整配装或特定版本的最优解。每例都给出一个能推翻直觉的测试。</p>
+<h3>8.1 闪电箭与避雷杆　｜　把空间变成输出资源</h3>
+<p><strong>规则</strong>　<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Lightning_Arrow">闪电箭 Lightning Arrow</a>命中敌人或墙体后产生连锁电束。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Lightning_Rod">避雷杆 Lightning Rod</a>留下可作为连锁节点的箭，接到电束后延迟爆发。词条还特别说明闪电箭会缩短相应延迟。场上数量与每根箭的可用次数有边界。</p>
+<p><strong>动作链</strong>　预计目标停留点 → 布置节点 → 从合适方向让电束接入 → 利用爆发窗口 → 目标转移时决定补杆或直接射击。</p>
+<ul>
+<li>清群时天然有多个节点，先布杆可能让第一群怪死得更慢。单体战时额外节点有机会补足周围没有杂兵的缺口。</li>
+<li>关键属性包括抵达节点的可靠性、持续、攻击速度、目标停留率和伤害。只堆持续时间，不能挽救已经离开覆盖区的首领。</li>
+<li>对手如果不断位移，最好把“打地上的杆”和“打移动中的怪”视为两套策略，计算何时停止追加布置。</li>
+<li><strong>验证</strong>。对站桩、每三秒位移一次、频繁转阶段三种目标分别测试。记录布置耗时、每根杆实际触发次数、每轮未命中爆发和有效总伤害。</li>
+</ul>
+<h3>8.2 碎甲打击与 Sunder　｜　把敌人状态变成爆发入口</h3>
+<p><strong>规则</strong>　<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Armour_Breaker">Armour Breaker</a>削弱护甲并能击退。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Sunder">Sunder</a>向前产生连续范围，命中部分敌人时能产生波及其他敌人的冲击波，对完全破甲敌人有额外物理承伤相关效果。不要根据旧攻略默认这一版本必定暴击或必定清空破甲。</p>
+<p><strong>动作链</strong>　选择值得准备的高价值目标 → 削甲 → 等待敌人硬直或承诺动作 → 调整朝向 → 重击并追击。</p>
+<ul>
+<li>杂兵已经会死时，跳过削甲。对重甲首领，削甲服务于后续整段物理输出。面对能被击退的小型敌人，准备动作反而可能把它推出攻击区。</li>
+<li>破甲和重晕是两条状态。前者影响减免或技能条件，后者创造安全时间。提前重晕却尚未破甲，可能浪费最好的输出窗。</li>
+<li><strong>验证</strong>。比较直接重击、先破甲再重击、把破甲完成点对齐重晕三种顺序。记录击杀耗时、被打断次数以及重晕开始时剩余破甲量。</li>
+</ul>
+<h3>8.3 传染与精华吸取　｜　第一具尸体的位置决定下一波</h3>
+<p><strong>规则</strong>　<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Essence_Drain">精华吸取 Essence Drain</a>通过投射物施加混沌持续伤害减益。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Contagion">传染 Contagion</a>让受影响目标死亡时传播自身、诅咒与符合条件的混沌持续减益。某些效果的传播对象数另有限制。</p>
+<p><strong>动作链</strong>　选先死且站在敌群中间的目标 → 叠好可传播状态 → 确保第一只死亡 → 让下一批受影响目标带着效果进入邻群。</p>
+<ul>
+<li>选最硬的精英作首个载体可能延误整次传播。最弱的目标也可能在第二个效果到达前被队友击杀。</li>
+<li>地形会改变敌群之间的距离。即使面板相同，窄巷、开阔场和分批刷新会得到不同收益。</li>
+<li>无小怪首领需要独立的持续伤害维持、减益和窗口策略，不能把清图时的传播倍率放入单体估算。</li>
+<li><strong>验证</strong>。固定敌人总生命，分别把 20 个目标放成一团、两团和逐个入场。记录首次传播时刻、平均每次手动施法覆盖的目标数及断链原因。</li>
+</ul>
+<h3>8.4 冰冻触发法术　｜　把控制转换成第二个动作</h3>
+<p><strong>规则</strong>　<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Cast_on_Freeze">Cast on Freeze</a>在造成冰冻时获得能量，达到门槛后释放连接的法术。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Comet">Comet</a>是可用来分析延迟落点和爆发的法术例子，具体连接、需求和费用应按当前客户端核实。</p>
+<p><strong>动作链</strong>　投入冰冻积累 → 获得控制 → 能量兑现法术 → 利用目标暂时停住来提高延迟命中率。</p>
+<ul>
+<li>冰冻有双重价值，同时提供安全时间与触发条件。伤害越高越容易触发控制时，进攻又可能减少未来承伤。</li>
+<li>同一构筑在弱怪身上可能先击杀后触发，法术落在空地。在高门槛目标身上可能迟迟无法触发。</li>
+<li><strong>验证</strong>。画出每次冻结、能量达到门槛、法术落地、目标死亡四个时间点。若“触发次数多但有效命中少”，继续加能量获取可能适得其反。</li>
+</ul>
+<h3>8.5 狙击印记与弹幕　｜　决定把充能留给谁</h3>
+<p><strong>规则</strong>　<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Snipers_Mark">Sniper&#39;s Mark</a>让目标下一次符合条件的暴击激活印记并产生狂怒球等收益。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Barrage">Barrage</a>强化下一次符合可重复条件的弓或投射矛攻击，并能消费狂怒球换取额外重复。</p>
+<p><strong>动作链</strong>　挂标记 → 用可靠的暴击获取资源 → 看下一次破绽还有多久 → 激活弹幕 → 把强化交给正确的攻击。</p>
+<ul>
+<li>攻速既能缩短等待暴击的时间，也可能让玩家误用普通攻击消耗为重招准备的增益。</li>
+<li>资源即将溢出时可以提前消费。首领即将转阶段时，保留比立刻花掉更好。判断依赖充能剩余时间和下一次可输出窗口。</li>
+<li><strong>验证</strong>。比较有多少充能自然消失，有多少强化交给了错误技能，有多少次在关键窗口内完成全部重复。</li>
+</ul>
+<h3>8.6 骷髅纵火者　｜　把友方单位当作有位置的材料</h3>
+<p><strong>规则</strong>　<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Skeletal_Arsonist">骷髅纵火者 Skeletal Arsonist</a>本身能持续作战，也能在满足生命条件时引爆友方召唤物。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Skeletal_Warrior">骷髅战士</a>提供观察常驻、复生单位占场价值的例子。是否属于可引爆目标仍以技能具体限制为准。</p>
+<p><strong>动作链</strong>　布置前排 → 敌人聚向前排 → 观察单位生命与敌方位置 → 选择继续让它阻挡或主动换成伤害 → 处理复生前的防线缺口。</p>
+<ul>
+<li>召唤物生命、数量、复生节奏、精魂预算和站位会共同定价。过度保护前排可能使低生命条件不常出现，过于脆弱又会来不及引爆。</li>
+<li>玩家用指令把被动输出转换成主动时机。关键是能否看见符合条件的单位，以及指令能否可靠选到它。</li>
+<li><strong>验证</strong>。记录符合条件到单位死亡之间的可反应时间、每次引爆覆盖的敌人数、引爆后玩家承受的额外追击。</li>
+</ul>
+<h3>8.7 举盾与招架　｜　同一种危险的两种收益</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Raise_Shield">举盾</a>与<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Parry">招架</a>可作为两种对照风格研究，不能默认同一副装备能同时满足两套要求。前者判断“还能顶多久、什么时候撤盾反击”，后者判断“下一击什么时候到、如何利用短暂失衡”。</p>
+<ul>
+<li>密集小击时，持续举盾提供时间，但积累风险。面对一记清楚的大动作，短时招架的机会成本可能更低。</li>
+<li>不可挡技能需要另一种答案。为了奖励擅长防御的玩家而让所有威胁都能永远举盾解决，会让走位和读招失去作用。</li>
+<li><strong>验证</strong>。按攻击类型分别统计接触、挡伤、受控、成功反击和放弃输出时间。单纯追求格挡率会漏掉“挡住了也没得到回合”的问题。</li>
+</ul>
+<h3>8.8 血法师　｜　伤害资源和生存资源共用一条生命线</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Blood_Mage">血法师升华索引</a>和<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Sanguimancy">Sanguimancy 版本记录</a>体现了生命支出与施法的绑定。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Life_Remnants">生命残片 Life Remnants</a>还把恢复放在地面上，击杀与间隔命中可以提供残片，拾取又要求玩家考虑路线。没有小怪时仍有命中来源，密集战与单体战的供给速度则不同。配装时先查成本怎样分摊，再决定用什么恢复。生命相关规则与施法频率不是两个互不相干的属性页。</p>
+<p>假定每次法术支付 20 点生命、每秒 4 次，稳定可达的恢复为 95／秒。站桩时净余 15／秒。移动、转场或恢复物不可达时，恢复降到 30／秒，继续施法变成每秒净失 50。此时停手有直接生存价值。数值仅为教学。</p>
+<ul>
+<li><strong>验证</strong>。分别测试全程有杂兵、仅一个首领、首领消失持续五秒。区分敌人造成的生命损失、主动施法支出和未兑现的恢复。死亡回放只写最后一击会误导玩家。</li>
+</ul>
+<h3>8.9 横向对照</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>构筑</th>
+<th>主要依赖</th>
+<th>最怕的内容</th>
+<th>高度相关的非伤害参数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>避雷杆</td>
+<td>可预判的战斗区域</td>
+<td>频繁瞬移</td>
+<td>节点距离、持续、触发延迟</td>
+</tr>
+<tr>
+<td>重击破甲</td>
+<td>同一目标持续存在</td>
+<td>短暂可打窗口</td>
+<td>准备时间、动作锁定</td>
+</tr>
+<tr>
+<td>传染</td>
+<td>首杀与邻接</td>
+<td>稀疏刷新</td>
+<td>传播半径、尸体位置</td>
+</tr>
+<tr>
+<td>冰冻触发</td>
+<td>控制事件</td>
+<td>异常门槛高</td>
+<td>积累速度、落点延迟</td>
+</tr>
+<tr>
+<td>标记弹幕</td>
+<td>有计划的充能</td>
+<td>目标频繁消失</td>
+<td>资源寿命、误消费率</td>
+</tr>
+<tr>
+<td>召唤引爆</td>
+<td>可用友方单位</td>
+<td>连续清场型范围伤害</td>
+<td>复生时间、指令可达性</td>
+</tr>
+<tr>
+<td>防守反击</td>
+<td>敌人可预测出手</td>
+<td>不可挡攻击、持续地面</td>
+<td>预警、转身、动作恢复</td>
+</tr>
+<tr>
+<td>生命施法</td>
+<td>持续可达的补给</td>
+<td>回复断档</td>
+<td>施法节奏、恢复延迟</td>
+</tr>
+</tbody></table></div>
+<h2 id="s09">09　比较构筑时要算什么</h2>
+<h3>9.1 把输出拆成一次真实遭遇</h3>
+<p><strong>观测有效输出 = 该观察窗口内的有效生命损失总和 ÷ 窗口时长。</strong> 对主目标、危险附加目标和无关杂兵分开记。击杀时超过剩余生命的溢出不计。若需研究护盾、回血或转阶段，另外列出打掉的护盾、被恢复的生命及不可选中时间。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>计算或记录方式</th>
+<th>它能揭示什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>启动时间</td>
+<td>接敌至第一笔关键收益</td>
+<td>跑图流派是否每群都重新准备</td>
+</tr>
+<tr>
+<td>动作兑现率</td>
+<td>有效命中或完成次数 ÷ 已开始动作数</td>
+<td>输出为何在移动首领上消失</td>
+</tr>
+<tr>
+<td>窗口伤害</td>
+<td>首领可被反击的 1、2、4 秒内造成的实际损失</td>
+<td>哪个技能适合短硬直</td>
+</tr>
+<tr>
+<td>资源断档</td>
+<td>目标可打但因缺资源无法执行计划动作的时间</td>
+<td>伤害缺口是否来自资源</td>
+</tr>
+<tr>
+<td>有效状态覆盖</td>
+<td>状态覆盖的可攻击时间，另算覆盖的实际伤害占比</td>
+<td>增益虽然常亮，却未覆盖重击</td>
+</tr>
+<tr>
+<td>清群尾时</td>
+<td>倒数目标死亡至整群危险消除的时间</td>
+<td>剩余远程怪、地形卡怪、过量集中伤害</td>
+</tr>
+<tr>
+<td>风险暴露</td>
+<td>启动至可取消或可重新防御的时间</td>
+<td>一次多打多少值得付出的风险</td>
+</tr>
+<tr>
+<td>失败成本</td>
+<td>死亡损失、重进路程与重新建立资源时间</td>
+<td>学习困难来自技能还是重试成本</td>
+</tr>
+</tbody></table></div>
+<h3>9.2 一个排名反转的算例</h3>
+<p>假定 A 开始准备 1.2 秒，之后持续造成 1,000／秒。B 准备 0.2 秒，之后持续造成 650／秒。两套方案均无空档、无尾伤。对窗口长度 T，A 的伤害为 1,000 × max(0, T − 1.2)，B 为 650 × max(0, T − 0.2)。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>可攻击窗口</th>
+<th align="right">A 伤害</th>
+<th align="right">B 伤害</th>
+<th>更高者</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 秒</td>
+<td align="right">0</td>
+<td align="right">520</td>
+<td>B</td>
+</tr>
+<tr>
+<td>2 秒</td>
+<td align="right">800</td>
+<td align="right">1,170</td>
+<td>B</td>
+</tr>
+<tr>
+<td>3 秒</td>
+<td align="right">1,800</td>
+<td align="right">1,820</td>
+<td>B</td>
+</tr>
+<tr>
+<td>4 秒</td>
+<td align="right">2,800</td>
+<td align="right">2,470</td>
+<td>A</td>
+</tr>
+<tr>
+<td>8 秒</td>
+<td align="right">6,800</td>
+<td align="right">5,070</td>
+<td>A</td>
+</tr>
+</tbody></table></div>
+<p>两条线约在 3.06 秒交叉。四次独立的两秒窗口与一次八秒窗口，总可打时间一样，若每次都重置准备，A 总计 3,200，B 总计 4,680。首领的无敌和转场设计可以在不改任何角色数值的情况下改变构筑排序。</p>
+<section class="lab" id="lab2"></section><h3>9.3 怎样判断是操作问题、构筑问题还是内容问题</h3>
+<ul>
+<li>同角色、同装备、同起点，用熟练与初次接触的输入比较。若收益主要来自取消、方向和抓窗口，操作解释力强。</li>
+<li>固定输入策略，替换一个结构件，例如取消击杀回蓝、换成常驻回蓝。单体表现大幅变化，说明资源来源是瓶颈。</li>
+<li>固定构筑和操作，替换怪群间距或首领转场频率。排名反转时，内容结构是真正的杠杆。</li>
+<li>看多个配装成本层级。昂贵成型后才合理的机制，需要同时观察它在过渡装备上的最低可玩状态。</li>
+</ul>
+<h2 id="s10">10　装备与词缀，掉落为什么值得停下来</h2>
+<h3>10.1 一件掉落至少有六个独立维度</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>玩家决策</th>
+<th>常见混淆</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>底材 Base</td>
+<td>本体武器速度、伤害、防御类型、隐式属性是否适合</td>
+<td>稀有度高就自动比低稀有度底材好</td>
+</tr>
+<tr>
+<td>物品等级 Item Level</td>
+<td>能进入哪些词缀及阶级的候选池</td>
+<td>与装备所需角色等级混为一谈</td>
+</tr>
+<tr>
+<td>稀有度 Rarity</td>
+<td>可以容纳哪些显式词缀结构</td>
+<td>把上限当成已有词缀数</td>
+</tr>
+<tr>
+<td>前缀与后缀</td>
+<td>当前缺口还有没有位置补</td>
+<td>还空一条就以为任何属性都能加</td>
+</tr>
+<tr>
+<td>词缀阶级与区间内数值</td>
+<td>是档位不够，还是同档掷值低</td>
+<td>把重掷数值当成可以直接升档</td>
+</tr>
+<tr>
+<td>特殊状态</td>
+<td>腐化、锁定、特殊词缀、插槽或相关制作约束</td>
+<td>只按当前战斗数值估价，漏算未来修改权</td>
+</tr>
+</tbody></table></div>
+<p>以普通稀有装备常见结构说明，魔法装备通常最多一前一后，稀有装备通常最多三前缀、三后缀。珠宝、特殊物品等有例外。词缀阶级与掉落品质标记、底材级别应分栏。阶级编号要按客户端版本解释，避免把编号直接当作可磨砺次数。参见<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/crafting-basics-part-1">制作基础</a>、<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/item-modifiers">词缀说明</a>。</p>
+<h3>10.2 词缀如何制造部位竞争</h3>
+<p><strong>同一位置的竞争</strong>。当两条都重要的属性占用同类词缀名额时，玩家必须把其中一个需求迁到别处。假设某一后缀可补抗或命中，换武器需要额外属性，原来的命中词缀又不能放弃。此时另一个部位一条看似平庸的复合词缀，可能因同时跨过两个门槛而比单条高伤更贵。</p>
+<p><strong>同一件物品的现在与未来</strong>。一件满词缀装备有五条可用，最后一条无关。另一件只有四条可用，但保留想要的一类空位。预算不足时前者更强，有定向工艺与材料时后者可能拥有更高上限。装备价值必须注明以什么制作成本比较。</p>
+<p><strong>复合词缀与界面</strong>。一条复合词缀可能显示多个属性，一些同类数值又会合并显示。玩家需要知道实际占用了几条、哪几项会一起被移除，以及添加新属性是否会与已有词缀组冲突。</p>
+<h3>10.3 传奇的理想角色是改变其他物品的估值</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Widowhail">Widowhail</a>这把弓会放大装备箭袋的收益。它用武器位置让另一个部位的词缀变得异常重要。评价这把弓需要把现有箭袋、替代武器、箭袋升级成本和角色真正能利用的属性一起比较。只有普通箭袋时可能不如高基础武器，强箭袋却能显著改变它的价值。</p>
+<p><strong>设计分析</strong>。规则型独特物品能带来一个新的掉落目标。风险也由此产生，如果极少数极品箭袋决定整个玩法能否成立，新玩家看到的独特物品和交易市场上展示的构筑将完全不同。最低可玩版本和高投入天花板必须分别评估。</p>
+<h3>10.4 实际换装算例</h3>
+<p>当前角色有 3,000 生命、75% 火抗。替换戒指后总输出提高 12%，火抗降到 55%。面对 6,000 原始火伤，损失从 1,500 变成 2,700，承伤上升 80%。若战斗中还有一次随后到来的 400 点实际伤害，旧装剩 1,100，新装可能阵亡。若另一个部位本就有足够的溢出火抗，结论又会反过来。</p>
+<p><strong>对比较界面的要求</strong>。除了物品对物品，还需要显示人物的有效变化、抗性缺口、失效条件、资源差额、被挤掉的功能和可继续制作的空间。一个绿色总分无法同时表达这些信息。</p>
+<h2 id="s11">11　制作系统，把随机性分给不同阶段</h2>
+<h3>11.1 货币是一套可以组合的操作</h3>
+<p>下表概括常规操作语义，未列特殊等级、限制物品和活动覆盖规则。来源见<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/currency-guide">制作通货指南</a>、<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/ssf-crafting">SSF 制作指南</a>。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>一般作用</th>
+<th>玩家实际购买的东西</th>
+<th>主要风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>蜕变 Orb of Transmutation</td>
+<td>普通变魔法，得到一条词缀</td>
+<td>低成本看第一条结果</td>
+<td>底材与次数</td>
+</tr>
+<tr>
+<td>增幅 Orb of Augmentation</td>
+<td>给合格魔法物品再添随机词缀</td>
+<td>补另一个可用位置</td>
+<td>不需要的结果占位</td>
+</tr>
+<tr>
+<td>富豪 Regal Orb</td>
+<td>魔法升稀有并增加词缀</td>
+<td>保留起手好词缀继续做</td>
+<td>升级后没有理想后续路线</td>
+</tr>
+<tr>
+<td>点金 Orb of Alchemy</td>
+<td>普通直接变为带多条词缀的稀有物品</td>
+<td>快速获得可判断的候选</td>
+<td>不能逐步观察每一步</td>
+</tr>
+<tr>
+<td>崇高 Exalted Orb</td>
+<td>给可用稀有空位增加随机词缀</td>
+<td>保留已有成果并尝试补强</td>
+<td>最后一个关键空位被占用</td>
+</tr>
+<tr>
+<td>混沌 Chaos Orb</td>
+<td>在普通适用规则下随机移除一条并增添一条</td>
+<td>有限替换机会</td>
+<td>可能丢掉最关键的一条</td>
+</tr>
+<tr>
+<td>剥离 Orb of Annulment</td>
+<td>随机移除一条</td>
+<td>尝试重新打开一个位置</td>
+<td>破坏原有核心</td>
+</tr>
+<tr>
+<td>神圣 Divine Orb</td>
+<td>重掷已有可变数值</td>
+<td>改善同一词缀结构的区间结果</td>
+<td>其他好数值同时变差</td>
+</tr>
+<tr>
+<td>瓦尔 Vaal Orb</td>
+<td>腐化，结果存在不确定性，后续修改受限</td>
+<td>追求普通路径拿不到的结果</td>
+<td>损失可继续修改的权利</td>
+</tr>
+</tbody></table></div>
+<p><strong>注意</strong>。这里最容易出现的错误，是用前作经验解释混沌石。随机替换一条与整件重洗，对高价值半成品的风险完全不同。</p>
+<h3>11.2 工艺层次的目的</h3>
+<ul>
+<li><strong>限定方向</strong>。精髓等材料把某项需求提前写进制作过程，适用品类与等级要逐个看。例如<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Essence_of_the_Body">生命类精髓</a>可按部位查询候选。</li>
+<li><strong>限定下一次操作</strong>。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Omen">预兆 Omens</a>把控制权放在下一次具体制作上。前缀控制、后缀控制等让玩家能把随机性限制在较小的区域。</li>
+<li><strong>保护已有成果</strong>。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Fracturing_Orb">破裂类通货</a>代表把部分修改固定下来的方向。固定之前仍需检查物品资格和命中关键词缀的概率。</li>
+<li><strong>延后揭晓与选择</strong>。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Desecrated_Modifiers">亵渎词缀</a>先放入未揭示的属性，满位可能挤走随机词缀。对应版本的<a target="_blank" rel="noopener noreferrer" href="https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/">亵渎制作案例</a>展示了从候选中选择、用预兆进一步限定结果的过程。</li>
+<li><strong>放弃后续修改换取上限</strong>。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Vaal_Orb">腐化</a>把最后一步变成性质不同的风险。相同损失发生在第一步和最后一步，对玩家的心理成本不同。</li>
+</ul>
+<h3>11.3 何时值得停手</h3>
+<p>假设市场或自用等价值为 100 的半成品，有一步工艺花费 12。结果 20% 值 200，50% 值 110，30% 值 20。期望结果 40 + 55 + 6 = 101，扣费后为 89，低于停手的 100。即使最高结果看上去翻倍，平均也不值得。</p>
+<p>若增加一种保护操作，多花 8，把失败后的保留价值从 20 提至 80，其他情况不变，则期望净值变为 40 + 55 + 24 − 20 = 99。保护减少了最差损失，但平均仍略低于停手。只有一件主武器的人可能仍选择停手。已有可用备份、目标是突破某道门槛的人，愿意为少数高结果付出成本。这个模型还没有计入买卖差价、时间和物品能否卖出。</p>
+<section class="lab" id="lab3"></section><h3>11.4 一个完整的制作判断流程</h3>
+<ol>
+<li>写下实战缺口，例如武器伤害不够，还是攻击命中不稳定。</li>
+<li>检查底材与物品等级。目标属性根本不在池内，继续投料没有意义。</li>
+<li>区分不可失去、可补救、完全无用的词缀，记录前后缀位置。</li>
+<li>选择能保留核心且最便宜的操作。观察第一步结果后重新估价。</li>
+<li>同时比较直接购买、换底重做和保留自用。已经花过的钱不能决定下一步是否合理。</li>
+<li>若要承担破坏性风险，先确认备用装备能否恢复当前角色的最低可玩状态。</li>
+</ol>
+<p><strong>设计分析</strong>。制作深度来自玩家可以选择何时知道结果、何时保护成果、何时换方向、何时停手。只有“投入材料再掷一次”的系统，即使材料名称很多，玩家实际重复的仍是同一个决定。</p>
+<h2 id="s12">12　动作、地图、敌人与首领设计</h2>
+<h3>12.1 打击感可以沿时间轴定位</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://news.xbox.com/en-us/2024/07/24/path-of-exile-2-more-fun-more-flexible-more-evil/">开发者访谈</a>把移动中使用部分能力、进入攻击距离时的动画、翻滚、攻击中调整目标等列为战斗手感的组成。它们分别解决“我能否保持位置”“角色为什么突然滑过去”“我是否有应急行动”“锁错目标是否毁掉整次动作”。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>时刻</th>
+<th>玩家需要知道</th>
+<th>诊断问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>输入被接受</td>
+<td>按键是否成功、为什么被拒绝</td>
+<td>资源不足、冷却与正在执行其他动作能否区分</td>
+</tr>
+<tr>
+<td>前摇</td>
+<td>何时锁方向、何时还能取消</td>
+<td>动画开始时敌人离开，损失是否可预判</td>
+</tr>
+<tr>
+<td>接触</td>
+<td>是否命中，碰到的是肉体、甲、盾还是地面</td>
+<td>命中画面、伤害和声音是否出现在同一时刻</td>
+</tr>
+<tr>
+<td>结果</td>
+<td>造成何种状态，能否继续打</td>
+<td>普通受击、硬直、完全破甲和免疫是否可辨</td>
+</tr>
+<tr>
+<td>后摇</td>
+<td>什么时候拿回移动或防御权</td>
+<td>失败是主动冒险，还是角色还被旧指令占用</td>
+</tr>
+<tr>
+<td>下一动作</td>
+<td>连招应该继续还是撤离</td>
+<td>自动连发、缓冲输入与翻滚抢占是否符合预期</td>
+</tr>
+</tbody></table></div>
+<p><a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Perfect_Strike">Perfect Strike</a>把引导和合适时机释放明确绑定，放开按键也成了有意义的动作。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Frost_Wall">冰墙 Frost Wall</a>的晶体可以阻挡、受损和爆炸，地形参与技能结算。前者给“时间”定价，后者给“空间”定价。两者都能让战斗区别于站桩比较伤害。</p>
+<h3>12.2 敌群应当按职责而非稀有度分析</h3>
+<p>下表是研究用分类，非官方怪物标签。把每类敌人替换成相同总生命的普通近战怪，就能观察这一类究竟提供了什么。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>职责</th>
+<th>要改变的行为</th>
+<th>与谁组合有效</th>
+<th>不公平征兆</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>接近与包围</td>
+<td>持续改变站位、避免死角</td>
+<td>后排投射物、延迟地面</td>
+<td>出生就堵住唯一出口</td>
+</tr>
+<tr>
+<td>方向压迫</td>
+<td>横移、绕掩体、切入后排</td>
+<td>前排阻挡者</td>
+<td>屏幕外无前兆的高伤攻击</td>
+</tr>
+<tr>
+<td>区域占用</td>
+<td>提前保留空地</td>
+<td>冲锋、环形安全区</td>
+<td>两个区域在判定时没有可达交集</td>
+</tr>
+<tr>
+<td>延迟威胁</td>
+<td>击杀后继续观察</td>
+<td>吸引玩家靠近的掉落</td>
+<td>掉落与死亡残留使用相同亮度和颜色</td>
+</tr>
+<tr>
+<td>高价值指挥或强化</td>
+<td>改变目标优先级</td>
+<td>数量多的低威胁单位</td>
+<td>无法看到强化来源，玩家只能等数值结束</td>
+</tr>
+<tr>
+<td>精英规则组合</td>
+<td>临时改变解题方式</td>
+<td>地形、常规兵种</td>
+<td>词缀将某类角色的全部应对方式同时封死</td>
+</tr>
+</tbody></table></div>
+<p><strong>地图直接改写职业强度</strong>。门框能帮助近战聚怪，也可能让玩家无法接近远程。窄道能提高贯穿攻击覆盖，却压缩横向躲避。大空地有利于绕行，也容易让炮台和持续地面被落在身后。比较两张图前，先记录通道宽度、稳定输出距离、掩体、回转空间、敌人出现方位和安全撤退方向。</p>
+<h3>12.3 首领样本一　伯爵 Geonor 的雾阶段</h3>
+<p>依据<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/count-geonor">伯爵战斗攻略</a>所记录的版本，雾覆盖场地边缘，玩家留在较小的区域内，还要处理狼群。伯爵的台词结束与穿场突袭具有时序联系，突袭会针对玩家此前的位置。其阶段、数值不作为当前所有难度的固定模板。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>战斗中的信息</th>
+<th>玩家学到的东西</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>空间</td>
+<td>外侧雾区压缩可活动范围</td>
+<td>先管理可用空间，再考虑追击</td>
+</tr>
+<tr>
+<td>目标</td>
+<td>小怪仍在逼近，首领暂时不在视野中央</td>
+<td>把怪群聚向一边，给下一步留空隙</td>
+</tr>
+<tr>
+<td>声音</td>
+<td>台词节奏为画外动作提供时间线索</td>
+<td>不看见首领也能准备应对</td>
+</tr>
+<tr>
+<td>时机</td>
+<td>突袭根据位置锁定并越过场地</td>
+<td>过早滚完后停在原地可能仍被追上</td>
+</tr>
+<tr>
+<td>反向学习</td>
+<td>第一次失败后可以认出上一条线索</td>
+<td>重试时改变动作，检验理解是否正确</td>
+</tr>
+</tbody></table></div>
+<p><strong>为什么值得研究</strong>。雾不是纯装饰，台词也具有战斗功能。空间、声音和敌人行为都在表达同一个危险。<strong>代价</strong>是听觉提示可能对静音玩家、听障玩家和不同语种的配音造成困难。若让句尾承担计时功能，就应检查字幕、语速变化和视觉等价提示。这是由案例提出的无障碍要求，不主张原作已经完整满足。</p>
+<h3>12.4 首领样本二　灰烬仲裁者 Arbiter of Ash</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/arbiter-of-ash">对应战斗指南</a>记录了会强化敌人或改变后续威胁的种子，以及连续要求玩家进入安全圈的攻击。这里的关键变化是，一部分危险要求主动接近特定位置。玩家不再能只靠向远处逃跑解决。</p>
+<ul>
+<li><strong>先做路线安排</strong>。观察预告落点，知道第二个目标在哪，决定第一个圈中站在哪一侧。</li>
+<li><strong>为未来付费</strong>。现在绕路清理会强化首领的物体，会少打几次。忽略它可能导致后续更难处理。</li>
+<li><strong>冲突可见</strong>。其他攻击可能在移动过程中继续出现。好的复合考验允许玩家提前看到冲突，差的组合则在最后一步突然要求角色拥有特定移动能力。</li>
+</ul>
+<p>该指南同时讨论了部分高难度安全区跨度与位移技能依赖。它适合作为设计反例来源，不能据此推断所有最新版本及角色都遇到相同情况。</p>
+<h3>12.5 一条可复用的可达性检查</h3>
+<p>设预警 1.30 秒，识别与输入需要 0.25 秒，之前动作在识别完成后仍锁定 0.20 秒，保留 0.10 秒误差。可移动时间约 0.75 秒。最低合理移动速度假设为 4 米／秒，则无位移技能时能走 3 米。若最近合法安全位置沿真实碰撞路径距离为 4.2 米，玩家必须提前预判、取消动作或使用额外位移。</p>
+<p>这不自动等于不公平。要继续确认四件事。此前是否已有预示？位移资源是否保证可用？可否格挡或承受？玩家是自主贪刀还是被强制锁住？若全部答案均否，就要重点审查这组攻击。连续安全区既要检查每一段，也要检查前一段结束时玩家是否能站在下一段的可行起点。</p>
+<h3>12.6 首领有三条难度曲线</h3>
+<ol>
+<li><strong>知识曲线</strong>。看不懂到能准确说出下一招，依赖信号一致性与重试成本。</li>
+<li><strong>执行曲线</strong>。看懂到稳定躲过，依赖输入响应、位移、节奏变化与空间压力。</li>
+<li><strong>构筑曲线</strong>。能活到最后但没资源收尾，依赖恢复、有效输出与转型方式。</li>
+</ol>
+<p>它们在死亡统计上可能完全一样。分析时把“完全不知道怎么死”“知道但按晚了”“做到了仍不够”分开。提高首领生命会延长三种体验中的每一种，却没有说明究竟在修哪一个问题。</p>
+<h2 id="s13">13　战役、试炼和终局，为什么还要再打一张图</h2>
+<h3>13.1 战役是有顺序的学习环境</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://store.steampowered.com/app/2694490/Path_of_Exile_2/">正式版产品说明</a>描述六幕战役、跨区域首领和多条终局故事线。<a target="_blank" rel="noopener noreferrer" href="https://www.pcgamer.com/games/rpg/path-of-exile-2-review/">正式版评论</a>从反复通关玩家的角度讨论战役节奏、演出和终局的关系。下面是对这种结构的教学拆分，不是官方章节教学表。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>玩家阶段</th>
+<th>值得教的东西</th>
+<th>理想证据</th>
+<th>常见误教</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首次拿到武器</td>
+<td>距离、命中、撤离</td>
+<td>换武器后能讲出动作差异</td>
+<td>只会比较物品颜色</td>
+</tr>
+<tr>
+<td>第一次有多种技能</td>
+<td>准备与兑现</td>
+<td>能说出什么时候不需要完整连招</td>
+<td>把所有冷却亮起的图标按完</td>
+</tr>
+<tr>
+<td>首次遇到明显失败</td>
+<td>分辨攻击类型和防御缺口</td>
+<td>下次尝试改变一个变量</td>
+<td>只能升好几级再回来</td>
+</tr>
+<tr>
+<td>首次凑齐联动</td>
+<td>状态、触发和资源条件</td>
+<td>缺组件时仍能用备用技能</td>
+<td>照抄组合却不知道为何断档</td>
+</tr>
+<tr>
+<td>进入终局</td>
+<td>角色优势与内容选择</td>
+<td>知道什么内容值得投入资源</td>
+<td>只会进入眼前最高等级的地图</td>
+</tr>
+</tbody></table></div>
+<p>战役给玩家提供相对固定的参照物。面对同一首领，玩家可以区分自己变熟练了、装备进步了，还是构筑改变了。随机区域则让玩家不能完全依靠背地图。两者组合才使多次通关同时有熟悉感和变化。</p>
+<h3>13.2 两类试炼在检验不同的能力</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/how-to-ascend">升华攻略</a>描述了试炼与升华点数的联系。下面对比两种可查机制，具体入口、需求层数和获取顺序随版本核对。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>维度</th>
+<th><a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/trial-of-the-sekhemas">丝克玛试炼 Trial of the Sekhemas</a></th>
+<th><a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/profile/lolcohol/guides/trial-of-chaos-guide">混沌试炼 Trial of Chaos</a></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>长期压力</td>
+<td>荣誉形成跨房间损耗，受伤留下后果</td>
+<td>每轮选择后续持续存在的试炼负面条件</td>
+</tr>
+<tr>
+<td>路线判断</td>
+<td>下一房、圣水、商人、恢复、恩赐、苦难和圣物</td>
+<td>在候选中选对自己最容易承受的挑战</td>
+</tr>
+<tr>
+<td>主要能力</td>
+<td>少受击、管理长期资源、判断绕路的价值</td>
+<td>识别多个负面条件之间的组合危险</td>
+</tr>
+<tr>
+<td>构筑偏置</td>
+<td>擅长承受后恢复的角色仍可能失去荣誉</td>
+<td>依赖特定空间、施法时间或移动方式的角色对特定组合极敏感</td>
+</tr>
+<tr>
+<td>对肉鸽的研究价值</td>
+<td>局内另一条资源曲线、房间前瞻、专属准备</td>
+<td>玩家主动决定难度构成，风险逐轮累积</td>
+</tr>
+</tbody></table></div>
+<p><strong>关键区别</strong>。荣誉把持续损耗变成问题。叠加负面条件把未来可能发生的冲突变成问题。前者需要恢复和路线预测，后者需要组合判断和保留退路。如果升华是所有构筑的重要门槛，就必须检查试炼是否过度处罚某个职业本来就应当采用的战斗方式。</p>
+<h3>13.3 终局的第二套构筑对象是地图</h3>
+<p>角色构筑决定“我能做什么”。<a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Waystones">Waystone</a>的层级和可修改属性参与决定地图难度与收益。0.5 的<a target="_blank" rel="noopener noreferrer" href="https://www.pathofexile.com/forum/view-thread/3932540">官方终局改版</a>又加入明确目的地、任务引导和多条玩法成长。此处以该版为案例，实际开放范围、点数和收益需按赛季核对。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>决策</th>
+<th>玩家选择的东西</th>
+<th>错误投入的后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>方向</td>
+<td>去哪个地标、接近哪条故事线</td>
+<td>进度分散，无法稳定靠近目标</td>
+</tr>
+<tr>
+<td>入场</td>
+<td>地图层级、难度词缀、是否值得投入</td>
+<td>投入高但成功率低，恢复成本超过收益</td>
+</tr>
+<tr>
+<td>内容</td>
+<td>用石板指定某类玩法，或留出随机空间</td>
+<td>重复刷当前构筑处理最差的遭遇</td>
+</tr>
+<tr>
+<td>长期培养</td>
+<td>通用地图成长、专项树和大师选择</td>
+<td>某项投入要多次游玩才回本</td>
+</tr>
+<tr>
+<td>兑现</td>
+<td>继续刷材料、挑战巅峰首领、出售或自用</td>
+<td>只计算最好掉落，低估失败和库存时间</td>
+</tr>
+</tbody></table></div>
+<p>一个尤其有价值的细节来自 0.5。官方解释，空石板槽会给随机内容留下机会，填满则能更明确地指定内容。这样，<strong>留空也有可理解的收益</strong>。另一个细节是，通用地图树在该版本可沿进度逐步完成，而大师配置保留同时生效选项的限制。长期收藏的完整感与每次出发的取舍被放在不同位置。</p>
+<h3>13.4 四类地图机制如何制造不同的最优路线</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>当期案例</th>
+<th>可查规则与行动</th>
+<th>构筑被怎样重新估价</th>
+<th>玩家得到的下一步目标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>裂隙 Breach</td>
+<td>击杀可延长裂隙持续，进度达到目标可进入稳定裂隙挑战</td>
+<td>快速启动、范围和移动能力价值上升</td>
+<td>从开裂隙到追求稳定裂隙及后续目标</td>
+</tr>
+<tr>
+<td>迷雾 Delirium</td>
+<td>深入雾中，读剩余时间和距离，决定是否引入额外遭遇</td>
+<td>移动输出、持续承压和路线效率价值上升</td>
+<td>选择继续深入还是保护已取得的效率</td>
+</tr>
+<tr>
+<td>祭坛 Ritual</td>
+<td>完成多处祭坛，使用贡品选择奖励，部分版本可把余量转为其他进度</td>
+<td>狭小区域持续作战、资源规划</td>
+<td>目标奖励、后续首领与连地图挑战</td>
+</tr>
+<tr>
+<td>深渊 Abyss</td>
+<td>沿指定区域和裂缝推进，部分地图目标通向深层首领</td>
+<td>追击、应对分批刷怪、清群转单体</td>
+<td>从遭遇过渡到深层挑战和制作材料</td>
+</tr>
+</tbody></table></div>
+<p>依据见 <a target="_blank" rel="noopener noreferrer" href="https://www.pathofexile.com/forum/view-thread/3932540">0.5 官方记录的 Delirium、Breach、Ritual、Abyss 小节</a>。独立机制若都只奖励相同资源、都要求最高瞬时清怪速度，玩家很快只会选平均收益最高的那一个。</p>
+<h3>13.5 最适合深入研究的两个历史实验</h3>
+<p><strong>实验 A　让制作目标决定即将面对的战斗。</strong> 0.5 的 Runes of Aldur 联盟允许玩家在遗迹上选择配方形状。追加形状会增加波次，并给敌人添加相应修饰。完成战斗才能领取制作结果。玩家在战斗前已经知道这场挑战与哪件物品有关。</p>
+<p>它把一般的“打怪掉材料，再回城配装”缩成一次可见契约。想要的装备、愿意承担的难度和战斗兑现发生在同一段体验里。最大的风险是材料先付且损失过重时，玩家会只选保守配方。奖励和危险缺乏对应时，玩家会觉得被强迫打额外波次。</p>
+<p><strong>实验 B　让过去几张地图重返最终战。</strong> 同版 Rite of the Nameless 把五张地图串成连续祭仪，前面遭遇的敌人和地图首领会按机制回到后续战斗。选图时需要考虑以后是否还愿意再次面对这批敌人。它让早期玩家作出的决定拥有跨图后果。<a target="_blank" rel="noopener noreferrer" href="https://www.pathofexile.com/forum/view-thread/3932540">官方机制原文</a></p>
+<p>这两种案例都把“我想得到什么”改写成“我愿意签下什么样的战斗条件”。它们比抄录当期掉率和树上节点更有长期设计价值。</p>
+<h2 id="s14">14　掉落、市场、赛季及重复游玩</h2>
+<h3>14.1 物品的四种去向</h3>
+<p>同一件物品可以拿来立刻穿戴、作为制作起点、交换其他需求，或保留给另一个角色。玩家愿意拾取一件当前用不上的装备，可能仅仅因为它能换到正在寻找的下一件东西。这解释了交易型长线 ARPG 为什么能容纳大量不适合当前角色的掉落。</p>
+<p><strong>重要边界</strong>。在没有交易的封闭系统中，上述第三条路径消失。若仍保留同样大的候选池和相同概率，玩家感受到的可能只是垃圾增多。单人自给模式的<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/ssf-crafting">制作经验</a>有助于观察哪些基础材料、底材判断与定向手段在缺少市场时更重要。</p>
+<h3>14.2 不同货币的功能为何能共存</h3>
+<p>通货物品经常同时有制作的使用价值和交易的交换价值。使用一枚通货等于放弃用它交换其他资源的机会。金币又承担不同的日常支出，例如部分重置、交易与服务行为。它们把“现在修一个弱点”“储备下一件装备”和“为交易承担手续费”放在不同决策层。</p>
+<p><a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/async-trade-update">异步交易系统介绍</a>记录了商人 Ange、指定价格、上架金币成本和短时间内无法撤回等机制。其设计效果包含两面。减少需要双方同时在线的沟通成本，提升成交便利。同时玩家更容易直接买到精确缺口，自己制作与自然掉落必须重新证明价值。上架限制还会让错误标价更难挽回。</p>
+<h3>14.3 如何估算一次内容选择</h3>
+<p>以虚构统一价值单位演算。路线甲成功率 90%，成功收益 80，失败保留 10，固定消耗 12，每轮包括整理在内 6 分钟。净期望为 0.9 × 80 + 0.1 × 10 − 12 = 61，即每分钟约 10.17。路线乙成功率 65%，成功收益 135，失败保留 10，固定消耗 22，每轮 8 分钟。净期望 69.25，每分钟约 8.66。</p>
+<p>若路线乙掉落一种无法交易、恰好能让角色转型的道具，单位时间市场价值就不能代表全部收益。若乙的平均值由极少数大奖支撑，还要看中位数、连续空手次数、资金能支撑多少次尝试。玩家做的是有限预算内的选择。</p>
+<h3>14.4 赛季如何让已经学会的知识再产生问题</h3>
+<p><a target="_blank" rel="noopener noreferrer" href="https://www.pathofexile.com/forum/view-thread/3932540">0.5 联盟说明</a>明确提供新经济开局和专属内容。<a target="_blank" rel="noopener noreferrer" href="https://www.pcgamer.com/games/rpg/on-saturday-path-of-exile-2s-karui-faction-is-set-to-unleash-a-weapon-of-mass-corruption-on-its-foes/">正式版联盟报道</a>则呈现了阵营选择、城堡争夺和共同利益对个人地图目标的影响。这是两个不同时间点的案例，不把它们当作同一套同时常驻的规则。</p>
+<ul>
+<li><strong>经济重启</strong>让原先不值钱的过渡物品重新获得需求。</li>
+<li><strong>技能与规则调整</strong>使旧知识可以缩短学习时间，却未必继续给出同一最优解。</li>
+<li><strong>主题玩法</strong>改变值得刷的对象和材料用途，进而改变角色投资优先级。</li>
+<li><strong>共同目标</strong>能把个人刷图连接到群体行动。代价是个人贡献是否可见、处于弱势阵营时是否仍有合理参与动机。</li>
+</ul>
+<p><strong>容易误读的地方</strong>。长期进步还包括玩家自己积累的知识。更熟悉前期底材、认识首领台词、知道哪里补短板、知道某种昂贵制作何时应停手，都能让下一次开荒变快。研究时要把这些能力和存档里真实保留的数值分开。</p>
+<h2 id="s15">15　世界、视听、界面和知识传递</h2>
+<h3>15.1 场景如何解释玩法</h3>
+<p>在<a target="_blank" rel="noopener noreferrer" href="https://news.xbox.com/en-us/2024/07/24/path-of-exile-2-more-fun-more-flexible-more-evil/">Xbox 访谈</a>中，Rogers 介绍了从地区原本的用途与居民文化出发的区域设计思路。由此可以建立一条环境研究路径。先问这里曾经如何运作，再问灾变留下了什么，接着问这种变化会产生哪些敌人、阻碍与可利用的位置。</p>
+<p>例如研究一个封闭的加工场时，货运通道可以承担怪群进入路线，旧机械可以解释周期性危险，仓储隔断可以构成近战绕行路径，高处平台可以成为投射威胁的来源。这是研究用假想场景。检验它是否成功，只需拿掉任务标记，看玩家能否凭轮廓和结构推断入口、风险和出口。</p>
+<h3>15.2 战斗反馈有优先次序</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>优先级</th>
+<th>最需要被识别的内容</th>
+<th>信号选择</th>
+<th>压力测试</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>最高</td>
+<td>下一次可能致死的动作和安全位置</td>
+<td>独立轮廓、方向、收束节奏、声音</td>
+<td>同时施放多段范围技能时仍看得见吗</td>
+</tr>
+<tr>
+<td>高</td>
+<td>角色位置、控制与紧急资源</td>
+<td>清晰剪影、受控标记、即时资源反馈</td>
+<td>召唤物密集时还能找到自己吗</td>
+</tr>
+<tr>
+<td>高</td>
+<td>关键条件已达成</td>
+<td>目标状态、资源就绪、破势音</td>
+<td>能确认是可兑现还是刚结束吗</td>
+</tr>
+<tr>
+<td>中</td>
+<td>自己的命中与击杀确认</td>
+<td>材质、方向、击退、局部瞬时效果</td>
+<td>每秒十次命中时会不会持续遮挡</td>
+</tr>
+<tr>
+<td>低</td>
+<td>一般掉落和次要计数</td>
+<td>分级标记、合并数字、战后复盘</td>
+<td>能否在安全后完整补读</td>
+</tr>
+</tbody></table></div>
+<p>这是研究提出的设计优先级。实际验证时应分别测试静音、低对比环境、弱特效、多个同屏技能、手柄定位和不同语言字幕。危险提示若只靠一个色相或一句语音，会在某些环境下丢失关键信息。</p>
+<h3>15.3 复杂游戏最有用的说明是回答“为什么没有生效”</h3>
+<p>设一名玩家把暴击触发法术装入构筑，却迟迟没有看到落雷。</p>
+<ol>
+<li><strong>行为层</strong>。当前默认攻击是否产生合格暴击？是谁打出的？最近一次合格事件发生在什么时候？</li>
+<li><strong>资源层</strong>。技能是否已启用，是否仍有足够预留资源，能量涨了多少？</li>
+<li><strong>规则层</strong>。插入的技能是否允许被该方式触发，是否有特殊限制？</li>
+<li><strong>表现层</strong>。技能已经释放，却打到了死亡目标、障碍或空地？</li>
+<li><strong>比较层</strong>。更换装备后究竟是哪一条前置条件失效？</li>
+</ol>
+<p>好的帮助系统应允许先看到一句结论，再追问关键名词和实际计算。把百科全文塞进战斗悬停框会干扰主任务。<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/damage-defence-calc-order">结算指南对面板局限的说明</a>也提醒，面板不一定反映所有条件性收益。</p>
+<h3>15.4 增长的反馈不能只放在结算页</h3>
+<p>构筑刚发生质变时，最好让玩家有一个熟悉目标验证。以前不能一击击杀的敌人现在可以，原来赶不上的蓄力现在能打断，第二次翻滚现在能在追击到来前恢复。若升级后立刻只换一批更硬的敌人，玩家很难区分自己是否真的变强。</p>
+<p>反方向也一样。换装丢失关键收益后，若只在十分钟后下一场首领战才暴露问题，学习代价过大。研究重点应包含升级后的验证机会和错误决策后的恢复路线。</p>
+<h2 id="s16">16　反向评审，深度何时会变成负担</h2>
+<h3>16.1 十个容易被成功作品掩盖的问题</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>设计初衷</th>
+<th>退化后的表现</th>
+<th>区分好坏的观察</th>
+<th>优先调查的变量</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>通过多技能提高操作感</td>
+<td>每组杂兵机械按同一套顺序</td>
+<td>玩家会不会根据目标跳过、交换或保留某一步</td>
+<td>准备动作自身价值、目标寿命</td>
+</tr>
+<tr>
+<td>用天赋盘创造自由</td>
+<td>大量路径只为抵达同一必选节点</td>
+<td>排除过路点后，各路线的实际行为差异</td>
+<td>公共必选成本、替代节点</td>
+</tr>
+<tr>
+<td>用稀有装备提供长期追求</td>
+<td>没有关键独特物品前基本不能玩</td>
+<td>最低可玩阶段在平均获得关键物品之前还是之后</td>
+<td>替代品、过渡能力、保底来源</td>
+</tr>
+<tr>
+<td>让防御有很多种</td>
+<td>所有流派不得不交齐同一套防御税</td>
+<td>不同打法分别能放弃哪一种常规防御</td>
+<td>不可避免伤害、异常、来源覆盖</td>
+</tr>
+<tr>
+<td>让触发器解放操作</td>
+<td>自动连锁完成大部分目标判断</td>
+<td>玩家保留了哪些决定战斗结果的输入</td>
+<td>触发来源、目标选择、持续成本</td>
+</tr>
+<tr>
+<td>提高奖励波动</td>
+<td>大部分局没有值得看的物品</td>
+<td>平均收益与中位收益相差多少</td>
+<td>大奖占比、碎片进度、可交易性</td>
+</tr>
+<tr>
+<td>丰富地图</td>
+<td>支线都变成主线必须打的流程</td>
+<td>不参与某机制，是否仍能获得基本功能</td>
+<td>独占必需材料、门槛叠加</td>
+</tr>
+<tr>
+<td>制造高难度</td>
+<td>第一次进入只能用死亡换知识</td>
+<td>第一次看是否能说出正确应对，第二次能否做出</td>
+<td>预警、摄像机、资源可达性、重试成本</td>
+</tr>
+<tr>
+<td>让经济更高效</td>
+<td>最优方式是在市场筛选，掉落和制作失去意义</td>
+<td>自然掉落、自己制作与购买的替换贡献</td>
+<td>交易成本、材料供给和属性检索</td>
+</tr>
+<tr>
+<td>延长赛季寿命</td>
+<td>老玩家重复不再产生决策的开局</td>
+<td>第十次经过同一章节时还有哪些分叉</td>
+<td>转型时点、路径变化、可跳过步骤</td>
+</tr>
+</tbody></table></div>
+<h3>16.2 不同玩家对同一系统的评价可能相反</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>他认为成功的时刻</th>
+<th>他最担心什么</th>
+<th>研究时要问</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>初次接触者</td>
+<td>凭技能说明自己完成第一次联动</td>
+<td>误点导致角色无法挽救</td>
+<td>是否知道下一步，是否能低成本撤销</td>
+</tr>
+<tr>
+<td>动作玩家</td>
+<td>准确处理危险后拿到反击窗口</td>
+<td>数值差距让正确操作仍毫无意义</td>
+<td>正确操作换来了多少额外时间或资源</td>
+</tr>
+<tr>
+<td>构筑玩家</td>
+<td>找到改变其他物品估价的新规则</td>
+<td>只有极少数组合能进终局</td>
+<td>可行与最强之间有多大成本差</td>
+</tr>
+<tr>
+<td>收藏与制作玩家</td>
+<td>把罕见底材逐步做成目标物品</td>
+<td>每一步都可能抹掉前面数十小时</td>
+<td>有没有明确的安全停手点</td>
+</tr>
+<tr>
+<td>单人自给玩家</td>
+<td>用手头材料组合出缺口解法</td>
+<td>核心部件获取完全依赖交易</td>
+<td>不交易时能否到达最低可玩版本</td>
+</tr>
+<tr>
+<td>赛季熟练玩家</td>
+<td>用新知识改进升级路线</td>
+<td>强制重复已学会的基础流程</td>
+<td>版本变化是否提出了新的问题</td>
+</tr>
+<tr>
+<td>系统策划</td>
+<td>机制表达清楚、可扩展、局部可调整</td>
+<td>一个强化同时放大多个反馈环</td>
+<td>改一条规则会经过哪些触发与资源环路</td>
+</tr>
+</tbody></table></div>
+<h3>16.3 一个完整的构筑成长假想案例</h3>
+<p>以下是假设一名弓系玩家选用闪电箭的观察记录，用于串起各章。它不是指定等级路线或赛季推荐。</p>
+<p><strong>第一幕，普通射击已经够用。</strong> 玩家拿到技能后先确认攻击是否能快速命中、能否安全边走边打。此时缺口可能只是基础武器、攻击节奏和命中可靠性。拿走全部后续组件仍应能完成基本战斗。</p>
+<p><strong>中期，清群变好但孤立目标很慢。</strong> 分析链条发现普通敌人能互相提供连锁节点，单一首领缺少节点。玩家可以提高每击伤害、引入避雷杆、采用专门单体动作，或额外投资异常。四种方向的成本分别偏向装备、位置、技能栏和触发稳定性。</p>
+<p><strong>第一次转型，引入避雷杆。</strong> 站桩测试明显变快，首领位移时却常常没有收益。要检查预判和落点，不能只增加投射物。若场地限制让节点利用率过低，主动放弃部分布置是一种熟练表现。</p>
+<p><strong>第二次转型，追求更高的出手速度。</strong> 布置变快，魔力开始断档，普通攻击抢走下一次关键施法的资源。玩家必须决定把一个伤害插槽、一条饰品词缀或一段自然停手时间用来恢复。</p>
+<p><strong>第三次转型，得到放大箭袋的特殊弓。</strong> 新弓的面板攻击较低。只有在箭袋有足够对口属性后，整套组合才有优势。掉落目标从“找更高武器基础”转成“找合适箭袋并修复替换造成的防御缺口”。</p>
+<p><strong>终局，决定下一小时打什么。</strong> 密集地图能直接发挥清群优势，移动首领会强调布置时机。玩家可以先用擅长的地图赚取材料，降低转型风险，也可以直接练习陌生首领。选择取决于想要的回报、目前失败成本和对操作的信心。</p>
+<p>这条路线中，玩家核心技能并未改变，却先后经历了<strong>基础可靠性、单体覆盖、空间利用、资源稳定、部位协同、内容选择</strong>六种不同的成长问题。系统的深度在于这些问题能够依次出现，而非要求新人第一次升级就同时回答全部问题。</p>
+<h2 id="s17">17　跨品类迁移，特别是短局动作肉鸽</h2>
+<h3>17.1 四项不能默认成立的前提</h3>
+<ol>
+<li><strong>时间预算不同</strong>。长线角色可以在数小时后补齐一件关键装备。短局若在结束前一分钟才凑齐，玩家几乎没有验证时间。</li>
+<li><strong>交易能力不同</strong>。公开市场允许把不适合自己的高价值掉落换成需求。单机短局通常没有同样的交换深度。</li>
+<li><strong>操作密度不同</strong>。精英决斗允许等待和读招。高密度清群阶段如果每只怪都要求独立精确处理，玩家没有足够注意力。</li>
+<li><strong>失败成本不同</strong>。同一角色能换装再战与整局重开，会让玩家对不可逆工艺、隐藏门槛和实验性技能有完全不同的容忍度。</li>
+</ol>
+<h3>17.2 哪些原则更容易迁移</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>研究对象</th>
+<th>可保留的设计关系</th>
+<th>迁移所需前提</th>
+<th>不宜照搬的部分</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>技能连接与装备分离</td>
+<td>尝试一件装备不会拆散整套动作</td>
+<td>替换后可清楚预览失效条件</td>
+<td>大量层级、兼容例外与物品管理</td>
+</tr>
+<tr>
+<td>准备与兑现</td>
+<td>同一个敌人状态允许多种后续选择</td>
+<td>准备动作本身有价值，失败可重试</td>
+<td>每群敌人都必须完整按一长串技能</td>
+</tr>
+<tr>
+<td>精魂与常驻能力</td>
+<td>用有限空间进行相互排斥的选择</td>
+<td>玩家能看见放弃了什么</td>
+<td>多个长得相似的资源槽</td>
+</tr>
+<tr>
+<td>装备局部与全局属性</td>
+<td>让位置和底材具有意义</td>
+<td>比较页能解释实际变化</td>
+<td>隐藏计算顺序和过多细碎档位</td>
+</tr>
+<tr>
+<td>规则型独特物品</td>
+<td>改变其他资源、动作或部位的价值</td>
+<td>有低成本替代路径与试用时间</td>
+<td>只能靠极低概率单件启用整套玩法</td>
+</tr>
+<tr>
+<td>荣誉与混沌试炼</td>
+<td>风险能由玩家预判和选择</td>
+<td>有退出、恢复或拒绝的权利</td>
+<td>强制所有打法通过同一种惩罚</td>
+</tr>
+<tr>
+<td>地图专精</td>
+<td>玩家逐渐可以选择要面对的内容</td>
+<td>不同内容有不同考题和回报</td>
+<td>数条必须并行刷满的进度树</td>
+</tr>
+<tr>
+<td>季节性制作遭遇</td>
+<td>先选想要的回报，再承担可见风险</td>
+<td>结果方向足够具体，挑战与收益对应</td>
+<td>难度过大且失败抹去所有前置投入</td>
+</tr>
+<tr>
+<td>格挡、招架与硬直</td>
+<td>正确应对换取主动权</td>
+<td>信息清楚、操作可达、反击有时间</td>
+<td>靠不可见判定制造意外死亡</td>
+</tr>
+<tr>
+<td>交易与复杂通货</td>
+<td>有用但不适配的物品仍有去向</td>
+<td>有清晰转换渠道和资金消耗点</td>
+<td>开放市场价格、囤货和投机结构</td>
+</tr>
+</tbody></table></div>
+<h3>17.3 对“割草赚资源，操作换构筑”的启发边界</h3>
+<p>这是用本项目关注的问题阅读外部作品，不代表 POE2 自身严格按此原则分配奖励。POE2 的普通敌人、经济和大量重复通关都可能提供关键成长，交易又允许玩家绕过某些掉落路径。若把这样的经济直接用于强调动作的短局游戏，熟练刷取可能成为最便宜的全部解法。</p>
+<p>可以从三个问题检验相关理念。</p>
+<ul>
+<li>在成片清群时，玩家做的是<strong>选路线、找传播节点、分配时间</strong>，还是只维持输出？</li>
+<li>在高价值战斗时，技术能否改变<strong>得到什么、可从什么方向选择、何时获得</strong>，还是只节约几秒？</li>
+<li>更好的构筑允许玩家<strong>选择不同应对方式</strong>，还是所有正确操作都逐渐失去必要性？</li>
+</ul>
+<p>“操作换构筑”若被解释成零失误才有任何核心装备，也会制造负反馈。基础可玩能力、操作带来的额外选择与高难度上限，需要分别判断。这是对该原则的风险提示，不是对第一章奖励的修改方案。</p>
+<h3>17.4 本研究不建议直接推导的结论</h3>
+<ul>
+<li>POE2 有大天赋盘，因此短局也需要大量天赋节点。</li>
+<li>POE2 有多层减伤，因此每个敌人都需要一套独立元素抗性。</li>
+<li>高水平玩家能接受复杂制作，因此新玩家也愿意在战斗中读完所有候选。</li>
+<li>交易市场能为小概率物品定价，因此无交易环境可以沿用同样掉率。</li>
+<li>一条强构筑在高投入下表现优秀，因此它在平均掉落与平均操作下也能成立。</li>
+</ul>
+<h2 id="s18">18　可复用的设计评审方法</h2>
+<h3>18.1 一页构筑说明应能填满这张表</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>必须能回答的具体问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一句话身份</td>
+<td>玩家每十秒最经常做的有趣决定是什么</td>
+</tr>
+<tr>
+<td>基本动作</td>
+<td>没有任何稀有部件时靠什么活下来并造成伤害</td>
+</tr>
+<tr>
+<td>准备与兑现</td>
+<td>谁生产状态，谁读取，谁消费，会不会抢同一份资源</td>
+</tr>
+<tr>
+<td>战斗几何</td>
+<td>理想距离、敌人密度、移动频率、地形要求是什么</td>
+</tr>
+<tr>
+<td>资源表</td>
+<td>启动成本、持续净消耗、断档时间、无小怪时的替代来源</td>
+</tr>
+<tr>
+<td>攻防耦合</td>
+<td>输出是否创造防御，受击是否损害输出，是否存在正反馈失控</td>
+</tr>
+<tr>
+<td>关键门槛</td>
+<td>哪一项从一点提升变成多打一段、少等一轮、能扛一击</td>
+</tr>
+<tr>
+<td>过渡方案</td>
+<td>拿不到理想组件时至少还有哪种可用替代</td>
+</tr>
+<tr>
+<td>代价</td>
+<td>为这套强项放弃了什么，在哪个遭遇中能看见代价</td>
+</tr>
+<tr>
+<td>可读性</td>
+<td>不看攻略，玩家如何知道刚才发生了什么，为什么没有触发</td>
+</tr>
+<tr>
+<td>成长目标</td>
+<td>接下来最值得寻找什么，获得后行为如何变化</td>
+</tr>
+<tr>
+<td>失败归因</td>
+<td>失败后玩家能否提出一个下一局可验证的不同做法</td>
+</tr>
+</tbody></table></div>
+<h3>18.2 六种台架场景</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>固定条件</th>
+<th>主要记录</th>
+<th>最容易暴露的问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>静止单体</td>
+<td>充足时间，无召唤小怪</td>
+<td>首次兑现、十秒与四十秒输出、资源曲线</td>
+<td>清图幻觉、错误计算、续航断裂</td>
+</tr>
+<tr>
+<td>移动单体</td>
+<td>固定移动路线和不可选中时段</td>
+<td>落空、重布置、贴近和转身成本</td>
+<td>站桩数据掩盖的损失</td>
+</tr>
+<tr>
+<td>同生命密集群与稀疏群</td>
+<td>总生命相同，调整间距和入场批次</td>
+<td>第一杀、最后威胁、传播覆盖、过量伤害</td>
+<td>连锁或击杀回馈的密度放大</td>
+</tr>
+<tr>
+<td>高频小击与低频大击</td>
+<td>原始总伤害相同</td>
+<td>最大单击、恢复空档、受控次数</td>
+<td>把平均减伤当成防猝死</td>
+</tr>
+<tr>
+<td>混合区域压力</td>
+<td>近战、画外预警、持续地面和安全区移动</td>
+<td>错误识别、最短安全路径、伤害重叠</td>
+<td>视觉不公平与不可达组合</td>
+</tr>
+<tr>
+<td>缺件与转型</td>
+<td>依次移除核心件、降低一档属性或切换武器</td>
+<td>停摆时长、替代方案、误选和修复成本</td>
+<td>过分依赖单一装备或隐性前置</td>
+</tr>
+</tbody></table></div>
+<h3>18.3 指标必须配合适的分母</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>常用数字</th>
+<th>应同时报告</th>
+<th>否则会误读为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>某构筑胜率</td>
+<td>使用者水平、投入分布、到达阶段与样本量</td>
+<td>昂贵且只被高手使用的玩法天然强</td>
+</tr>
+<tr>
+<td>某技能选择率</td>
+<td>真正看见该选项且满足条件的人数</td>
+<td>低出现率等于没人喜欢</td>
+</tr>
+<tr>
+<td>一次战斗总伤害</td>
+<td>目标有效生命、战斗时长、溢出与无敌时间</td>
+<td>杂兵多的战斗永远表现更好</td>
+</tr>
+<tr>
+<td>平均击杀时间</td>
+<td>中位数、高分位、失败与退出比例</td>
+<td>只统计通关样本，隐藏打不完的人</td>
+</tr>
+<tr>
+<td>防御平均收益</td>
+<td>致死单击、最密集一秒的损失和恢复条件</td>
+<td>高闪避等于稳定抗重击</td>
+</tr>
+<tr>
+<td>掉落价值</td>
+<td>自用、制作、成交、未售出、整理耗时</td>
+<td>标价等于实际可兑现收入</td>
+</tr>
+<tr>
+<td>构筑数量</td>
+<td>实际动作和资源循环不同的数量</td>
+<td>换一个伤害颜色就等于新玩法</td>
+</tr>
+</tbody></table></div>
+<h3>18.4 四个值得长期保留的反事实测试</h3>
+<p><strong>删掉一个按钮。</strong> 若把准备自动化之后，玩家在目标、时机和风险上做的决定完全没变，这个按钮主要贡献的是操作量。</p>
+<p><strong>拿走一个核心部件。</strong> 若玩法完全停摆，先研究它何时获得、是否能主动追求、未获得之前靠什么过渡。稀有的质变件可以很强，但应明确最低可玩条件。</p>
+<p><strong>把目标换成没有杂兵的首领。</strong> 若技能、回血、资源和触发同时消失，说明四项能力共享同一生产来源。给其中一项增强数值未必解决问题。</p>
+<p><strong>把奖励改成玩家可以自由交易。</strong> 若最合理路线永远是刷效率最高的内容再买其他一切，那么内容差异主要由不可交易的体验或目标维持。要区分玩家是否喜欢玩法本身，还是只喜欢它的兑换率。</p>
+<h2 id="s19">19　证据索引与后续复核</h2>
+<h3>19.1 原始材料优先级</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>材料</th>
+<th>适合支持</th>
+<th>不应据此推断</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://store.steampowered.com/app/2694490/Path_of_Exile_2/">GGG 产品说明</a></td>
+<td>战役、宝石连接、双重专精和终局的整体结构</td>
+<td>某一具体技能的底层判定</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://news.xbox.com/en-us/2024/07/24/path-of-exile-2-more-fun-more-flexible-more-evil/">Jonathan Rogers 访谈</a></td>
+<td>降低无意义复杂度、角色幻想、战斗手感及区域起点</td>
+<td>采访时的所有开发中规则仍原样存在</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.pathofexile.com/forum/view-thread/3826682">0.3 官方更新</a></td>
+<td>辅助唯一限制的反思、层级和血脉辅助</td>
+<td>所有旧辅助在正式版仍使用相同名称与数值</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.pathofexile.com/forum/view-thread/3932540">0.5 官方更新</a></td>
+<td>地图改版、联盟路线、祭仪、遗迹制作和特殊防线</td>
+<td>所有当期内容仍为常驻，或点数与奖励尚未调整</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.pathofexile.com/forum/view-thread/4023062">正式版公告入口迁移</a> · <a target="_blank" rel="noopener noreferrer" href="https://pathofexile2.com/community/post/683">新入口</a></td>
+<td>版本边界、后续官方核对入口</td>
+<td>本研究逐项验证过新站所有热修</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener noreferrer" href="https://www.pcgamer.com/games/rpg/path-of-exile-2-review/">正式版媒体评测</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.pcgamer.com/games/rpg/on-saturday-path-of-exile-2s-karui-faction-is-set-to-unleash-a-weapon-of-mass-corruption-on-its-foes/">阵营事件报道</a></td>
+<td>一名长期玩家的体验与特定时间点的社区案例</td>
+<td>全体玩家评价、流失率或市场分布</td>
+</tr>
+</tbody></table></div>
+<h3>19.2 查机制时从哪里进入</h3>
+<ul>
+<li><strong>伤害链</strong>　<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/damage-defence-calc-order">结算顺序</a> · <a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Damage_Conversion">转换</a> · <a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Critical_Hits">暴击</a> · <a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Exposure">曝露</a> · <a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/ailments">异常</a>。</li>
+<li><strong>生存链</strong>　<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/armour">护甲</a> · <a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/evasion">闪避</a> · <a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Deflect">偏斜</a> · <a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Block">格挡</a> · <a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Energy_Shield">护盾</a> · <a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Charms">护符</a>。</li>
+<li><strong>物品链</strong>　<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/item-modifiers">本地与全局词缀</a> · <a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/crafting-basics-part-1">物品等级和词缀</a> · <a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/currency-guide">通货操作</a> · <a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/ssf-crafting">自给制作</a> · <a target="_blank" rel="noopener noreferrer" href="https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/">亵渎实例</a>。</li>
+<li><strong>战斗与内容</strong>　<a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/count-geonor">伯爵</a> · <a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/arbiter-of-ash">灰烬仲裁者</a> · <a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/guides/trial-of-the-sekhemas">丝克玛试炼</a> · <a target="_blank" rel="noopener noreferrer" href="https://mobalytics.gg/poe-2/profile/lolcohol/guides/trial-of-chaos-guide">混沌试炼</a> · <a target="_blank" rel="noopener noreferrer" href="https://poe2db.tw/us/Waystones">地图门票</a>。</li>
+</ul>
+<h3>19.3 资料有冲突时的处理</h3>
+<ol>
+<li>先标记游戏代际、赛季、平台、补丁、是否为特殊物品覆盖。不要用 POE1 的同名规则补完 POE2。</li>
+<li>对正式版精确数字，先找同版本客户端高级说明和 GGG 后续修订，再核对词条与独立测试。若只有二级来源，将其写为资料模型。</li>
+<li>把伤害类型、技能分段、事件归属、触发限制和参考目标一起记下来。对比同一技能不同等级，避免把由宝石等级引起的变化当成系统改版。</li>
+<li>最优先重新核对的项目包括异常秒数、触发能量、特殊抗性规则、装备上限、试炼入口、联盟是否转常驻、交易费用及地图重试规则。没有可靠依据就保留未知。</li>
+<li>保留曾被推翻的设计。原来为什么试过全角色辅助唯一、后来为什么放开，往往比某颗辅助现在多 5% 还是少 5% 更值得长期参考。</li>
+</ol>
+<p><strong>结语</strong>　判断一项机制有没有深度，可以让玩家描述一次真实选择。说得出当时看见了什么、放弃了什么、操作怎样变了、下一次会找什么东西，就找到了设计关系。若最后只能说“数字变大了”，还需要继续追问这次成长究竟改变了哪一场战斗。</p>
+</article></main><button id="up" aria-label="回到开头" onclick="window.scrollTo(0,0)">↑</button><script>(function(){
+const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
+function lab(id,title,params,names,calculate){
+ const el=q('#lab'+id)
+ el.innerHTML='<button>重置</button><h4>演算 '+id+'　'+title+'</h4>'+params.map(([name,min,max,step,val])=>`<label>${name}<input style="width:100%;min-width:0" type="range" min="${min}" max="${max}" step="${step}" value="${val}"><output></output></label>`).join('')+'<div aria-live="polite"></div>'
+ const inputs=[...el.querySelectorAll('input')]
+ function update(){
+ const vals=inputs.map((e,i)=>{e.nextElementSibling.textContent=e.value+ (params[i][5]||'');return +e.value})
+ const [results,note]=calculate(...vals)
+ el.lastElementChild.innerHTML=results.map((v,i)=>`<div class="bar"><span>${names[i]}</span><i style="width:${100*v/Math.max(1,...results)}%"></i><output>${+v.toFixed(1)}</output></div>`).join('')+'<p>'+note+'</p>'
+ }
+ el.oninput=update;el.querySelector('button').onclick=()=>{inputs.forEach(e=>e.value=e.defaultValue);update()};update()
+}
+lab(1,'同量伤害分几次打',[['护甲',0,50000,500,10000],['物理总输入',100,6000,100,1000],['击中次数',1,20,1,10]],['一次承伤','分次总承伤'],(a,h,n)=>{
+ const loss=k=>h*(1-Math.min(.9,a/(a+10*h/k)))
+ return [[loss(1),loss(n)],'每击输入约 '+ +(h/n).toFixed(1)+'。分次后总损失减少约 '+Math.round(loss(1)-loss(n))+' 点。沿用上文的护甲教学模型，减免上限取 90%。']
+})
+lab(2,'窗口改变输出排名',[['每次窗口',.1,8,.1,2,' 秒'],['独立窗口数',1,8,1,1]],['A 累计伤害','B 累计伤害'],(t,n)=>{
+ const a=Math.round(n*1000*Math.max(0,t-1.2)),b=Math.round(n*650*Math.max(0,t-.2))
+ return [[a,b],'共可攻击 '+ +(n*t).toFixed(1)+' 秒，每次重新准备。'+(a===b?'双方持平。':(a>b?'A':'B')+' 多打 '+Math.abs(a-b)+' 点伤害。')+'试试比较四次 2 秒和一次 8 秒。']
+})
+lab(3,'继续制作还是停手',[['成功率',0,50,1,20,'%'],['工艺费用',0,40,1,12],['保护附加费',0,40,1,8]],['停手','继续制作','制作并保护'],(p,c,d)=>{
+ const a=55+2*p-c,f=(50-p)/100
+ return [[100,a+20*f,a+80*f-d],'普通结果固定为 50%，失败率为 '+(50-p)+'%。保护使失败时的保留价值增加 60，平均价值增加 '+ +(60*f-d).toFixed(1)+'。条形展示期望净值，单次结果仍有风险。']
+})
+const links=all('nav a'),heads=all('article h2'),contents=heads.map(h=>{let s=h.textContent;while((h=h.nextElementSibling)&&h.tagName!=='H2')s+=h.textContent;return s.toLowerCase()})
+q('#search').oninput=e=>{let word=e.target.value.trim().toLowerCase(),n=0;links.forEach((a,i)=>{let ok=contents[i].includes(word);a.style.display=ok?'':'none';if(ok)n++});q('#found').textContent=word?'正文匹配 '+n+' 节':''}
+q('#menu').onclick=()=>q('aside').classList.toggle('open')
+q('nav').onclick=()=>q('aside').classList.remove('open')
+q('#theme').onclick=e=>e.target.textContent=document.body.classList.toggle('dark')?'日读':'夜读'
+q('#size').onclick=e=>{let big=e.target.textContent==='大字';document.body.style.setProperty('--font',big?'20px':'17px');e.target.textContent=big?'标准':'大字'}
+function progress(){let i=heads.findLastIndex(h=>h.getBoundingClientRect().top<90);links.forEach((a,j)=>a.classList.toggle('on',i===j));q('#rail').style.width=100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+'%'}
+addEventListener('scroll',progress,{passive:true});progress()
+})()</script></body></html>
