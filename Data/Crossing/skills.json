@@ -1,0 +1,82 @@
+[
+  {
+    "Id": "FireBallSkill",
+    "Icon": 2,
+    "Form": "projectile",
+    "Spread": 0.32,
+    "Power": 38,
+    "Radius": 54,
+    "Speed": 235,
+    "Cue": 7
+  },
+  {
+    "Id": "FireFan",
+    "Icon": 4,
+    "Form": "projectile",
+    "Spread": 0.32,
+    "Power": 38,
+    "Radius": 54,
+    "Speed": 235,
+    "Cue": 8
+  },
+  {
+    "Id": "WhirlSlash",
+    "Icon": 6,
+    "Form": "area",
+    "Power": 42,
+    "Radius": 105,
+    "Speed": 0,
+    "Cue": 9
+  },
+  {
+    "Id": "SwiftStep",
+    "Icon": 3,
+    "Form": "speed",
+    "Power": 0,
+    "Radius": 0,
+    "Speed": 0,
+    "Cue": 10
+  },
+  {
+    "Id": "VitalSurge",
+    "Icon": 5,
+    "Form": "heal",
+    "Power": 0,
+    "Radius": 0,
+    "Speed": 0,
+    "Cue": 11
+  },
+  {
+    "Id": "FrostNova",
+    "Icon": 24,
+    "Form": "frost",
+    "Power": 26,
+    "Radius": 109,
+    "Speed": 0,
+    "Cue": 10,
+    "Duration": 3
+  },
+  {
+    "Id": "ChainBolt",
+    "Icon": 19,
+    "Form": "arc",
+    "Power": 34,
+    "Radius": 190,
+    "Speed": 0,
+    "Cue": 9,
+    "Targets": 5
+  },
+  {
+    "Id": "StarRain",
+    "Icon": 31,
+    "Form": "rain",
+    "Power": 21,
+    "Radius": 65,
+    "Speed": 0,
+    "Cue": 8,
+    "Waves": 3,
+    "Delay": 0.24,
+    "Interval": 0.32,
+    "Range": 210
+  }
+]

@@ -23,7 +23,10 @@ namespace Customization
             "res://Data/Skills/WhirlSlash.tres",
             "res://Data/Skills/SwiftStep.tres",
             "res://Data/Skills/FireFan.tres",
-            "res://Data/Skills/VitalSurge.tres"
+            "res://Data/Skills/VitalSurge.tres",
+            "res://Data/Skills/FrostNova.tres",
+            "res://Data/Skills/ChainBolt.tres",
+            "res://Data/Skills/StarRain.tres"
         };
 
         private static readonly Dictionary<string, SkillData> _cache = new();

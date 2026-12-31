@@ -1,0 +1,277 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Texture2D" path="res://Chapter/refuge_night.png" id="1"]
+
+[ext_resource type="Shader" path="res://Scenes/Camp/Rift.gdshader" id="2"]
+[sub_resource type="ShaderMaterial" id="night"]
+shader = ExtResource("2")
+[sub_resource type="Gradient" id="falloff"]
+offsets = PackedFloat32Array(0, 0.15, 0.68, 1)
+colors = PackedColorArray(1,1,1,0, 1,1,1,1, 1,1,1,0.65, 1,1,1,0)
+
+[sub_resource type="Gradient" id="mist_ramp"]
+colors = PackedColorArray(0.6,0.85,0.91,0, 0.65,0.85,0.91,0.8)
+
+[sub_resource type="GradientTexture2D" id="drizzle"]
+gradient = SubResource("mist_ramp")
+width = 1
+height = 9
+fill_to = Vector2(0, 1)
+
+[node name="Refuge" type="Node2D"]
+z_index = -2
+
+[node name="Plaza" type="Sprite2D" parent="."]
+material = SubResource("night")
+texture = ExtResource("1")
+centered = false
+scale = Vector2(0.478469, 0.478214)
+
+[node name="Ground" type="Polygon2D" parent="."]
+visible = false
+polygon = PackedVector2Array(100,238,156,238,156,219,701,219,701,246,676,246,676,318,701,318,701,348,636,348,636,416,183,416,183,351,116,351,116,325,100,325)
+
+[node name="Residents" type="Node2D" parent="."]
+
+[node name="Keeper" type="Marker2D" parent="Residents"]
+position = Vector2(373,242)
+
+[node name="Smith" type="Marker2D" parent="Residents"]
+position = Vector2(679,279)
+
+[node name="Scholar" type="Marker2D" parent="Residents"]
+position = Vector2(124,274)
+
+[node name="Trader" type="Marker2D" parent="Residents"]
+position = Vector2(621,338)
+
+[node name="Observer" type="Marker2D" parent="Residents"]
+position = Vector2(530,225)
+
+[node name="Trainer" type="Marker2D" parent="Residents"]
+position = Vector2(342,365)
+
+[node name="Warden" type="Marker2D" parent="Residents"]
+position = Vector2(187,235)
+
+[node name="Puppeteer" type="Marker2D" parent="Residents"]
+position = Vector2(241,245)
+
+[node name="Healer" type="Marker2D" parent="Residents"]
+position = Vector2(162,344)
+
+[node name="Lost" type="Marker2D" parent="Residents"]
+position = Vector2(538,349)
+
+[node name="Dummy" type="Marker2D" parent="Residents"]
+position = Vector2(404,365)
+
+[node name="Gate" type="Marker2D" parent="Residents"]
+position = Vector2(655,226)
+
+[node name="Scavenger" type="Marker2D" parent="Residents"]
+position = Vector2(245,325)
+
+[node name="Hunter" type="Marker2D" parent="Residents"]
+position = Vector2(303,245)
+
+[node name="MistRain" type="CPUParticles2D" parent="."]
+local_coords = true
+position = Vector2(415,120)
+texture = SubResource("drizzle")
+angle_min = -12.0
+angle_max = -12.0
+amount = 580
+lifetime = 2.3
+emitting = true
+one_shot = false
+explosiveness = 0
+preprocess = 2.3
+emission_shape = 3
+emission_rect_extents = Vector2(450,200)
+direction = Vector2(-0.24,1)
+gravity = Vector2(0,45)
+spread = 3
+initial_velocity_min = 89.32
+initial_velocity_max = 154
+scale_amount_min = 0.66
+scale_amount_max = 1.1
+color = Color(0.64,0.84,0.92,0.78)
+color_ramp = SubResource("falloff")
+
+[node name="GateSpirits" type="CPUParticles2D" parent="."]
+local_coords = true
+position = Vector2(655,209)
+amount = 50
+lifetime = 1.9
+emitting = true
+one_shot = false
+explosiveness = 0
+preprocess = 1.9
+emission_shape = 3
+emission_rect_extents = Vector2(24,6)
+direction = Vector2(0,-1)
+gravity = Vector2(0,-8)
+spread = 15
+initial_velocity_min = 28.419999999999998
+initial_velocity_max = 49
+scale_amount_min = 1.08
+scale_amount_max = 1.8
+color = Color(0.53,1,0.85,0.96)
+color_ramp = SubResource("falloff")
+
+[node name="Embers" type="CPUParticles2D" parent="."]
+local_coords = true
+position = Vector2(779,246)
+amount = 25
+lifetime = 1.4
+emitting = true
+one_shot = false
+explosiveness = 0
+preprocess = 1.4
+emission_shape = 3
+emission_rect_extents = Vector2(10,3)
+direction = Vector2(-0.3,-1)
+gravity = Vector2(-5,0)
+spread = 27
+initial_velocity_min = 22.04
+initial_velocity_max = 38
+scale_amount_min = 1.08
+scale_amount_max = 1.8
+color = Color(1,0.5,0.18,0.96)
+color_ramp = SubResource("falloff")
+
+[node name="SoulAsh" type="CPUParticles2D" parent="."]
+local_coords = true
+position = Vector2(400,172)
+amount = 23
+lifetime = 3
+emitting = true
+one_shot = false
+explosiveness = 0
+preprocess = 3
+emission_shape = 3
+emission_rect_extents = Vector2(19,19)
+direction = Vector2(0,-1)
+gravity = Vector2(-2,-4)
+spread = 37
+initial_velocity_min = 12.18
+initial_velocity_max = 21
+scale_amount_min = 0.96
+scale_amount_max = 1.6
+color = Color(1,0.69,0.29,0.86)
+color_ramp = SubResource("falloff")
+
+[node name="Footfall" type="CPUParticles2D" parent="."]
+position = Vector2(0,0)
+amount = 10
+lifetime = 0.32
+emitting = false
+one_shot = true
+explosiveness = 1
+preprocess = 0
+emission_shape = 3
+emission_rect_extents = Vector2(5,1)
+direction = Vector2(0,-1)
+gravity = Vector2(0,195)
+spread = 70
+initial_velocity_min = 23.2
+initial_velocity_max = 40
+scale_amount_min = 1.05
+scale_amount_max = 1.75
+color = Color(0.53,0.78,0.8,0.81)
+color_ramp = SubResource("falloff")
+
+[node name="Awaken" type="CPUParticles2D" parent="."]
+position = Vector2(655,191)
+amount = 80
+lifetime = 1.05
+emitting = false
+one_shot = true
+explosiveness = 1
+preprocess = 0
+emission_shape = 3
+emission_rect_extents = Vector2(22,19)
+direction = Vector2(0,-1)
+gravity = Vector2(0,-8)
+spread = 40
+initial_velocity_min = 45.239999999999995
+initial_velocity_max = 78
+scale_amount_min = 1.2
+scale_amount_max = 2
+color = Color(0.55,1,0.88,1)
+color_ramp = SubResource("falloff")
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+position = Vector2(404,363)
+amount = 22
+lifetime = 0.45
+emitting = false
+one_shot = true
+explosiveness = 1
+preprocess = 0
+emission_shape = 3
+emission_rect_extents = Vector2(3,5)
+direction = Vector2(0,-1)
+gravity = Vector2(0,120)
+spread = 114
+initial_velocity_min = 41.76
+initial_velocity_max = 72
+scale_amount_min = 1.2
+scale_amount_max = 2
+color = Color(1,0.65,0.32,1)
+color_ramp = SubResource("falloff")
+
+[node name="SnowFar" type="CPUParticles2D" parent="."]
+local_coords = true
+position = Vector2(430,145)
+amount = 420
+lifetime = 9
+preprocess = 9
+emission_shape = 3
+emission_rect_extents = Vector2(470,200)
+direction = Vector2(-0.17,1)
+gravity = Vector2(0,0)
+spread = 26
+initial_velocity_min = 25.6
+initial_velocity_max = 43.52
+scale_amount_min = 0.7150000000000001
+scale_amount_max = 1.65
+color = Color(0.72,0.85,0.91,0.65)
+color_ramp = SubResource("falloff")
+
+[node name="SnowNear" type="CPUParticles2D" parent="."]
+local_coords = true
+position = Vector2(425,135)
+amount = 155
+lifetime = 7
+preprocess = 7
+emission_shape = 3
+emission_rect_extents = Vector2(480,190)
+direction = Vector2(-0.17,1)
+gravity = Vector2(0,0)
+spread = 33
+initial_velocity_min = 39.2
+initial_velocity_max = 66.64
+scale_amount_min = 1.3650000000000002
+scale_amount_max = 2.6
+color = Color(0.93,0.94,0.92,0.86)
+color_ramp = SubResource("falloff")
+
+[node name="LampSparks" type="CPUParticles2D" parent="."]
+local_coords = true
+position = Vector2(400,111)
+amount = 32
+lifetime = 1.75
+preprocess = 1.75
+emission_shape = 3
+emission_rect_extents = Vector2(8,4)
+direction = Vector2(-0.17,-1)
+gravity = Vector2(0,0)
+spread = 25
+initial_velocity_min = 15.200000000000001
+initial_velocity_max = 25.840000000000003
+scale_amount_min = 1.0075
+scale_amount_max = 1.55
+color = Color(1,0.61,0.23,0.98)
+color_ramp = SubResource("falloff")

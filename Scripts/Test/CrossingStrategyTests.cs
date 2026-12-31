@@ -1,0 +1,70 @@
+using System;
+using System.Linq;
+using Godot;
+
+public partial class Crossing
+{
+    void CheckStrategy(){
+        profile=new Profile{lamps=12};chosenTide=0;screen="camp";
+        var smith=Rules.Legacy.Single(x=>x.Id=="salvage");
+        var scribe=Rules.Legacy.Single(x=>x.Id=="scribe");
+        PickLegacy(smith);PickLegacy(smith);PickLegacy(smith);
+        if(profile.lamps!=12-smith.Cost)throw new Exception("duplicate study");
+        Begin();PickLegacy(scribe);
+        if(profile.legacy!=smith.Id||!LegacyReady("salvage"))throw new Exception("midrun study");
+        var sample=Fixed(0,"fine",("keen",.07f));a.bag.Add(sample);a.coin=0;
+        if(Proven||Recipes(sample).Any(x=>x.Stat is "elite" or "breach" or "execute"))throw new Exception("early etch");
+        OpenCraft(sample);Rework(true);CloseCraft();
+        if(a.charges!=0||a.coin!=0)throw new Exception("free polish");
+        Save();RestoreProfile();Begin(true);
+        if(a.charges!=0||a.legacy!=smith.Id)throw new Exception("study resume");
+        Power(0);if(Proven)throw new Exception("power bypass");
+        a.waves=1;if(!Proven)throw new Exception("wave proof");a.waves=0;
+        Hit(a.mobs.First(m=>m.k==6),100000,true);
+        if(!Proven)throw new Exception("missing proof");
+        End(false,true);PickLegacy(scribe);profile.redraw=true;
+        Begin();a.xp=100;Offer();Redraw();
+        if(!profile.redraw||a.charges!=0)throw new Exception("redraw priority");
+        End(false,true);PickLegacy(Rules.Legacy.Single(x=>x.Id=="scout"));
+        Begin();ClearEnemies();a.wave=31;Hunt(31.1f);
+        Hit(a.mobs.Single(m=>m.id==a.lantern),100000,true);
+        if(a.charges!=0)throw new Exception("lantern reward");
+        a.drops.Clear();a.hp=a.max-1;a.charge=100;
+        a.drops.Add(new Prize{p=a.p,id="health"});
+        a.drops.Add(new Prize{p=a.p,id="chest"});
+        Pickup(.4f);
+        if(receiptHp!=1||receiptCoin!=5||receiptCharge!=0)throw new Exception("pickup receipt");
+        ScatterGear(a.p,37,sample);a.pending="3";ReturnForLoot();
+        if(lootPin?.gear!=sample||a.pending!="")throw new Exception("unclaimed tracker");
+        EnterBoss();var b=a.mobs[0];
+        Shoot(a.p,Vector2.Up,1,10);Shoot(b.p,Vector2.Down,2,10);
+        a.zones.Add(new Zone{kind=5,t=1});Gate(a.p,true);
+        b.hp=b.max*.49f;Enemies(.016f);
+        if(a.shots.Single().kind!=1||a.zones.Single().kind!=5)throw new Exception("phase ownership");
+        a.zones.Clear();a.shots.Clear();a.immune=0;
+        Shoot(a.p-Vector2.Right*24,Vector2.Right,2,10,600);
+        float previousHp=a.hp;Projectiles(.08f);
+        if(a.hp>=previousHp)throw new Exception("projectile tunneling");
+        b.hp=b.max*.22f;Enemies(.016f);
+        var lane=a.zones.Single(z=>z.kind==6);
+        a.p=lane.p;a.immune=0;float hp=a.hp;Projectiles(Rules.CrossWarning+.01f);
+        if(a.hp!=hp||a.guardPhase!=2)throw new Exception("safe band");
+        StartCross(b);a.immune=0;Projectiles(Rules.CrossWarning+.01f);
+        if(a.hp>=hp)throw new Exception("unsafe band");
+        End(false,true);
+        Begin();a.bag.Add(sample);a.bag.Add(Fixed(0,"rough"));
+        OpenGear();bagOpen=true;
+        var oldDown=opt.keys[1];opt.keys[1]=Key.J;
+        HandleInput(new InputEventKey{Pressed=true,Keycode=Key.J});
+        HandleInput(new InputEventKey{Pressed=false,Keycode=Key.J});
+        opt.keys[1]=oldDown;
+        if(bagIndex!=1)throw new Exception("remapped bag movement");
+        screen="play";bagOpen=false;
+        Save();a.bag.Add(Fixed(config.Items.Length,"rough"));Save();
+        RestoreProfile();
+        if(!damagedPrimary||profile.active?.bag.Count!=2)throw new Exception("invalid item backup");
+        Begin(true);a.pending="upgrade";a.cards=new[]{0,1,config.Perks.Length};
+        if(ValidRun(a))throw new Exception("invalid perk");
+        a.pending="";End(false,true);GD.Print("STRATEGY PASS");
+    }
+}

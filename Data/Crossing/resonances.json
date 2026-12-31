@@ -1,0 +1,5 @@
+[
+  { "Index": 0, "Id": "kindle", "Name": "踏焰", "English": "Firestep", "First": 0, "Second": 10, "Damage": 46, "Radius": 88, "Description": "闪避穿过火带，引爆火带", "Hint": "Dash through fire to detonate it" },
+  { "Index": 1, "Id": "fork", "Hits": 3, "Name": "回雷", "English": "Thunderbolt", "First": 1, "Second": 3, "Damage": 24, "Radius": 156, "Description": "火球折返时电击{hits}敌", "Hint": "Returning fireballs zap {hits} foes" },
+  { "Index": 2, "Id": "riposte", "Hits": 3, "Period": 0.23, "Name": "刃阵", "English": "Blade storm", "First": 2, "Second": 4, "Damage": 24, "Radius": 76, "Description": "完美闪避后连续{hits}次环斩", "Hint": "Perfect dodge triggers {hits} sweeps" }
+]

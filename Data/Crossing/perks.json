@@ -1,0 +1,192 @@
+[
+  {
+    "Index": 0,
+    "Id": "burn",
+    "Name": "引火符",
+    "Description": "火球留下燃烧地带",
+    "Icon": 16,
+    "Value": 3,
+    "Skill": "",
+    "Repeatable": false
+  },
+  {
+    "Index": 1,
+    "Id": "recall",
+    "Name": "回收线圈",
+    "Description": "火球穿透并飞回",
+    "Icon": 17,
+    "Value": 0,
+    "Skill": "",
+    "Repeatable": false
+  },
+  {
+    "Index": 2,
+    "Id": "vigor",
+    "Name": "余力",
+    "Description": "生命上限 +20，治疗 30",
+    "Icon": 18,
+    "Value": 20,
+    "Skill": "",
+    "Repeatable": true
+  },
+  {
+    "Index": 3,
+    "Id": "thunder",
+    "Name": "引雷符",
+    "Description": "攻击时连锁落雷",
+    "Icon": 19,
+    "Value": 19,
+    "Skill": "",
+    "Repeatable": false
+  },
+  {
+    "Index": 4,
+    "Id": "blades",
+    "Name": "环刃",
+    "Description": "旋刃环绕伤敌",
+    "Icon": 20,
+    "Value": 12,
+    "Skill": "",
+    "Repeatable": false
+  },
+  {
+    "Index": 5,
+    "Id": "edge",
+    "Name": "锋锐",
+    "Description": "武器伤害 +25%",
+    "Icon": 21,
+    "Value": 0.25,
+    "Skill": "",
+    "Repeatable": true
+  },
+  {
+    "Index": 6,
+    "Id": "step",
+    "Name": "疾风步",
+    "Description": "加速 3 秒",
+    "Icon": 22,
+    "Value": 0,
+    "Skill": "SwiftStep",
+    "Repeatable": false
+  },
+  {
+    "Index": 7,
+    "Id": "drone",
+    "Name": "巡游机",
+    "Description": "每秒发射追踪弹",
+    "Icon": 23,
+    "Value": 17,
+    "Skill": "",
+    "Repeatable": false
+  },
+  {
+    "Index": 8,
+    "Id": "frost",
+    "Name": "冰纹",
+    "Description": "周期减速周围敌人",
+    "Icon": 24,
+    "Value": 1.2,
+    "Skill": "",
+    "Repeatable": false
+  },
+  {
+    "Index": 9,
+    "Id": "sight",
+    "Name": "鹰眼",
+    "Description": "暴击率 +15%",
+    "Icon": 25,
+    "Value": 0.15,
+    "Skill": "",
+    "Repeatable": false
+  },
+  {
+    "Index": 10,
+    "Id": "fan",
+    "Name": "烈焰扇",
+    "Description": "扇形射出三枚火球",
+    "Icon": 26,
+    "Value": 0,
+    "Skill": "FireFan",
+    "Repeatable": false
+  },
+  {
+    "Index": 11,
+    "Id": "heal",
+    "Name": "生机涌动",
+    "Description": "回复 30 生命",
+    "Icon": 27,
+    "Value": 0,
+    "Skill": "VitalSurge",
+    "Repeatable": false
+  },
+  {
+    "Index": 12,
+    "Id": "spin",
+    "Name": "旋风斩",
+    "Description": "横扫周围敌群",
+    "Icon": 28,
+    "Value": 0,
+    "Skill": "WhirlSlash",
+    "Repeatable": false
+  },
+  {
+    "Index": 13,
+    "Id": "haste",
+    "Name": "快手",
+    "Description": "攻速 +20%",
+    "Icon": 29,
+    "Value": 0.2,
+    "Skill": "",
+    "Repeatable": true
+  },
+  {
+    "Index": 14,
+    "Id": "breath",
+    "Name": "吐纳",
+    "Description": "每秒额外恢复 2 灵力",
+    "Icon": 30,
+    "Value": 2,
+    "Skill": "",
+    "Repeatable": true
+  },
+  {
+    "Index": 15,
+    "Id": "shock",
+    "Name": "震芯",
+    "Description": "周期释放冲击波",
+    "Icon": 31,
+    "Value": 23,
+    "Skill": "",
+    "Repeatable": false
+  },
+  {
+    "Index": 16,
+    "Id": "cast_frost",
+    "Name": "霜环",
+    "Description": "冻结周围敌人的脚步，减速 3 秒",
+    "Icon": 24,
+    "Value": 0,
+    "Skill": "FrostNova",
+    "Repeatable": false
+  },
+  {
+    "Index": 17,
+    "Id": "cast_arc",
+    "Name": "奔雷",
+    "Description": "雷击附近最多五名敌人",
+    "Icon": 19,
+    "Value": 0,
+    "Skill": "ChainBolt",
+    "Repeatable": false
+  },
+  {
+    "Index": 18,
+    "Id": "cast_rain",
+    "Name": "星陨",
+    "Description": "在瞄准处降下三轮星火",
+    "Icon": 31,
+    "Value": 0,
+    "Skill": "StarRain",
+    "Repeatable": false
+  }
+]

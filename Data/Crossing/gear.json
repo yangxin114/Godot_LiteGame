@@ -1,0 +1,369 @@
+{
+  "Qualities": [
+    {
+      "Id": "rough",
+      "Name": "粗制",
+      "Weight": 40,
+      "Affixes": 0,
+      "Lo": 0.0,
+      "Hi": 0.4
+    },
+    {
+      "Id": "common",
+      "Name": "寻常",
+      "Weight": 35,
+      "Affixes": 1,
+      "Lo": 0.2,
+      "Hi": 0.6
+    },
+    {
+      "Id": "fine",
+      "Name": "精工",
+      "Weight": 18,
+      "Affixes": 2,
+      "Lo": 0.5,
+      "Hi": 0.9
+    },
+    {
+      "Id": "rare",
+      "Name": "珍奇",
+      "Weight": 7,
+      "Affixes": 3,
+      "Lo": 0.75,
+      "Hi": 1.0
+    }
+  ],
+  "Affixes": [
+    {
+      "Id": "keen",
+      "Name": "锋锐",
+      "Stat": "damage",
+      "Min": 0.03,
+      "Max": 0.12
+    },
+    {
+      "Id": "cruel",
+      "Name": "残酷",
+      "Stat": "crit",
+      "Min": 0.02,
+      "Max": 0.08
+    },
+    {
+      "Id": "attuned",
+      "Name": "共鸣",
+      "Stat": "skill_power",
+      "Min": 0.04,
+      "Max": 0.15
+    },
+    {
+      "Id": "flowing",
+      "Name": "流纹",
+      "Stat": "cooldown",
+      "Min": 0.04,
+      "Max": 0.12
+    },
+    {
+      "Id": "frugal",
+      "Name": "节灵",
+      "Stat": "mana_cost",
+      "Min": 0.05,
+      "Max": 0.15
+    },
+    {
+      "Id": "expansive",
+      "Name": "开阔",
+      "Stat": "area",
+      "Min": 0.05,
+      "Max": 0.15,
+      "Slots": [
+        0,
+        2
+      ]
+    },
+    {
+      "Id": "vital",
+      "Name": "厚实",
+      "Stat": "max_hp",
+      "Min": 6,
+      "Max": 20,
+      "Slots": [
+        0
+      ]
+    },
+    {
+      "Id": "mending",
+      "Name": "回春",
+      "Stat": "heal",
+      "Min": 0.08,
+      "Max": 0.2
+    },
+    {
+      "Id": "stat_weapon",
+      "Name": "兵刃威力",
+      "Stat": "weapon",
+      "Min": 0.04,
+      "Max": 0.11,
+      "Slots": [
+        0,
+        2
+      ]
+    },
+    {
+      "Id": "stat_crit_power",
+      "Name": "会心伤害",
+      "Stat": "crit_power",
+      "Min": 0.08,
+      "Max": 0.2,
+      "Slots": [
+        2
+      ]
+    },
+    {
+      "Id": "stat_breach",
+      "Name": "破甲",
+      "Stat": "breach",
+      "Min": 0.12,
+      "Max": 0.28,
+      "Slots": [
+        0,
+        2
+      ]
+    },
+    {
+      "Id": "stat_execute",
+      "Name": "斩决",
+      "Stat": "execute",
+      "Min": 0.07,
+      "Max": 0.16,
+      "Slots": [
+        1,
+        2
+      ]
+    },
+    {
+      "Id": "stat_elite",
+      "Name": "镇邪",
+      "Stat": "elite",
+      "Min": 0.05,
+      "Max": 0.15,
+      "Slots": [
+        2
+      ]
+    },
+    {
+      "Id": "stat_speed",
+      "Name": "出手速度",
+      "Stat": "speed",
+      "Min": 0.04,
+      "Max": 0.1,
+      "Slots": [
+        1
+      ]
+    },
+    {
+      "Id": "stat_armor",
+      "Name": "铁衣",
+      "Stat": "armor",
+      "Min": 6,
+      "Max": 16,
+      "Slots": [
+        0
+      ]
+    },
+    {
+      "Id": "stat_ward",
+      "Name": "护心",
+      "Stat": "ward",
+      "Min": 0.05,
+      "Max": 0.14,
+      "Slots": [
+        0,
+        1
+      ]
+    },
+    {
+      "Id": "stat_rift",
+      "Name": "镇隙",
+      "Stat": "rift",
+      "Min": 0.05,
+      "Max": 0.14,
+      "Slots": [
+        0,
+        2
+      ]
+    },
+    {
+      "Id": "stat_barrier",
+      "Name": "灯火护盾",
+      "Stat": "barrier",
+      "Min": 3,
+      "Max": 7,
+      "Slots": [
+        0,
+        2
+      ]
+    },
+    {
+      "Id": "stat_siphon",
+      "Name": "汲生",
+      "Stat": "siphon",
+      "Min": 0.008,
+      "Max": 0.022,
+      "Slots": [
+        2
+      ]
+    },
+    {
+      "Id": "stat_mana_regen",
+      "Name": "回灵",
+      "Stat": "mana_regen",
+      "Min": 0.5,
+      "Max": 1.5,
+      "Slots": [
+        1,
+        2
+      ]
+    },
+    {
+      "Id": "stat_charge_gain",
+      "Name": "聚源",
+      "Stat": "charge_gain",
+      "Min": 0.07,
+      "Max": 0.17,
+      "Slots": [
+        1,
+        2
+      ]
+    },
+    {
+      "Id": "stat_dash_cd",
+      "Name": "轻身",
+      "Stat": "dash_cd",
+      "Min": 0.04,
+      "Max": 0.11,
+      "Slots": [
+        1
+      ]
+    },
+    {
+      "Id": "stat_move",
+      "Name": "疾行",
+      "Stat": "move",
+      "Min": 0.03,
+      "Max": 0.075,
+      "Slots": [
+        1
+      ]
+    },
+    {
+      "Id": "stat_metal_edge",
+      "Name": "金锋",
+      "Stat": "metal_edge",
+      "Min": 0.06,
+      "Max": 0.16,
+      "Slots": [
+        1,
+        2
+      ]
+    },
+    {
+      "Id": "stat_wood_edge",
+      "Name": "木锋",
+      "Stat": "wood_edge",
+      "Min": 0.06,
+      "Max": 0.16,
+      "Slots": [
+        1,
+        2
+      ]
+    },
+    {
+      "Id": "stat_water_edge",
+      "Name": "水锋",
+      "Stat": "water_edge",
+      "Min": 0.06,
+      "Max": 0.16,
+      "Slots": [
+        1,
+        2
+      ]
+    },
+    {
+      "Id": "stat_fire_edge",
+      "Name": "火锋",
+      "Stat": "fire_edge",
+      "Min": 0.06,
+      "Max": 0.16,
+      "Slots": [
+        1,
+        2
+      ]
+    },
+    {
+      "Id": "stat_earth_edge",
+      "Name": "土锋",
+      "Stat": "earth_edge",
+      "Min": 0.06,
+      "Max": 0.16,
+      "Slots": [
+        1,
+        2
+      ]
+    },
+    {
+      "Id": "stat_metal_ward",
+      "Name": "金御",
+      "Stat": "metal_ward",
+      "Min": 0.06,
+      "Max": 0.16,
+      "Slots": [
+        0,
+        1
+      ]
+    },
+    {
+      "Id": "stat_wood_ward",
+      "Name": "木御",
+      "Stat": "wood_ward",
+      "Min": 0.06,
+      "Max": 0.16,
+      "Slots": [
+        0,
+        1
+      ]
+    },
+    {
+      "Id": "stat_water_ward",
+      "Name": "水御",
+      "Stat": "water_ward",
+      "Min": 0.06,
+      "Max": 0.16,
+      "Slots": [
+        0,
+        1
+      ]
+    },
+    {
+      "Id": "stat_fire_ward",
+      "Name": "火御",
+      "Stat": "fire_ward",
+      "Min": 0.06,
+      "Max": 0.16,
+      "Slots": [
+        0,
+        1
+      ]
+    },
+    {
+      "Id": "stat_earth_ward",
+      "Name": "土御",
+      "Stat": "earth_ward",
+      "Min": 0.06,
+      "Max": 0.16,
+      "Slots": [
+        0,
+        1
+      ]
+    }
+  ]
+}

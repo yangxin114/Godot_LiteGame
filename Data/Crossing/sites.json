@@ -1,0 +1,82 @@
+[
+  {
+    "Index": 0,
+    "Id": "bridge",
+    "Name": "断桥",
+    "X": 323,
+    "Y": 329,
+    "Icon": 12
+  },
+  {
+    "Index": 1,
+    "Id": "lane",
+    "Name": "车道",
+    "X": 1188,
+    "Y": 914,
+    "Icon": 9
+  },
+  {
+    "Index": 2,
+    "Id": "shrine",
+    "Name": "古庙",
+    "X": 248,
+    "Y": 956,
+    "Icon": 8
+  },
+  {
+    "Index": 3,
+    "Id": "gate",
+    "Name": "总闸",
+    "X": 783,
+    "Y": 331,
+    "Icon": 15
+  },
+  {
+    "Index": 4,
+    "Id": "chest_a",
+    "Name": "补给",
+    "X": 465,
+    "Y": 530,
+    "Icon": 13
+  },
+  {
+    "Index": 5,
+    "Id": "chest_b",
+    "Name": "补给",
+    "X": 1080,
+    "Y": 710,
+    "Icon": 13
+  },
+  {
+    "Index": 6,
+    "Id": "herb",
+    "Name": "药棚",
+    "X": 409,
+    "Y": 762,
+    "Icon": 12
+  },
+  {
+    "Index": 7,
+    "Id": "shop",
+    "Name": "商摊",
+    "X": 980,
+    "Y": 450,
+    "Icon": 8
+  },
+  {
+    "Index": 8,
+    "Id": "mirror",
+    "Name": "照骨镜",
+    "X": 665,
+    "Y": 688,
+    "Icon": 14
+  },
+  {
+    "Index": 9,
+    "Id": "forge",
+    "Name": "剑炉",
+    "X": 1200,
+    "Y": 525,
+    "Icon": 12
+  }
+]

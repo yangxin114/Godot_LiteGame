@@ -1,0 +1,65 @@
+[
+  {
+    "Index": 0,
+    "Icon": 0,
+    "Id": "reed",
+    "Name": "藤编护衣",
+    "Slot": 0,
+    "Description": "连续受击减伤",
+    "Value": 0.75,
+    "Effect": "rapid_guard"
+  },
+  {
+    "Index": 1,
+    "Icon": 1,
+    "Id": "vest",
+    "Name": "防刺背心",
+    "Slot": 0,
+    "Description": "无伤后首击减伤",
+    "Value": 0.6,
+    "Effect": "first_guard"
+  },
+  {
+    "Index": 2,
+    "Icon": 2,
+    "Id": "boots",
+    "Name": "草编快靴",
+    "Slot": 1,
+    "Description": "常态移速提升",
+    "Value": 0.1,
+    "Effect": "move_bonus"
+  },
+  {
+    "Index": 3,
+    "Icon": 3,
+    "Id": "springs",
+    "Name": "弹簧足具",
+    "Slot": 1,
+    "Description": "闪避距离增加",
+    "Value": 505,
+    "Effect": "dash_speed",
+    "NeedsForge": true
+  },
+  {
+    "Index": 4,
+    "Icon": 4,
+    "Id": "coil",
+    "Name": "引电铜环",
+    "Slot": 2,
+    "Description": "引雷额外跳跃",
+    "Value": 1,
+    "Effect": "extra_chain",
+    "Requires": "thunder"
+  },
+  {
+    "Index": 5,
+    "Icon": 5,
+    "Id": "jade",
+    "Name": "余烬玉",
+    "Slot": 2,
+    "Description": "火带持续延长",
+    "Value": 2,
+    "Effect": "fire_seconds",
+    "Requires": "burn"
+  }
+]

@@ -1,0 +1,869 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "归魂记录损坏"
+msgstr "Save damaged"
+
+msgid "存档写入失败"
+msgstr "Save failed"
+
+msgid "远征继续"
+msgstr "Run resumed"
+
+msgid "左键攻击   {0} / 点击目标交互   {1} 地图"
+msgstr "LMB attack   {0} / click to interact   {1} map"
+
+msgid "旧风箱联动 · 踏火行"
+msgstr "Bellows combo · Firewalk"
+
+msgid "隙潮将至 · 继续移动，无需清场"
+msgstr "Surge incoming · Stay on the move"
+
+msgid "备用电源接通 · 恢复生命"
+msgstr "Backup online · Health restored"
+
+msgid "避开落闸后再合闸"
+msgstr "Wait for the gate to fall"
+
+msgid "击败铁甲尸将 · 取得保险丝"
+msgstr "Defeat the warden for the fuse"
+
+msgid "总闸需要两路供电，并守过两次怪潮"
+msgstr "Power two sites and survive two surges"
+
+msgid "总闸开启 · 迎战百骸"
+msgstr "Gate open · Face Hundred Bones"
+
+msgid "潮退 · 八秒后迎战第二潮"
+msgstr "Clear · Next surge in 8s"
+
+msgid "潮退 · 寻找第二路电源"
+msgstr "Clear · Power a second site"
+
+msgid "完美闪避"
+msgstr "Perfect dodge"
+
+msgid "遗物 · 铁扣   脱战后首次受击减半   旧币 +15"
+msgstr "Iron clasp · Half damage after resting · +15 coins"
+
+msgid "灵力不足 · 普攻回灵"
+msgstr "Low spirit · Attack to refill"
+
+msgid "破势"
+msgstr "Broken"
+
+msgid "百骸 · 破壳"
+msgstr "Hundred Bones · Unbound"
+
+msgid "天"
+msgstr "天"
+
+msgid "隙"
+msgstr "隙"
+
+msgid "壹   /   荒 村 · 过 闸"
+msgstr "I   /   The Crossing"
+
+msgid "归 魂 灯  /  归 墟 营 地"
+msgstr "Soul Lamp   /   Camp"
+
+msgid "灯芯 {0}    归魂 {1}    通关 {2}    最高击杀 {3}"
+msgstr "Wicks {0}    Deaths {1}    Wins {2}    Best {3}"
+
+msgid "缺口短剑  /  横扫"
+msgstr "Chipped blade   /   Sweep"
+
+msgid "旧式步枪  /  连射"
+msgstr "Old rifle   /   Rapid fire"
+
+msgid "切换角色"
+msgstr "Change hero"
+
+msgid "过闸解锁猎人"
+msgstr "Win to unlock"
+
+msgid "切换武器"
+msgstr "Swap weapon"
+
+msgid "首战 · 短剑"
+msgstr "First run · Blade"
+
+msgid "灯中留有未竟的远征"
+msgstr "An unfinished journey waits"
+
+msgid "工坊已开"
+msgstr "Forge open"
+
+msgid "工坊 · 5 灯芯"
+msgstr "Forge · 5 wicks"
+
+msgid "藏架已开"
+msgstr "Archive open"
+
+msgid "藏架 · 6 灯芯"
+msgstr "Archive · 6 wicks"
+
+msgid "留 下 印 记    /    出 发    "
+msgstr "Leave a mark   /   Depart"
+
+msgid "继 续 远 征    "
+msgstr "Continue journey"
+
+msgid "守灯人"
+msgstr "Lamp keeper"
+
+msgid "拿一枚电芯回来，给你留张床。"
+msgstr "Bring a cell. I'll save you a bed."
+
+msgid "广播又响了。那趟车早该停了。"
+msgstr "That train stopped a century ago."
+
+msgid "方向键选择  {0} / 左键确认   {1} 静音"
+msgstr "Arrows select   {0} / click confirm   {1} mute"
+
+msgid "远征结束后开放"
+msgstr "Available after this run"
+
+msgid "灯芯不足 · 工坊解锁巡游机、弹簧足具"
+msgstr "Need wicks · Forge unlocks drones and springs"
+
+msgid "灯芯不足 · 藏架解锁冰纹"
+msgstr "Need wicks · Archive unlocks frost"
+
+msgid "已完成"
+msgstr "Done"
+
+msgid "落闸  "
+msgstr "Gate  "
+
+msgid "左键或交互键确认    Esc 返回"
+msgstr "Click or interact to confirm   Esc back"
+
+msgid "暂停 · 过闸"
+msgstr "Paused · Crossing"
+
+msgid "左键普攻 / 右键武器技 / 悬停图标查看技能和按键"
+msgstr "LMB attack / RMB weapon skill / Hover for details"
+
+msgid "继续"
+msgstr "Resume"
+
+msgid "保存并归至标题"
+msgstr "Save and return to camp"
+
+msgid "放弃远征"
+msgstr "Abandon run"
+
+msgid "确定结束远征？"
+msgstr "End this journey?"
+
+msgid "清空本局构筑，保留已获得的灯芯。"
+msgstr "Lose this build and keep the wicks you earned."
+
+msgid "继续冒险"
+msgstr "Keep going"
+
+msgid "确定放弃"
+msgstr "Abandon"
+
+msgid "过闸 · 寨灯重燃"
+msgstr "The village burns bright"
+
+msgid "归魂 · 灯下重逢"
+msgstr "Back at the lamp"
+
+msgid "广播中响起百年前的报站声。旧世猎人已加入营地。"
+msgstr "A century-old train call. The hunter joins your camp."
+
+msgid "守灯人：你出门时，写的是这个名字吗？"
+msgstr "Keeper: Is that the name you left with?"
+
+msgid "击杀 {0}    等级 {1}    用时 {2} 秒    灯芯 +{3}"
+msgstr "Kills {0}   Level {1}   Time {2}s   Wicks +{3}"
+
+msgid "返回归墟营地"
+msgstr "Back to camp"
+
+msgid "源质共鸣    /    "
+msgstr "Resonance   /   Lv "
+
+msgid " 级"
+msgstr " "
+
+msgid "选择一项强化    ·    方向键选择 / 左键或交互键确认"
+msgstr "Choose a blessing · Click or interact to confirm"
+
+msgid "总闸机房"
+msgstr "Gatehouse"
+
+msgid "入场后无法返回。避开落闸，右键命中蓄力中的百骸可打断冲锋。"
+msgstr "No return. Dodge the gates. RMB interrupts the charge."
+
+msgid "进入总闸"
+msgstr "Enter gate"
+
+msgid "穿戴"
+msgstr "Equip"
+
+msgid "替换并丢弃 "
+msgstr "Replace "
+
+msgid "荒村药棚"
+msgstr "Herbalist"
+
+msgid "柜底还藏着一个钱袋。"
+msgstr "A purse lies under the cabinet."
+
+msgid "草药 · 治疗 20"
+msgstr "Herbs · Heal 20"
+
+msgid "带走旧币 15"
+msgstr "Take 15 coins"
+
+msgid "行脚商人"
+msgstr "Merchant"
+
+msgid "旧币 "
+msgstr "Coins "
+
+msgid "    /    只做一笔生意"
+msgstr "   /   One trade only"
+
+msgid "旧币不足"
+msgstr "Not enough coins"
+
+msgid "疗伤 35    ·    20 旧币"
+msgstr "Heal 35   ·   20 coins"
+
+msgid "生命已满"
+msgstr "Full health"
+
+msgid "武器伤害 +25%    ·    45 旧币"
+msgstr "Damage +25%   ·   45 coins"
+
+msgid "照骨镜"
+msgstr "Mirror"
+
+msgid "获得连锁雷击与伤害强化。百骸将追加追踪落闸。"
+msgstr "Gain chain lightning and damage. Gates will track you."
+
+msgid "接受注视"
+msgstr "Accept the gaze"
+
+msgid "遗世兵炉"
+msgstr "Old forge"
+
+msgid "选择一次武器强化"
+msgstr "Choose a weapon upgrade"
+
+msgid "快攻 · 提高攻击速度"
+msgstr "Quicken · Attack faster"
+
+msgid "延伸 · 扩大剑围"
+msgstr "Extend · Longer reach"
+
+msgid "穿甲 · 增伤 25%"
+msgstr "Pierce · Damage +25%"
+
+msgid "离开"
+msgstr "Leave"
+
+msgid "设 定"
+msgstr "Settings"
+
+msgid "退出游戏"
+msgstr "Quit"
+
+msgid "断桥 · 放电"
+msgstr "Bridge · Arc"
+
+msgid "车道 · 诱闸"
+msgstr "Lane · Trap"
+
+msgid "古庙 · 回春"
+msgstr "Shrine · Heal"
+
+msgid "警报 · 离开红线，引敌入闸"
+msgstr "Leave the red lane. Lure foes under the gate."
+
+msgid "香火未熄 · 恢复生命与灵力"
+msgstr "Incense · Health and spirit restored"
+
+msgid "广播 · 击破持灯者，隙潮缩短八秒"
+msgstr "Radio · Kill the lamp bearer to cut 8s"
+
+msgid "{0} 连斩 · 旧币 +3"
+msgstr "{0} streak · +3 coins"
+
+msgid "灯灭 · 隙潮缩短八秒   旧币 +8"
+msgstr "Lamp out · Surge -8s   Coins +8"
+
+msgid "返刃"
+msgstr "Riposte"
+
+msgid "攻击 · 返刃"
+msgstr "Hit to riposte"
+
+msgid "持灯者"
+msgstr "Bearer"
+
+msgid "{0} 连斩"
+msgstr "{0} streak"
+
+msgid "上移"
+msgstr "Up"
+
+msgid "下移"
+msgstr "Down"
+
+msgid "左移"
+msgstr "Left"
+
+msgid "右移"
+msgstr "Right"
+
+msgid "主动一"
+msgstr "Skill I"
+
+msgid "主动二"
+msgstr "Skill II"
+
+msgid "闪避"
+msgstr "Dodge"
+
+msgid "源质爆发"
+msgstr "Burst"
+
+msgid "交互确认"
+msgstr "Interact"
+
+msgid "区域图"
+msgstr "Map"
+
+msgid "静音"
+msgstr "Mute"
+
+msgid "离 开 天 隙"
+msgstr "Leave Tianxi"
+
+msgid "保留当前远征和营地进度。"
+msgstr "Save your run and camp progress."
+
+msgid "取消"
+msgstr "Cancel"
+
+msgid "保存并退出"
+msgstr "Save and quit"
+
+msgid "设 定   /   归 墟"
+msgstr "Camp   /   Settings"
+
+msgid "左键或交互键切换    Esc 返回"
+msgstr "Click or interact   Esc back"
+
+msgid "画面与声音"
+msgstr "Display and audio"
+
+msgid "快捷键"
+msgstr "Key bindings"
+
+msgid "开启"
+msgstr "On"
+
+msgid "关闭"
+msgstr "Off"
+
+msgid "音乐    {0} %"
+msgstr "Music    {0} %"
+
+msgid "音效    {0} %"
+msgstr "Effects    {0} %"
+
+msgid "全屏    "
+msgstr "Fullscreen    "
+
+msgid "窗口分辨率    {0} × {1}"
+msgstr "Window    {0} × {1}"
+
+msgid "垂直同步    "
+msgstr "VSync    "
+
+msgid "头顶血条    "
+msgstr "Health bars    "
+
+msgid "镜头震动    "
+msgstr "Shake    "
+
+msgid "伤害数字    "
+msgstr "Damage text    "
+
+msgid "按新键"
+msgstr "Press key"
+
+msgid "恢复默认按键"
+msgstr "Reset keys"
+
+msgid "语言"
+msgstr "Language   /   English"
+
+msgid "返回游戏"
+msgstr "Back"
+
+msgid "冷却 {0:0.#} 秒  "
+msgstr "CD {0:0.#}s   "
+
+msgid "剩余 {0:0.0} 秒"
+msgstr "{0:0.0}s left"
+
+msgid "就绪"
+msgstr "Ready"
+
+msgid "源质 {0:0}/100"
+msgstr "Essence {0:0}/100"
+
+msgid "左键"
+msgstr "LMB"
+
+msgid "连射"
+msgstr "Rapid fire"
+
+msgid "横扫"
+msgstr "Sweep"
+
+msgid "连射回灵 · 完美闪避后攻击返刃"
+msgstr "Gain spirit · Dodge to riposte"
+
+msgid "第三剑重扫 · 完美闪避后攻击返刃"
+msgstr "Heavy third hit · Dodge to riposte"
+
+msgid "右键"
+msgstr "RMB"
+
+msgid "贯穿"
+msgstr "Pierce"
+
+msgid "剑气"
+msgstr "Blade wave"
+
+msgid "穿透敌群 · 打断冲锋蓄力，增伤 35%"
+msgstr "Interrupt a charge · +35% damage"
+
+msgid "{0} 灵力 · {1}"
+msgstr "{0} spirit · {1}"
+
+msgid "未习得"
+msgstr "Locked"
+
+msgid "升级时选择第二个主动技能"
+msgstr "Choose a second skill on level up"
+
+msgid "短暂无敌 · 可用 "
+msgstr "Invulnerable · Charges "
+
+msgid "持续 8 秒 · 提升攻速、移速和施法效率"
+msgstr "8s · Attack, move and cast faster"
+
+msgid "生命 +{0}"
+msgstr "Health +{0}"
+
+msgid "灵力 +{0}"
+msgstr "Spirit +{0}"
+
+msgid "源质 +{0}"
+msgstr "Essence +{0}"
+
+msgid "旧币 +{0}"
+msgstr "Coins +{0}"
+
+msgid "荒村  /  过闸       {0:00}:{1:00}"
+msgstr "Crossing    {0:00}:{1:00}"
+
+msgid "斩 {0}    旧币 {1}    灯芯 +{2}"
+msgstr "Kills {0}   Coins {1}   Wicks +{2}"
+
+msgid "破势 · 伤害 +35%"
+msgstr "Broken · Damage +35%"
+
+msgid "右键打断冲锋"
+msgstr "RMB to interrupt"
+
+msgid "冲锋 · 闪避"
+msgstr "Charge · Dodge"
+
+msgid "守关者 · 百骸    "
+msgstr "Hundred Bones    "
+
+msgid "壹"
+msgstr "I"
+
+msgid "贰"
+msgstr "II"
+
+msgid "隙潮 {0}   /   {1} 秒"
+msgstr "Surge {0}   /   {1}s"
+
+msgid "总闸已开  ·  前往机房"
+msgstr "Gate open · Enter gatehouse"
+
+msgid "恢复供电  {0} / 2     怪潮  {1} / 2"
+msgstr "Power {0}/2    Surges {1}/2"
+
+msgid "{0}秒"
+msgstr "{0}s"
+
+msgid " / 左键"
+msgstr " / LMB"
+
+msgid "先击败铁甲尸将"
+msgstr "Defeat the warden"
+
+msgid " / 左键   "
+msgstr " / LMB  "
+
+msgid "拆栅合闸"
+msgstr "Power up"
+
+msgid "{0}  {1}格"
+msgstr "{0}   {1}m"
+
+msgid " 区域图"
+msgstr " Map"
+
+msgid "壹   /   荒村 · 过闸      区域图"
+msgstr "I   /   The Crossing     Map"
+
+msgid "北  ↑"
+msgstr "N  ↑"
+
+msgid "已"
+msgstr "✓"
+
+msgid "远 征 路 线"
+msgstr "Route"
+
+msgid "供电 {0}/2   怪潮 {1}/2   {2}"
+msgstr "Power {0}/2  Wave {1}/2  {2}"
+
+msgid "可用"
+msgstr "Ready"
+
+msgid "完成"
+msgstr "Done"
+
+msgid "封锁"
+msgstr "Locked"
+
+msgid "{0:0} 格"
+msgstr "{0:0}m"
+
+msgid "青点 自己   红点 敌人"
+msgstr "Jade: you   Red: foes"
+
+msgid "左键或交互键标记 / 取消"
+msgstr "Click or interact to pin"
+
+msgid " / Esc 返回战斗"
+msgstr " / Esc to resume"
+
+msgid "断桥通电后，可释放范围雷击"
+msgstr "Power to arc nearby foes"
+
+msgid "车道通电后，可诱敌入闸，注意躲避"
+msgstr "Power to trap foes. Step clear!"
+
+msgid "古庙通电后，可恢复生命与灵力"
+msgstr "Power to heal and refill spirit"
+
+msgid "金圈为持灯者 · 击破缩短隙潮"
+msgstr "Gold: bearer · Kill to cut 8s"
+
+msgid "战斗已暂停"
+msgstr "Paused"
+
+msgid "被注视"
+msgstr "Gaze"
+
+msgid "安全"
+msgstr "Safe"
+
+msgid "拾荒者"
+msgstr "Scavenger"
+
+msgid "穿敌闪避后追加追斩"
+msgstr "Dodge through foes to slash"
+
+msgid "旧世猎人"
+msgstr "Hunter"
+
+msgid "连续命中后贯穿目标"
+msgstr "Hits build piercing shots"
+
+msgid "行尸"
+msgstr "Husk"
+
+msgid "疾行尸"
+msgstr "Runner"
+
+msgid "弓骸"
+msgstr "Archer"
+
+msgid "腐胀尸"
+msgstr "Bloater"
+
+msgid "铁甲尸将"
+msgstr "Warden"
+
+msgid "百骸"
+msgstr "Hundred Bones"
+
+msgid "断桥"
+msgstr "Bridge"
+
+msgid "车道"
+msgstr "Lane"
+
+msgid "古庙"
+msgstr "Shrine"
+
+msgid "总闸"
+msgstr "Gate"
+
+msgid "补给"
+msgstr "Cache"
+
+msgid "药棚"
+msgstr "Herbs"
+
+msgid "商摊"
+msgstr "Stall"
+
+msgid "剑炉"
+msgstr "Forge"
+
+msgid "藤编护衣"
+msgstr "Reed coat"
+
+msgid "连续受击减伤"
+msgstr "Resist consecutive hits"
+
+msgid "防刺背心"
+msgstr "Vest"
+
+msgid "无伤后首击减伤"
+msgstr "Resist first hit after rest"
+
+msgid "草编快靴"
+msgstr "Straw boots"
+
+msgid "常态移速提升"
+msgstr "Move faster"
+
+msgid "弹簧足具"
+msgstr "Springs"
+
+msgid "闪避距离增加"
+msgstr "Dodge farther"
+
+msgid "引电铜环"
+msgstr "Copper coil"
+
+msgid "引雷额外跳跃"
+msgstr "One extra lightning jump"
+
+msgid "余烬玉"
+msgstr "Ember jade"
+
+msgid "火带持续延长"
+msgstr "Fire lasts longer"
+
+msgid "引火符"
+msgstr "Kindle"
+
+msgid "火球留下燃烧地带"
+msgstr "Fireballs leave flames"
+
+msgid "回收线圈"
+msgstr "Recall"
+
+msgid "火球穿透并飞回"
+msgstr "Pierce and return"
+
+msgid "余力"
+msgstr "Vigor"
+
+msgid "生命上限 +20，治疗 30"
+msgstr "Max HP +20, heal 30"
+
+msgid "引雷符"
+msgstr "Storm"
+
+msgid "攻击时连锁落雷"
+msgstr "Hits chain lightning"
+
+msgid "环刃"
+msgstr "Orbit"
+
+msgid "旋刃环绕伤敌"
+msgstr "Blades circle you"
+
+msgid "锋锐"
+msgstr "Edge"
+
+msgid "武器伤害 +25%"
+msgstr "Damage +25%"
+
+msgid "疾风步"
+msgstr "Gust"
+
+msgid "加速 3 秒"
+msgstr "Move faster for 3s"
+
+msgid "巡游机"
+msgstr "Drone"
+
+msgid "每秒发射追踪弹"
+msgstr "Homing shot every second"
+
+msgid "冰纹"
+msgstr "Frost"
+
+msgid "周期减速周围敌人"
+msgstr "Slow nearby foes"
+
+msgid "鹰眼"
+msgstr "Sight"
+
+msgid "暴击率 +15%"
+msgstr "Critical chance +15%"
+
+msgid "烈焰扇"
+msgstr "Fan"
+
+msgid "扇形射出三枚火球"
+msgstr "Fire three shots"
+
+msgid "生机涌动"
+msgstr "Bloom"
+
+msgid "回复 30 生命"
+msgstr "Heal 30"
+
+msgid "旋风斩"
+msgstr "Whirl"
+
+msgid "横扫周围敌群"
+msgstr "Sweep nearby foes"
+
+msgid "快手"
+msgstr "Haste"
+
+msgid "攻速 +20%"
+msgstr "Attack speed +20%"
+
+msgid "吐纳"
+msgstr "Breath"
+
+msgid "每秒额外恢复 2 灵力"
+msgstr "Spirit +2 per second"
+
+msgid "震芯"
+msgstr "Pulse"
+
+msgid "周期释放冲击波"
+msgstr "Periodic shockwave"
+
+msgid "火球术"
+msgstr "Fireball"
+
+msgid "释放一个火球对敌人造成伤害。"
+msgstr "Explodes on impact"
+
+
+msgid "营地"
+msgstr "Camp"
+
+msgid "重铸中"
+msgstr "Rebuilding"
+
+msgid "木桩不会还手 · 击破后重铸 · 练功不产出奖励"
+msgstr "Dummies rebuild after breaking. Practice grants no loot."
+
+msgid "伤害 {0:0}    命中 {1}    暴击 {2}"
+msgstr "DMG {0:0}   Hits {1}   Crit {2}"
+
+msgid "单击最高 {0:0}    每秒伤害 {1:0}"
+msgstr "Best {0:0}    DPS {1:0}"
+
+msgid "练功房    击破 {0}    用时 {1:0} 秒"
+msgstr "Training   Broken {0}   {1:0}s"
+
+msgid "Esc / 点击营门 返回营地    木桩耐久 {0}"
+msgstr "Esc / exit door to leave   Dummy HP {0}"
+
+msgid "粗制"
+msgstr "Rough"
+
+msgid "寻常"
+msgstr "Common"
+
+msgid "精工"
+msgstr "Fine"
+
+msgid "珍奇"
+msgstr "Rare"
+
+msgid "残酷"
+msgstr "Cruel"
+
+msgid "共鸣"
+msgstr "Resonance"
+
+msgid "流纹"
+msgstr "Flow"
+
+msgid "节灵"
+msgstr "Frugal"
+
+msgid "开阔"
+msgstr "Reach"
+
+msgid "厚实"
+msgstr "Stout"
+
+msgid "回春"
+msgstr "Renewal"
+
+msgid "可击破"
+msgstr "Breakable"
+
+msgid "霜环"
+msgstr "Frost Ring"
+
+msgid "奔雷"
+msgstr "Chain Bolt"
+
+msgid "星陨"
+msgstr "Starfall"
+
+msgid "破阵长枪"
+msgstr "Siege Pike"
+
+msgid "镇魂重锤"
+msgstr "Spirit Maul"
+
+msgid "烬砂铳"
+msgstr "Ash Cannon"
+
+msgid "逐月弩"
+msgstr "Moonbow"
+
+msgid "冻结周围敌人的脚步，减速 3 秒"
+msgstr "Slow nearby enemies for 3s"
+
+msgid "雷击附近最多五名敌人"
+msgstr "Shock up to five nearby enemies"
+
+msgid "在瞄准处降下三轮星火"
+msgstr "Three strikes at the aimed point"

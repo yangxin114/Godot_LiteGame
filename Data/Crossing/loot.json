@@ -1,0 +1,42 @@
+[
+  {
+    "Id": "chest",
+    "Icon": 15,
+    "Weight": 4,
+    "PropWeight": 18,
+    "Heal": 0,
+    "Mana": 0,
+    "Coins": 5,
+    "Charge": 15
+  },
+  {
+    "Id": "health",
+    "Icon": 13,
+    "Weight": 28,
+    "PropWeight": 14,
+    "Heal": 5,
+    "Mana": 0,
+    "Coins": 0,
+    "Charge": 0
+  },
+  {
+    "Id": "spirit",
+    "Icon": 14,
+    "Weight": 19,
+    "PropWeight": 19,
+    "Heal": 0,
+    "Mana": 12,
+    "Coins": 0,
+    "Charge": 0
+  },
+  {
+    "Id": "coin",
+    "Icon": 12,
+    "Weight": 49,
+    "PropWeight": 49,
+    "Heal": 0,
+    "Mana": 0,
+    "Coins": 1,
+    "Charge": 0
+  }
+]

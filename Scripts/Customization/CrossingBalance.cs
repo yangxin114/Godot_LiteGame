@@ -1,0 +1,85 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Text.Json;
+
+namespace Customization;
+public sealed class CrossingBalance
+{
+    public sealed record Stat(string Id,string Name,string English,float Base,float Cap,bool Flat,string Hint,string Info);
+    public sealed record Path(string Id,string Name,string English,Dictionary<string,float> Bonus);
+    public sealed record Trait(string Stat,float Scale);
+    public Trait[] Traits {get;init;}
+    public sealed record GazeStep(int Power,int Cost);
+    public GazeStep[] GazeSteps {get;init;}
+    public int[] WavePack,WaveLimit,ShopPrices;
+    public int ScoutPack,ShopRefresh,GazeCap;
+    public float BoneEchoDelay,BoneEchoPower;
+    public float AutoHealAt,AutoRange;
+    public float StaggerSeconds,Finisher;
+    public Path[] TemperPaths {get;init;}
+    public int TemperCost,EtchCost,PolishCost,SalvageBase,SalvageStep,BranchRank,AwakenRank,RespecCost,ShapeTargets,ShapeWaves,ShapeShots;
+    public float FlowCost,FlowCooldown,ShapeArea,ShapePower,ShapeDuration,AwakenCharge,AwakenRoll,PolishStep,EtchRoll;
+    public sealed record Group(string Name,string English,string[] Keys);
+    public sealed record LegacyOption(string Id,string Name,string English,int Cost,int Value);
+    public Group[] StatGroups {get;init;}
+    public LegacyOption[] Legacy {get;init;}
+    public float BossFinalAt,BossLastTempo,CrossWarning,CrossDamage,CrossSafeHalf,BossPressure,WaveHeal,GateHeal,RouteWindow;
+    public Stat[] Stats {get;init;}
+    public Path[] Paths {get;init;}
+    public int[] ForgeCosts {get;init;}
+    public int PointsPerLevel,PathCap,SkillMax,FusionCost;
+    public float FodderSeconds,FodderMin,FodderMax;
+    public int EnvironmentCoin,EnvironmentCharge,EnvironmentBonus,BonusKills;
+    public float EmberSeconds,EmberRadius,TwinAngle,TwinDamage,ThunderRadius,ThunderDamage;
+    public int ThunderTargets;
+    public float ArmorScale,ReductionCap,ExecuteAt,DrainLimit,BarrierDelay,BarrierRate,RollTime,
+        StaggerBonus,HeavyReduction,LevelDamage,RankPower,RankHaste,RankCooldown,ForgeGain,QualityGain,TraitBase,TraitStep;
+    public Dictionary<string,Stat> ById {get;private set;}
+    public static CrossingBalance Load(){
+        const string file="res://Data/Crossing/balance.json";
+        var data=JsonSerializer.Deserialize<CrossingBalance>(JsonConfigLoader.ReadAllText(file),new JsonSerializerOptions{IncludeFields=true});
+        data.Validate();
+        return data;
+    }
+    public void Validate(){
+        if(AutoHealAt is <=0 or >1||AutoRange<=0||StaggerSeconds<=0||Finisher<=0||Traits==null||Traits.Length==0||ThunderTargets<1||new[]{EmberSeconds,EmberRadius,TwinAngle,TwinDamage,ThunderRadius,ThunderDamage}.Any(v=>v<=0)||
+            Stats==null||Paths==null||Paths.Length==0||ForgeCosts==null||ForgeCosts.Length==0||ForgeCosts.Any(c=>c<0)
+            || ArmorScale<=0||RollTime<=0||ReductionCap is <0 or >=1||ExecuteAt is <0 or >1||DrainLimit<0||
+            BarrierDelay<0||BarrierRate<=0||HeavyReduction is <0 or >1||SkillMax<1||RankCooldown<0||
+            RankCooldown*(SkillMax-1)>=1||PointsPerLevel<0||PathCap<=0||FusionCost<0||
+            FodderSeconds<=0||FodderMin<=0||FodderMax<FodderMin||EnvironmentCoin<0||EnvironmentCharge<0||EnvironmentBonus<0||BonusKills<1||
+            new[]{StaggerBonus,LevelDamage,RankPower,RankHaste,ForgeGain,QualityGain,TraitBase,TraitStep}.Any(v=>v<0))
+            throw new InvalidOperationException("Invalid balance limits");
+        if(TemperPaths==null||TemperPaths.Length==0||TemperPaths.Select(p=>p.Id).Distinct().Count()!=TemperPaths.Length||
+            new[]{TemperCost,EtchCost,PolishCost,SalvageBase,SalvageStep,RespecCost}.Any(v=>v<0)||
+            BranchRank<1||AwakenRank<=BranchRank||FlowCost is <0 or >=1||FlowCooldown is <0 or >=1||
+            ShapeTargets is <1 or >32||ShapeWaves is <1 or >20||ShapeShots is <1 or >16||
+            new[]{ShapeArea,ShapePower,ShapeDuration,AwakenCharge,AwakenRoll}.Any(v=>v<=0)||
+            PolishStep is <=0 or >1||EtchRoll is <0 or >1)
+            throw new InvalidOperationException("Invalid workshop settings");
+        if(BossFinalAt is <=0 or >=.5f||BossLastTempo<1||CrossWarning<1||CrossDamage<=0||
+           CrossSafeHalf is <30 or >65||BossPressure<=0||WaveHeal<0||GateHeal<0||RouteWindow<=0||
+           StatGroups==null||StatGroups.Length!=6||StatGroups.Any(g=>g.Keys.Length is <1 or >8)||
+           !StatGroups.SelectMany(g=>g.Keys).OrderBy(k=>k).SequenceEqual(Stats.Select(s=>s.Id).OrderBy(k=>k))||
+           Legacy==null||!Legacy.Select(l=>l.Id).OrderBy(s=>s).SequenceEqual(new[]{"salvage","scout","scribe"})||
+           Legacy.Any(l=>l.Cost<1||l.Value<1))
+            throw new InvalidOperationException("Invalid chapter, legacy or stat groups");
+        ById=Stats.ToDictionary(s=>s.Id);
+        if(GazeSteps?.Length!=3||GazeSteps.Any(x=>x==null||x.Power<1||x.Cost<1)||GazeSteps[1].Cost*GazeCap>=100||
+           WavePack?.Length!=2||WaveLimit?.Length!=2||WavePack.Any(x=>x<1)||WaveLimit.Any(x=>x<1)||ScoutPack<1||
+           BoneEchoDelay<.75f||BoneEchoPower<=0||ShopPrices?.Length!=8||ShopPrices.Any(x=>x<=0)||ShopRefresh<1||GazeCap is <1 or >5||
+           "metal wood water fire earth".Split(' ').Any(k=>!ById.ContainsKey(k+"_edge")||!ById.ContainsKey(k+"_ward")))
+            throw new InvalidOperationException("Invalid encounter rules");
+        string[] required="weapon skill_power crit crit_power breach execute elite speed armor ward rift barrier siphon mana_regen charge_gain dash_cd move cooldown mana_cost area heal damage".Split(' ');
+        if(required.Any(k=>!ById.ContainsKey(k))||ById.Count!=required.Length+10||
+           Stats.Any(s=>s.Cap<s.Base||s.Base<0||string.IsNullOrWhiteSpace(s.Name))||
+           new[]{"ward","rift","crit","breach"}.Any(k=>ById[k].Cap>1)||
+           new[]{"dash_cd","cooldown","mana_cost"}.Any(k=>ById[k].Cap>=1)||
+           Traits.Any(t=>!ById.ContainsKey(t.Stat)||t.Scale<=0)||
+           Paths.Select(p=>p.Id).Distinct().Count()!=Paths.Length||
+           Paths.Concat(TemperPaths).Any(p=>string.IsNullOrWhiteSpace(p.Id)||p.Bonus==null||p.Bonus.Count==0||
+               p.Bonus.Any(b=>!ById.ContainsKey(b.Key)||b.Value<=0)))
+            throw new InvalidOperationException("Invalid stat or path in balance.json");
+    }
+}
