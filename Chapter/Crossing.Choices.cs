@@ -17,12 +17,12 @@ public partial class Crossing
         }
         float hit=PowerOf(id)*HitPower;
         return id switch {
-            0=>Word("火球留下火带 ","Fireball trail ")+$"{PowerOf(0)+EquippedValue("fire_seconds"):0.#}s",
-            1=>Word("火球穿透敌群，折返时爆炸","Pierces on outbound · explodes on return"),
+            0=>Word("闪过引爆 · 火带 ","Dash to ignite · trail ")+$"{PowerOf(0)+EquippedValue("fire_seconds"):0.#}s",
+            1=>Word("火球穿透，折返引雷","Pierces · return shock"),
             2=>Word("生命上限 ","Max HP ")+$"{a.max:0.#} → {a.max+PowerOf(2):0.#}"+Word("   回复 ","   Heal ")+$"{Math.Min(30,a.max+PowerOf(2)-a.hp):0.#}",
             3=>$"{hit:0.#} "+Word("雷伤 · 最多 ","DMG · up to ")+(2+EquippedValue("extra_chain"))+Word(" 目标 / 2 秒"," targets / 2s"),
             4=>$"{hit:0.#} "+Word("伤害 / 秒 · 近身范围","DMG / s · nearby"),
-            5=>Word("全伤倍率 ","Damage ")+$"×{HitPower:0.##} → ×{HitPower+PowerOf(5)*(1+Stat("damage")):0.##}",
+            5=>Word("兵刃伤害 +","Weapon damage +")+Percent(PowerOf(5))+Word(" · 不影响术法"," · excludes spells"),
             7=>$"{hit:0.#} "+Word("伤害 / 秒 · 瞄准最近敌人","DMG / s · nearest foe"),
             8=>Word("近身敌人减速 50% · 持续 ","Slow nearby foes by 50% · ")+$"{PowerOf(8):0.#}s",
             9=>Word("暴击率 ","Crit ")+$"{CritChance:0.#%} → {Math.Min(Rules.ById["crit"].Cap,CritChance+PowerOf(id)):0.#%}",

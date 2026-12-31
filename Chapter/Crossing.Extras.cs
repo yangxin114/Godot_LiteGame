@@ -191,10 +191,10 @@ public partial class Crossing
         Slot(0, EquippedWeapon.Icon, a.attack, EquippedWeapon.Interval, SlotKey(0), ArmName(a.arm), gun ? L("连射回灵 · 完美闪避后攻击返刃") : L("第三剑重扫 · 完美闪避后攻击返刃"));
         Slot(1, EquippedWeapon.SpecialIcon, a.special, EquippedWeapon.SpecialCooldown, SlotKey(1), a.weapon>=2?Word("武器技","Special"):gun ? L("贯穿") : L("剑气"), L("穿透敌群 · 打断冲锋蓄力，增伤 35%"));
         Slot(2,Primary.Icon,a.q,Primary.Data.Cooldown,SlotKey(2),L(Primary.Data.SkillName)+" Lv."+Rank(Primary),
-            L("{0} 灵力 · {1}", Primary.Data.ManaCost, L(Primary.Data.Description)));
+            L("{0} 灵力 · {1}", SkillCost(Primary).ToString("0.#"), L(Primary.Data.Description)));
         var secondary=Secondary;
         Slot(3,secondary?.Icon??11,a.e,secondary?.Data.Cooldown??1,secondary==null?"—":SlotKey(3),
-            secondary==null?L("未习得"):Perks[Active]+" Lv."+Rank(secondary),secondary==null?Word("升级学习自动副技","Learn an automatic skill"):L("{0} 灵力 · {1}", secondary.Data.ManaCost, Desc[Active]));
+            secondary==null?L("未习得"):L(secondary.Data.SkillName)+" Lv."+Rank(secondary),secondary==null?Word("三级免费试学副技","Free trial at Lv3"):L("{0} 灵力 · {1}", SkillCost(secondary).ToString("0.#"),AutoHint(secondary)));
         Slot(4, 7, a.rolls == 2 ? 0 : a.roll * (a.rolls == 1 ? .5f : 1), DodgeTime, SlotKey(4), L("闪避"), L("短暂无敌 · 可用 ") + a.rolls + " / 2");
         Slot(5, 8, a.burst > 0 ? 0 : 100 - a.charge, 100, SlotKey(5), L("源质爆发"), L("持续 8 秒 · 提升攻速、移速和施法效率"));
 

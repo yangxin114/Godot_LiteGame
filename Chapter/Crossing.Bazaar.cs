@@ -7,9 +7,12 @@ public partial class Crossing
     // One shuffle per run. A paid refresh reveals the second half of the same deck.
     int[] StockPage(){
         var rng=new Random(a.seed^0x4263);
-        return Enumerable.Range(0,Rules.ShopPrices.Length).OrderBy(_=>rng.Next()).Skip(4*a.shopPage).Take(4).ToArray();
+        // Each page offers two consumables and two lasting upgrades or gear.
+        var supplies=new[]{0,1,2,5}.OrderBy(_=>rng.Next()).Skip(2*a.shopPage).Take(2);
+        var upgrades=new[]{3,4,6,7}.OrderBy(_=>rng.Next()).Skip(2*a.shopPage).Take(2);
+        return supplies.Concat(upgrades).OrderBy(_=>rng.Next()).ToArray();
     }
-    bool Sold(int id)=>(a.shopSold[a.shopPage]&(1<<id))!=0;
+    bool Sold(int id)=>((a.shopSold[0]|a.shopSold[1])&(1<<id))!=0;
     bool Useful(int id)=>id switch{
         0=>a.hp<a.max,1=>a.mp<100,2=>a.burst<=0&&a.charge<100,5=>a.rolls<2,_=>true
     };
@@ -54,7 +57,7 @@ public partial class Crossing
     void TradeView(bool mirror){
         Rect(0,0,640,360,new Color("071117b8"));Box(52,24,536,312,Gold);
         T(mirror?Word("照骨镜  ·  刻印","Mirror  ·  Bind"):Word("行脚商摊","Wayside market"),81,60,18,Gold);
-        string tip=mirror?Word("本次选一项，永久累积并替换当前注视。百骸将追加追踪落闸。","Pick one permanent rank. Replaces your gaze and adds tracking gates."):
+        string tip=mirror?Word("首刻得一阶 · 再访接试炼，完成后回营解锁，携带强度不变","Bind rank I or take a trial. New ranks unlock on return."):
             Word($"旧币 {a.coin}   ·   还能买 {2-a.purchases} 件   ·   换货后旧货不保留",$"{a.coin} coins  ·  {2-a.purchases} buys left  ·  Refresh replaces unsold stock");
         T(tip,81,85,Fit(tip,11,481),Paper);
         if(mirror){
@@ -63,11 +66,11 @@ public partial class Crossing
                 int id=i,y=98+i*60,rank=profile.gazes[i],next=Math.Min(rank+1,Rules.GazeCap);
                 PanelStrip(78,y,484,55,id==a.gaze?Jade:Gold);
                 T(GazeName(id)+$"   {rank} → {next} / {Rules.GazeCap}",93,y+21,13,Gold);
-                string detail=GazeText(id,next);T(detail,93,y+42,Fit(detail,11,330),Paper);
+                string detail=GazeText(id,id==a.gaze?a.gazeRank:Math.Max(1,rank))+(rank>0&&rank<next?" · "+VowTask(id):"");T(detail,93,y+42,Fit(detail,11,330),Paper);
                 bool full=rank==next&&a.gaze==id;
-                Btn(ButtonKind.Secondary,full?Word("已满阶","Max"):rank==next?Word("切换","Switch"):Word("刻印","Bind"),433,y+14,117,()=>{if(!full)BindGaze(id);},!full);
+                Btn(ButtonKind.Secondary,full?Word("已满阶","Max"):rank==next?Word("切换","Switch"):rank>0?Word("接试炼","Trial"):Word("刻印","Bind"),433,y+14,117,()=>{if(!full)BindGaze(id);},!full);
             }
-            T(Word("回营找观测者，可免费切换或封存。","Visit the Seer to switch or seal."),81,304,11,Grey);
+            T(Word("赤瞳追闸 · 听潮避骨鸣回灵 · 石心走入截江回盾","Red tracks · Echo restores MP · Crosscut restores ward"),81,304,11,Grey);
         }else{
             int j=0;
             foreach(int id in StockPage()){

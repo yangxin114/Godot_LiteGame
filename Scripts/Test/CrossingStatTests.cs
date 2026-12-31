@@ -7,9 +7,9 @@ public partial class Crossing
     void CheckStats(){
         chosenTide=0;Begin();ClearEnemies();a.level=8;Page(3);
         Allocate("iron");Allocate("vow");
-        if(TrainingPoints!=14||Stat("armor")!=0||Stat("armor",true)<=0)throw new Exception("preview isolation");
+        if(TrainingPoints!=6||Stat("armor")!=0||Stat("armor",true)<=0)throw new Exception("preview isolation");
         CommitPaths();Save();RestoreProfile();Begin(true);
-        if(TrainingPoints!=12||Stat("armor")<=0||a.paths["vow"]!=1)throw new Exception("path save");
+        if(TrainingPoints!=4||Stat("armor")<=0||a.paths["vow"]!=1)throw new Exception("path save");
         Equip(0,Fixed(0,"rare",("stat_ward",.1f),("stat_rift",.12f),("stat_barrier",6)));
         a.hurt=6;a.immune=0;a.barrierHp=0;
         Sustain(1);
@@ -44,6 +44,42 @@ public partial class Crossing
         if(a.spent!=3||Rank(Primary)!=Rules.SkillMax||a.paths["iron"]!=Rules.PathCap)throw new Exception("growth migration");
         var bad=CrossingBalance.Load();bad.ReductionCap=1;
         try{bad.Validate();throw new Exception("invalid reduction accepted");}catch(InvalidOperationException){}
+        CheckCombatLimits(m);
         Godot.GD.Print("STATS PASS");
+    }
+    void CheckCombatLimits(Mob m){
+        var original=EquippedRoll(0);
+        // Deliberately impossible roll to stress every cap independently of loot tables.
+        Equip(0,Fixed(0,"rare",config.Affixes.Where(x=>Rules.ById.ContainsKey(x.Stat)).Select(x=>(x.Id,10000f)).ToArray()));
+        foreach(var d in Rules.Stats){
+            float value=Stat(d.Id);
+            if(!float.IsFinite(value)||value<0||value>d.Cap+.0001f||string.IsNullOrEmpty(Explanation(d.Id)))throw new Exception("stat bounds "+d.Id);
+        }
+        foreach(var danger in Enum.GetValues<Danger>().Where(d=>d!=Danger.Unknown)){
+            a.hurt=10;a.immune=0;a.barrierHp=0;a.hp=a.max;
+            float guard=IncomingGuard(danger);
+            if(!float.IsFinite(guard)||guard<0||guard>Rules.ReductionCap||Stat(GuardKey(danger))<=0)throw new Exception("guard cap "+danger);
+            Hurt(10,danger);
+            if(Math.Abs(a.max-a.hp-10*Threat.Damage*(1-guard))>.011f)throw new Exception("actual guard "+danger);
+        }
+        a.hp=a.max/2;a.drained=0;a.regen=0;a.mp=0;a.charge=0;
+        m.hp=m.max=100000;m.nextSeed=0;m.sprouts=0;
+        float baseFactor=TargetFactor(m);
+        Via("fire",()=>{if(Math.Abs(TargetFactor(m)-baseFactor*(1+Stat("fire_edge")))>.0001f)throw new Exception("trail multiplier");});
+        float start=a.hp;
+        Hit(m,10,true,true);
+        if(a.hp!=start||a.mp!=0||a.charge!=0||m.sprouts!=0)throw new Exception("automatic trigger leak");
+        Hit(m,10,true);float charge=a.charge,mp=a.mp;
+        for(int i=0;i<12;i++)Hit(m,10,true);
+        if(a.charge!=charge||a.mp!=mp||m.sprouts!=1||charge<=0||mp<=0)throw new Exception("multi-hit budget");
+        Drain(10000);Sustain(.25f);Drain(10000);
+        if(Math.Abs(a.hp-start-1.25f*Rules.DrainLimit)>.001f)throw new Exception("drain refill");
+        float before=a.restored,missing=a.max-a.hp;
+        Heal(10000);Heal(10000);
+        if(a.hp!=a.max||Math.Abs(a.restored-before-missing)>.001f)throw new Exception("overheal counted");
+        a.hp=0;Heal(10);Drain(1000);
+        if(a.hp!=0)throw new Exception("posthumous heal");
+        a.hp=a.max;Equip(0,original);
+        Godot.GD.Print("CAPS NINE GUARDS TRIGGERS RECOVERY PASS");
     }
 }

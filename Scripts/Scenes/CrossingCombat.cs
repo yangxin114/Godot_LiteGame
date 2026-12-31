@@ -14,34 +14,56 @@ public partial class Crossing
         if (a.immune > 0 || a.hp <= 0) return;
         if (a.dashTime > .08f)
         {
-            if (!a.perfect) { a.perfect = true; a.dodges++; if(Linked(config.Links[2])){a.sweeps=config.Links[2].Hits;a.sweepTimer=0;} if(Wears(3))a.thunder=true; Charge(8); a.counter=1.6f; a.attack=0; Pop(3,a.p,90); Sound(6); Flash(a.p, 26, Jade, L("完美闪避")); }
+            if (!a.perfect) { a.perfect = true; a.dodges++;if(Wears(4))a.parryUntil=a.time+4;TideRefund(); if(Linked(config.Links[2])){a.sweeps=config.Links[2].Hits;a.sweepTimer=0;} if(Wears(3))a.thunder=true; Charge(8); a.counter=1.6f; a.attack=0; Pop(3,a.p,90); Sound(6); Flash(a.p, 26, Jade, L("完美闪避")); }
             return;
         }
         if (a.dashTime > 0) return;
+        if(training&&lessonLive){lessonHit=true;return;}
         float incoming=n*(1+GazeRate(0))*Threat.Damage*(a.boss&&source!=Danger.Gate?Rules.BossPressure:1);
         n=MathF.Round(incoming*(1-IncomingGuard(source)),2);
         float absorb=Math.Min(n,Math.Min(a.barrierHp,Stat("barrier")));
-        a.barrierHp-=absorb;
+        a.parryUntil=0;
+        if(Wears(5))a.rootAt=a.time+4;
+        a.shielded+=absorb;a.barrierHp-=absorb;
         n-=absorb;
         if(absorb>0)Flash(a.p+V.Up*15,26,Jade,Word("灯盾 ","Ward ")+$"−{absorb:0.#}");
-        a.hitsTaken++;phaseHits[Phase()]++;a.lastDanger=source;a.lastDamage=n;
+        a.earlierDanger=a.priorDanger;a.earlierLoss=a.priorLoss;
+        a.priorDanger=a.lastDanger;a.priorLoss=a.lastDamage;
+        a.hitsTaken++;phaseHits[Phase()]++;a.lastDanger=source;a.lastDamage=n;a.lastRaw=incoming;a.lastShield=absorb;
         Impact(a.p, true, true); a.hp = Math.Max(0,a.hp-n); a.hurt = 0; a.immune = .34f; if(n>0)Flash(a.p, 12, Red, $"-{n:0.#}"); Sound(1);
     }
-    void Charge(float n) { if (a.burst <= 0) a.charge = Math.Min(100, a.charge + n*(1+Stat("charge_gain"))); }
-    void Hit(Mob m, float n, bool direct = false)
+    void Charge(float n){if(a.burst>0)return;float total=a.charge+n*(1+Stat("charge_gain"));a.overflow+=Math.Max(0,total-100);a.charge=Math.Min(100,total);}
+    void Hit(Mob m, float n, bool direct = false,bool automatic=false)
     {
         if (m.hp <= 0) return;
         bool crit = direct && RandomSource.NextDouble() < CritChance;
-        n=m.Combat.Damage(n,HitPower*TargetFactor(m),crit,Stat("crit_power"));
-        if(direct)Drain(Math.Min(n,m.hp));
-        if(via!="env")Meter(Math.Min(n,m.hp));
+        if(via!="env")n=m.Combat.Damage(n,HitPower*TargetFactor(m),crit,Stat("crit_power"));
+        if(direct&&!automatic&&m.hp>n&&(Reaction(3)||Stat("wood_edge")>0)&&a.time>=m.nextSeed){
+            m.nextSeed=a.time+Rules.SeedInterval;
+            if(++m.sprouts>=3){
+                m.sprouts=0;
+                if(Reaction(3)){
+                    m.bloomUntil=a.time+Rules.MarkSeconds;
+                    Flash(m.p,14,Gold,Word("生纹 · 踏焰","Bloom · dash"));
+                }else{
+                    a.mp=Math.Min(100,a.mp+Rules.SeedMana);
+                    Flash(m.p,12,Jade,Word("三击回灵","Triple hit")+" +"+Rules.SeedMana.ToString("0.##"));
+                }
+            }
+        }
+        if(direct&&!automatic)Drain(Math.Min(n,m.hp));
+        if(via!="env"&&via!="fire")Meter(Math.Min(n,m.hp));
+        float applied=Math.Min(n,m.hp);
+        if(via is "env" or "fire")a.terrainTotal+=applied;
+        else if(via=="skill")a.spellTotal+=applied;
+        else a.weaponTotal+=applied;
         m.hp -= n; m.flash = .09f;
         if (direct || m.hp <= 0) Impact(m.p, crit || m.hp <= 0 || n >= 25, direct, crit || n>=25 || m.k>=6&&m.hp<=0);
-        if (!training && direct && m.k < 6) m.kick = a.p.DirectionTo(m.p) * (crit ? 185 : 96);
+        if ((!training||a.boss) && direct && m.k < 6) m.kick = a.p.DirectionTo(m.p) * (crit ? 185 : 96);
         Flash(m.p, 4, crit ? Gold : Paper, ((int)n).ToString());
-        if (direct)
+        if (direct&&!automatic)
         {
-            if (a.regen <= 0) { a.regen = .5f; Charge(crit ? 3 : 2); a.mp = Math.Min(100, a.mp + 2); }
+            if (a.regen <= 0) { a.regen = Rules.StrikeDelay; Charge(crit ? Rules.CriticalCharge : Rules.StrikeCharge); a.mp = Math.Min(100, a.mp + Rules.StrikeMana); }
             if (a.lightning <= 0 && Has(3))
             {
                 a.lightning = 2;
@@ -53,8 +75,8 @@ public partial class Crossing
             if (a.hero == 1 && !Ranged && ++a.combo >= 3) { a.combo = 0; Shoot(a.p, a.aim, 3, 14, 295); }
             if (a.hero == 0 && (a.burst > 0 || a.combo > 0)) { a.combo = 0; if(m.hp>0) { Hit(m, 8); Flash(m.p, 18, Jade); return; } }
         }
-        if (m.hp > 0 || training) return;
-        sourceKills[via=="skill"?1:via=="env"?2:0]++;
+        if (m.hp > 0 || training || m.rehearsal) return;
+        sourceKills[via=="skill"?1:via is "env" or "fire"?2:0]++;
         if (m.k != 7 && (m.k == 6 || a.kills == 0 || RandomSource.NextDouble() < .18f)) Drop(m.p); a.kills++; kills.Publish(new Slain(m.id,m.p)); if (m.k == 6) Charge(12); else if (a.killCharge++ < 5) Charge(1); Flash(m.p, 15, Gold);
         if (!a.boss)
         {
@@ -67,7 +89,7 @@ public partial class Crossing
             }
             // Build pieces are operation rewards: elites drop weapons, objectives drop gear. Ordinary kills only pay resources.
             if(config.Actors[m.k].Role=="elite"){
-                a.proven=true;
+                WinChallenge(m.p);
                 ArmDrop(m.p,unchecked(a.seed+m.id*6719));
             }
             if(m.id==a.hunter){SealDrop(m);a.coin+=15;return;}
@@ -91,10 +113,10 @@ public partial class Crossing
     {
         a.shots.Add(new() { p = p, v = dir * speed, kind = k, dmg = damage, life = k == 1 ? .85f : 1.6f });
     }
-    void Area(V p, float r, float n, bool direct = false)
+    void Area(V p, float r, float n, bool direct = false,bool automatic=false)
     {
         Flash(p, r, Gold);
-        foreach (var m in a.mobs) if (m.p.DistanceTo(p) < r + (m.k == 7 ? 25 : 6)) Hit(m, n, direct);
+        foreach (var m in a.mobs) if (m.p.DistanceTo(p) < r + (m.k == 7 ? 25 : 6)) Hit(m, n, direct,automatic);
     }
     void Attack(bool heavy)
     {
@@ -123,13 +145,16 @@ public partial class Crossing
         if (!gun && !heavy) BreakAt(a.p + a.aim * 28, 26);
         if (gun || heavy)
         {
+            int volleyId=++a.volleyId;
             bool pierce = heavy || EquippedWeapon.Pierce || a.hero == 1 && (a.burst > 0 || a.combo >= 3);
             if (pierce) a.combo = 0;
             int count=heavy?EquippedWeapon.SpecialShots:EquippedWeapon.Shots;
             for(int j=0;j<count;j++){
                 float angle=(j-(count-1)*.5f)*EquippedWeapon.Arc;
                 Shoot(a.p,a.aim.Rotated(angle),pierce?3:0,WeaponPower*(heavy?EquippedWeapon.SpecialDamage:EquippedWeapon.Damage),EquippedWeapon.Speed);
-                var shot=a.shots[^1];shot.breaker=heavy;shot.slow=heavy?EquippedWeapon.Slow:0;
+                var shot=a.shots[^1];shot.breaker=heavy;
+                shot.volleyId=volleyId;shot.weaponId=EquippedWeapon.Id;shot.technique=EquippedWeapon.Technique;
+                if(heavy&&shot.weaponId=="blade"&&a.beat==0&&a.cadence>0){shot.dmg*=1+shot.technique;a.cadence=0;}shot.slow=heavy?EquippedWeapon.Slow:0;
                 shot.life=heavy?EquippedWeapon.SpecialLife:EquippedWeapon.Life;
             }
             if(heavy && Wears(2)){
@@ -145,22 +170,24 @@ public partial class Crossing
                 V d = m.p - a.p;
                 if (d.Length() < r + (m.k == 7 ? 24 : 0) && (EquippedWeapon.Mode=="sweep" || d.Length()<20 || d.Normalized().Dot(a.aim)>(EquippedWeapon.Mode=="thrust"?.91f:finisher?-.45f:.35f)))
                 {
-                    Hit(m, WeaponPower*EquippedWeapon.Damage*(finisher?Rules.Finisher:1f), true);
-                    if(!training && finisher && m.k<6) m.kick=a.p.DirectionTo(m.p)*205;
-                    if (!training && m.k < 6) m.p += a.aim * 6;
+                    float tip=EquippedWeapon.Mode=="thrust"&&d.Length()>=Reach*.7f?1+EquippedWeapon.Technique:1;
+                    Hit(m, WeaponPower*EquippedWeapon.Damage*tip*(finisher?Rules.Finisher:1f), true);
+                    if(finisher&&EquippedWeapon.Id=="blade"||tip>1)ResolveCombo(m,EquippedWeapon.Id);
+                    if((!training||a.boss) && finisher && m.k<6) m.kick=a.p.DirectionTo(m.p)*205;
+                    if ((!training||a.boss) && m.k < 6) m.p += a.aim * 6;
                 }
             }
         }
         AutoCast();
     }
-    string AutoHint(Customization.CrossingCatalog.Cast c)=>c.Form=="heal"
+    string AutoHint(Customization.CrossingCatalog.Cast c)=>a.autoMode==2?Word("副技已暂停","Auto paused"):c.Form=="heal"
         ?Word("攻击时生命不高于 ","On attack at HP ≤ ")+Percent(Rules.AutoHealAt)+Word(" 自动治疗"," · auto heal")
-        :Word("攻击或施放主技时自动触发 · 预留主技灵力","Auto on attack or main cast · saves MP for main");
+        :a.autoMode==1?Word("积极施放 · 不预留灵力","Aggressive · no MP reserve"):Word("攻击或施放主技时自动触发 · 预留主技灵力","Auto on attack or main cast · saves MP for main");
     void AutoCast(){
         var cast=Secondary;
-        if(cast==null||a.e>0||a.hp<=0||a.mp<SkillCost(cast)+SkillCost(Primary))return;
+        if(a.autoMode==2||cast==null||a.e>0||a.hp<=0||a.mp<SkillCost(cast)+(a.autoMode==1?0:SkillCost(Primary)))return;
         if(cast.Form=="heal"){
-            if(!training&&a.hp>a.max*Rules.AutoHealAt)return;
+            if((!training||a.boss)&&a.hp>a.max*Rules.AutoHealAt)return;
             Skill(true,a.p);return;
         }
         float reach=cast.Form switch{
@@ -185,7 +212,7 @@ public partial class Crossing
         if(cast.Form=="arc"&&!a.mobs.Any(m=>m.hp>0&&m.p.DistanceTo(a.p)<SkillArea(cast)&&(!InVillage||map.Line(a.p,m.p,1)))){
             Denied(Word("未找到雷击目标","No lightning target"));return;
         }
-        if(!training && cast.Form=="heal" && a.hp>=a.max){Denied(L("生命已满"));return;}
+        if((!training||a.boss) && cast.Form=="heal" && a.hp>=a.max){Denied(L("生命已满"));return;}
         if (a.mp < cost) { Denied(L("灵力不足 · 普攻回灵")); return; }
         if(!autoTarget.HasValue){
             if(!testing)AimNow();
@@ -195,29 +222,43 @@ public partial class Crossing
         Pop(3,a.p,66);a.mp-=cost;CastCue(cast.Id);Awaken(cast);
         timers.StartCooldown(second?"E":"Q",cooldown);
         if(second) a.e=cooldown; else a.q=cooldown;
+        bool pact=School(cast,true)==2;
         switch(cast.Form)
         {
-            case "speed": a.haste=StepTime(cast); a.speedBonus=HasteValue(cast); break;
-            case "heal": Heal(HealValue(cast)); break;
-            case "arc": Arc(a.p,ArcCount(cast),SkillArea(cast),SkillBase(cast),true);break;
+            case "speed": if(pact&&a.rolls<2)a.rolls++;a.haste=StepTime(cast); a.speedBonus=HasteValue(cast); break;
+            case "heal": Heal(HealValue(cast));if(pact)a.barrierHp=Math.Min(Stat("barrier"),a.barrierHp+HealValue(cast)*.35f);break;
+            case "arc":
+                var solo=pact?a.mobs.Where(m=>m.hp>0&&a.p.DistanceTo(m.p)<SkillArea(cast)&&(!InVillage||map.Line(a.p,m.p,1))).Take(2).ToArray():Array.Empty<Mob>();
+                Arc(a.p,ArcCount(cast),SkillArea(cast),SkillBase(cast),true,second);
+                if(solo.Length==1&&solo[0].hp>0)Via("skill",()=>Hit(solo[0],SkillBase(cast)*.5f));
+                break;
             case "frost":
-                foreach(var m in a.mobs)if(m.p.DistanceTo(a.p)<SkillArea(cast))m.slow=cast.Duration+ShapeTime(cast);
-                Flash(a.p,SkillArea(cast),Jade);Area(a.p,SkillArea(cast),SkillBase(cast),true);break;
+                foreach(var m in a.mobs)if(m.hp>0&&m.p.DistanceTo(a.p)<SkillArea(cast)){
+                    m.slow=Math.Max(m.slow,cast.Duration+ShapeTime(cast));
+                    if(pact&&m.k<6&&m.wind<=0&&m.rush<=0)m.stagger=Math.Max(m.stagger,.8f);
+                    if(!second)ConsumeFrost(m);
+                }
+                Flash(a.p,SkillArea(cast),Jade);Via("skill",()=>Area(a.p,SkillArea(cast),SkillBase(cast),true,second));break;
             case "rain":
                 V target=a.p+a.aim*130;
                 if(autoTarget.HasValue)target=autoTarget.Value;
                 else if(!testing)target=a.p+(GetLocalMousePosition()+cam-a.p).LimitLength(cast.Range);
-                for(int j=0;j<Waves(cast);j++)a.zones.Add(new Zone{kind=5,p=target,t=cast.Delay+cast.Interval*j,r=SkillArea(cast),power=SkillBase(cast)});
+                for(int j=0;j<Waves(cast);j++){
+                    bool focus=pact&&j==Waves(cast)-1;
+                    a.zones.Add(new Zone{kind=5,automatic=second,p=target,t=cast.Delay+cast.Interval*j,r=SkillArea(cast)*(focus?.65f:1),power=SkillBase(cast)*(focus?2:1)});
+                }
                 break;
-            case "area": Area(a.p,SkillArea(cast),SkillBase(cast),true); break;
+            case "area": if(pact)a.zones.Add(new Zone{kind=5,p=a.p,t=.5f,r=SkillArea(cast),power=SkillBase(cast)*.65f,followHero=true});Via("skill",()=>Area(a.p,SkillArea(cast),SkillBase(cast),true,second)); break;
             case "projectile":
+                int castId=++a.volleyId;
                 for(int i=0;i<Shots(cast);i++)
                 {
                     Shoot(a.p,direction.Rotated(cast.Spread*(i-(Shots(cast)-1)*.5f)),1,SkillBase(cast),cast.Speed);
-                    a.shots[^1].radius=SkillArea(cast);
+                    a.shots[^1].volleyId=castId;a.shots[^1].radius=SkillArea(cast);a.shots[^1].automatic=second;
                 }
                 break;
         }
+        PrimeCombo(cast.Id);
         if(!second)AutoCast();
     }
     void PlayerTick(float dt)
@@ -230,6 +271,7 @@ public partial class Crossing
         if (a.rolls < 2 && (a.roll -= dt) <= 0) { a.rolls++; a.roll = DodgeTime; }
         V dir = Movement();
         walking = dir.LengthSquared() > .01f;
+        a.standing=walking||a.dashTime>0?0:a.standing+dt;
         if (walking) facing = dir;
         V aim = GetLocalMousePosition() + cam - a.p;
         if (aim.Length() > 1) a.aim = aim.Normalized(); if (!walking) facing = a.aim;
@@ -249,14 +291,25 @@ public partial class Crossing
             a.auto = 1;
             if (Has(4)) Area(a.p, 55, PowerOf(4));
             if (Has(15) && ((int)a.time) % 4 == 0) Area(a.p, 108, PowerOf(15));
-            if (Has(8)) foreach (var m in a.mobs) if (a.p.DistanceTo(m.p) < 120) m.slow = PowerOf(8);
+            if (Has(8)) foreach (var m in a.mobs) if (a.p.DistanceTo(m.p) < 120) m.slow = Math.Max(m.slow,PowerOf(8));
             if (Has(7) && a.mobs.Count > 0) Shoot(a.p, a.p.DirectionTo(a.mobs.MinBy(m => m.p.DistanceTo(a.p)).p), 0, PowerOf(7));
         }
     }
+    void SpellBlast(Shot s){
+        Via("skill",()=>{
+            Flash(s.p,s.radius,Gold);
+            foreach(var m in a.mobs){
+                if(m.hp<=0||m.p.DistanceTo(s.p)>=s.radius+(m.k==7?25:6))continue;
+                bool repeat=s.volleyId>0&&m.lastBlast==s.volleyId;
+                m.lastBlast=s.volleyId;
+                Hit(m,s.dmg*(repeat?Rules.RepeatBlast:1),true,s.automatic||repeat);
+            }
+        });
+    }
     void Recall(Shot s){
-        Pop(2,s.p,105);Via("skill",()=>Area(s.p,s.radius,s.dmg,true));
+        Pop(2,s.p,105);SpellBlast(s);
         var r=config.Links[1];
-        if(Linked(r)){Arc(s.p,r.Hits,r.Radius,r.Damage);Cue(5,1.42f,-3);}
+        if(Has(1)){Arc(s.p,Focused?1:r.Hits+(Wide?2:0),r.Radius,r.Damage*(Linked(r)?1:.55f)*(Focused?1.6f:1));Cue(5,1.42f,-3);}
         s.life=.95f;s.back=true;s.v=s.p.DirectionTo(a.p)*240;
     }
     void Projectiles(float dt)
@@ -291,23 +344,35 @@ public partial class Crossing
                     if (s.kind == 1)
                     {
                         if(Has(1) && !s.back){
-                            if(s.struck.Add(m.id))Hit(m,s.dmg,true);
+                            if(s.struck.Add(m.id))Via("skill",()=>Hit(m,s.dmg,true,s.automatic));
                             continue;
                         }
-                        Pop(2, s.p, s.radius*2); Via("skill",()=>Area(s.p, s.radius, s.dmg, true));
+                        Pop(2, s.p, s.radius*2); SpellBlast(s);
                         if (Has(0)) a.zones.Add(new() { kind = 1, p = s.p, r = 45, t = PowerOf(0) + EquippedValue("fire_seconds") });
                     }
                     else
                     {
                         if (s.kind == 3 && !s.struck.Add(m.id)) continue;
                         if(s.breaker && m.k is 3 or 6 or 7 && m.wind>0) {
-                            m.wind=0; a.interrupts++;m.stagger=Rules.StaggerSeconds; m.follow=0;
+                            if(m.k==7)FinishVow(0);
+                            m.wind=0; a.interrupts++;m.stagger=Math.Max(m.stagger,Rules.StaggerSeconds+Stat("earth_edge"));
+                            if(s.weaponId=="hammer")m.stagger+=s.technique;
+                            m.fracture=a.time+Rules.MarkSeconds; m.follow=0;
                             Charge(8); Pop(3,m.p,95); Sound(7);
                             Flash(m.p+V.Up*21,0,Jade,L("破势"));
                         }
                         if(s.slow>0)m.slow=Math.Max(m.slow,s.slow);
-                        Hit(m, s.dmg, true);
-                        if (a.hero == 1 && Ranged) a.combo++;
+                        if(s.volleyId!=m.lastVolley){m.lastVolley=s.volleyId;m.volleyHits=0;}
+                        m.volleyHits++;
+                        float power=s.dmg;
+                        if(s.weaponId=="scatter"&&m.volleyHits>2)power*=s.technique;
+                        if(s.weaponId=="rifle"&&s.breaker&&m.fracture>a.time)power*=1+s.technique;
+                        if(s.weaponId=="bow"&&s.struck.Count>1)power*=1+Math.Min(3,s.struck.Count-1)*s.technique;
+                        Hit(m,power,s.weaponId!="scatter"||m.volleyHits==1);
+                        if(s.volleyId>a.comboVolley&&(s.weaponId switch{
+                            "rifle" or "hammer"=>s.breaker, "scatter"=>m.volleyHits==2, "bow"=>s.struck.Count>=2||s.breaker, _=>false
+                        }))ResolveCombo(m,s.weaponId);
+                        if(a.hero==1&&Ranged&&s.volleyId!=0&&m.volleyHits==1)a.combo++;
                         if (s.kind == 3) continue;
                     }
                     s.life = 0; break;
@@ -327,27 +392,31 @@ public partial class Crossing
             if (z.kind == 1)
             {
                 int burned=0;
-                Via("env",()=>{
+                Via("fire",()=>{
                     foreach(var m in a.mobs){
                         if(m.hp<=0 || m.burnCd>0 || m.p.DistanceTo(z.p)>=z.r)continue;
                         m.burnCd=.095f;
-                        Hit(m,4);if(m.hp<=0)burned++;
+                        Hit(m,4);if(m.hp<=0&&!m.rehearsal)burned++;
                     }
                 });
                 PayEnvironment(burned);
             }
             else if(z.kind==5 && z.t<=0){
-                Pop(2,z.p,z.r*2);Via("skill",()=>Area(z.p,z.r,z.power,true));
+                if(z.followHero)z.p=a.p;
+                Pop(2,z.p,z.r*2);Via("skill",()=>Area(z.p,z.r,z.power,!z.followHero&&!z.comboBlast,z.automatic));
             }
             else if(z.kind==6 && z.t<=0){
                 Sound(7);
                 if(Math.Abs(a.p.Y-z.p.Y)>z.r)Hurt(z.power,Danger.Crosscut);
+                else if(a.dashTime<=0){if(a.boss&&a.mobs.Count>0)a.mobs[0].stagger=Math.Max(a.mobs[0].stagger,1.1f);FinishVow(2);TideRefund();if(a.gaze==2){a.barrierHp=Math.Min(Stat("barrier"),a.barrierHp+2*a.gazeRank);Flash(a.p,24,Jade,Word("石心 · 护盾","Stone ward"));}}
             }
             else if(z.kind==7&&z.t<=0){
                 Sound(7);Pop(2,z.p,z.r*2);
                 if(z.p.DistanceTo(a.p)<=z.r)Hurt(z.power,Danger.Echo);
                 else if(a.boss&&a.mobs.Count>0&&a.mobs[0].hp>0){
-                    var boss=a.mobs[0];boss.stagger=Math.Max(boss.stagger,.72f);
+                    var boss=a.mobs[0];boss.stagger=Math.Max(boss.stagger,!Ranged&&boss.p.DistanceTo(a.p)>Reach?1.25f:.72f);
+                    FinishVow(1);
+                    if(a.gaze==1){a.mp=Math.Min(100,a.mp+5*a.gazeRank);Flash(a.p,24,Jade,Word("听潮 · 回灵","Undertow"));}
                     Flash(boss.p+V.Up*26,0,Jade,Word("露隙","Opening"));Charge(6);
                 }
             }
@@ -361,10 +430,16 @@ public partial class Crossing
                 bool Inside(V p) => Math.Abs(p.X - z.p.X) < z.r && (a.boss || Math.Abs(p.Y - z.p.Y) < 105);
                 if (Inside(a.p)) Hurt(20,Danger.Gate);
                 int crushed=0;
+                if(a.boss&&(z.kind==2&&a.guardPhase==0||z.kind==3&&a.gaze==0)&&a.mobs.Count>0&&Inside(a.mobs[0].p)&&!Inside(a.p)){
+                    var target=a.mobs[0];target.wind=0;target.stagger=Math.Max(target.stagger,Rules.StaggerSeconds);
+                    Flash(target.p,56,Jade,Word("闸碎骨甲","Gate break"));
+                }
+                if(!a.boss&&z.relayGate&&(a.mobs.Count(m=>m.hp>0&&Inside(m.p))>=Rules.BonusKills||a.mobs.Any(m=>m.hp>0&&m.k==6&&m.wind>0&&Inside(m.p))))WinChallenge(z.p);
                 Via("env",()=>{
-                    foreach (var m in a.mobs) if (m.hp>0 && m.k != 7 && Inside(m.p)) { Hit(m, 100); if(m.hp<=0)crushed++; }
+                    foreach (var m in a.mobs) if (m.hp>0 && m.k != 7 && Inside(m.p)) { Hit(m, 100); if(m.hp<=0&&!m.rehearsal)crushed++; }
                 });
                 PayEnvironment(crushed);
+                if(z.relayGate)OfferRetry(1);
             }
             if (z.t <= 0) a.zones.RemoveAt(i);
         }
@@ -382,8 +457,10 @@ public partial class Crossing
             var m = a.mobs[i];
             if (m.hp <= 0) continue;
             V d = a.p - m.p; float dist = d.Length(); int k = m.k;
+            if(m.rehearsal&&a.time>=m.expires){m.hp=0;continue;}
             var enemy=config.Actors[k];
             m.follow -= dt;
+            if(m.slow>0&&m.stagger>0&&m.thaw<=a.time&&Stat("water_edge")>0){m.stagger+=Stat("water_edge");m.thaw=a.time+Rules.ThawDelay;}
             if(m.stagger>0) { m.stagger-=dt; m.flash-=dt; continue; }
             if (m.rush > 0)
             {
@@ -392,7 +469,7 @@ public partial class Crossing
                 m.p = (start + m.dir * distance).Clamp(a.boss ? new V(40, 88) : V.One * 20, a.boss ? new V(600, 285) : SizeMap - V.One * 20);
                 if(InVillage){
                     m.p=map.Travel(start,m.p,8,out bool stopped);
-                    if(stopped)m.rush=0;
+                    if(stopped){m.rush=0;if(!m.contacted&&k==6){m.stagger=Math.Max(m.stagger,Rules.StaggerSeconds);Flash(m.p,24,Jade,Word("撞墙 · 破势","Wall stagger"));}}
                 }
                 if (!m.contacted && start != m.p && Geometry2D.GetClosestPointToSegment(a.p, start, m.p).DistanceTo(a.p) < (k == 7 ? 29 : 16))
                 {
@@ -420,8 +497,7 @@ public partial class Crossing
                 if(a.zones.Any(z=>z.kind==6))continue;
                 if((a.rupture-=dt*Threat.Rate)<=0){
                     a.rupture=a.guardPhase==0?2.85f:2.4f;
-                    a.zones.Add(new(){kind=4,p=a.p,r=43+Depth*2,t=.85f});
-                    Cue(5,.55f,-5);
+                    if(ScheduleWarning(new Zone{kind=4,p=a.p,r=43+Depth*2,t=.85f}))Cue(5,.55f,-5);
                 }
                 if (m.hp < m.max * .60f && a.guardPhase == 0)
                 {
@@ -435,20 +511,19 @@ public partial class Crossing
                     if (turn % 2 == 0)
                     {
                         int lane = Math.Clamp((int)(a.p.X / 214), 0, 2);
-                        Gate(new(107 + lane * 213, 180), false); a.zones[^1].r = 102;
-                        if (a.guardPhase >= 1 || Depth>=3) { Gate(new(107 + ((lane + 1) % 3) * 213, 180), false); a.zones[^1].r = 102; a.zones[^1].t += 1.2f; }
-                        if (a.mirror) { a.track = 2.55f; m.cd += 1.5f; }
+                        GateSequence(lane,a.guardPhase>=1||Depth>=3);
+                        if (a.mirror&&a.gaze<=0) { a.track = 2.55f; m.cd += 1.5f; }
                     }
                     else if(turn==1 && a.guardPhase>=1){
                         StartVolley(m);continue;
                     }
-                    else if (turn == 1)
+                    else if (turn == 1&&a.bossTurn>2)
                     {
                         for (int j = 0; j < 4 && a.mobs.Count < 13; j++) Spawn(Depth>=4 && j%2==0?4:2, new(120 + j * 118, 75));
                     }
                     else { m.dir = d.Normalized(); m.wind = enemy.Wind; }
                 }
-                if (a.track > 0 && (a.track -= dt) <= 0) Gate(a.p, true);
+                if (a.track > 0 && (a.track -= dt) <= 0) ScheduleWarning(new Zone{kind=3,p=a.p,t=1.3f,r=38});
                 if (m.wind <= 0 && dist > enemy.Reach) m.p += d.Normalized() * dt * Threat.Pace * enemy.Stats["speed"];
             }
             if (m.wind > 0)
@@ -471,6 +546,9 @@ public partial class Crossing
             bool obstructed=InVillage && !map.Line(m.p,a.p,7);
             if (!obstructed && dist < reach && m.cd <= 0)
             {
+                if(k is 3 or 6 && a.mobs.Count(x=>x!=m&&x.hp>0&&x.k is 3 or 6&&(x.wind>0||x.rush>0))>=(Depth>=2?2:1)){
+                    m.cd=.24f;continue;
+                }
                 m.wind=enemy.Wind;m.dir=k==4?ArcherAim(m,a.p):d.Normalized();m.cd=enemy.Interval;
                 if(k is 3 or 6)SignalAttack(m.p,k==3?1.23f:.78f);
             }

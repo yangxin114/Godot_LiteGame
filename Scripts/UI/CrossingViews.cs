@@ -360,7 +360,7 @@ public partial class Crossing
     {
         if(screen=="play"&&a.pending is "7" or "8"){TradeView(a.pending=="8");return;}
         if(screen=="gear"){DrawGear();return;}
-        Rect(0, 0, 640, 360, new("071117ae")); Box(102, 56, 436, 248, Gold);
+        Rect(0, 0, 640, 360, new("071117ae")); Box(102,56,436,screen is "win" or "dead"?274:248,Gold);
         void Head(string h, string detail)
         {
             DrawLine(new V(131, 91), new V(181, 91), Gold, 1);
@@ -371,7 +371,7 @@ public partial class Crossing
         void Choice(string label, Action action,ButtonKind kind=ButtonKind.Secondary)
         {
             int index = buttons.Count;
-            Btn(kind,label, 133, 144 + index * 37, 374, action);
+            Btn(kind,label, 133, (a?.pending=="5"?133+index*35:144+index*37), 374, action);
         }
         if (screen == "pause")
         {
@@ -425,11 +425,11 @@ public partial class Crossing
                 Choice(Word("打开补给","Open crate"),()=>{ScatterGear(a.loc[i],a.seed+i,SupplyRoll(i));Finish();});
                 if(i==5){
                     Choice(Word("挑战守印者 · ","Fight keeper · ")+SealName(SealOffer)+" · "+SealEffect(SealOffer),AcceptHunt);
-                    T(Word("击败重甲守卫后掉落印器 · 有两名援军","Defeat the keeper for sealed gear · two escorts"),320,260,10,Gold,true);
+                    Choice(Word("守印者 · ","Keeper · ")+SealName(DefenseOffer)+" · "+SealEffect(DefenseOffer),()=>AcceptHunt(true));
                 }
             }
             if (i == 6) { Head(L("荒村药棚"), L("柜底还藏着一个钱袋。")); Choice(a.hp>=a.max?L("生命已满"):L("草药 · 治疗 20"), () => { if(a.hp>=a.max){Cue(3,.57f,-6);return;} Heal(20); Finish(); }); Choice(L("带走旧币 15"), () => { a.coin += 15; Finish(); }); }
-            if (i == 9) { Head(L("遗世兵炉"), L("选择一次武器强化")); Choice(L("快攻 · 提高攻击速度"), () => { a.rapid = true; Finish(); }); Choice(!Ranged ? L("延伸 · 扩大剑围") : Word("穿甲 · 全伤倍率 +0.25","Pierce · damage +0.25×"), () => { if (!Ranged) a.wide = true; else a.perks[5]++; Finish(); }); }
+            if (i == 9) { Head(L("遗世兵炉"), L("选择一次武器强化")); Choice(L("快攻 · 提高攻击速度"), () => { a.rapid = true; Finish(); }); Choice(!Ranged ? L("延伸 · 扩大剑围") : Word("兵刃伤害 +","Weapon damage +")+Percent(PowerOf(5)), () => { if (!Ranged) a.wide = true; else a.perks[5]++; Finish(); }); }
             Choice(L("离开"), () => {a.pending = "";notice=0;},ButtonKind.Return);
             if(i==7 && clock<notice)T(message,320,261,11,Gold,true);
         }

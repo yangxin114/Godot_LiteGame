@@ -60,7 +60,7 @@ public partial class Crossing
                 buttons.Clear(); b.go(); SyncUpgradeGate(); return;
             }
             if(screen=="camp"&&!settings&&!quitAsk&&mb.ButtonIndex==MouseButton.Left) CampClick(mouse);
-            if(training && !settings && !quitAsk && ExitDoor.HasPoint(mouse)){LeaveTraining();return;}
+            if(training && !a.boss && !settings && !quitAsk && ExitDoor.HasPoint(mouse)){LeaveTraining();return;}
             if(settings || quitAsk || (screen!="play" && !training) || a.pending!="" || SkillBounds.HasPoint(mouse)) return;
             if(mb.ButtonIndex==MouseButton.Left)
             {
@@ -106,7 +106,7 @@ public partial class Crossing
             if(a.bag.Count>0 && (up||down)){
                 int bagStep=up?-1:1;
                 bagIndex=(bagIndex+bagStep+a.bag.Count)%a.bag.Count;
-                cursor=8+bagIndex%PageSize;buttons.Clear();Cue(3,1.55f,-9);return;
+                cursor=9+bagIndex%PageSize;buttons.Clear();Cue(3,1.55f,-9);return;
             }
         }
         int bound = Array.IndexOf(opt.keys, k.Keycode);
@@ -126,6 +126,7 @@ public partial class Crossing
         }
         if(training && keycode==Key.Escape){LeaveTraining();return;}
         if(training && keycode==Key.F){
+            if(a.boss)return;
             if(AtExit) LeaveTraining();
             else NextPracticeSkill();
             return;
@@ -163,6 +164,7 @@ public partial class Crossing
             }
             return;
         }
+        if(training&&a.boss&&duelFinished)return;
         if (settings || quitAsk || (screen != "play" && !training) || a.pending != "")
         {
             if (buttons.Count == 0) return;

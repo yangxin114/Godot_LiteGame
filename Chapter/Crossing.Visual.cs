@@ -170,14 +170,15 @@ public partial class Crossing
         if(muted||opt.sfx==0) T(muted?Word("静音","Muted")+" ["+KeyName(10)+"]":Word("音效已关","SFX off"),16,96,11,Gold);
         for (int i = 1; i < 5; i++) Rect(54 + i * 24, 26, 1, 21, new("10191d88"));
         Wash(455,2,191,50);
-        T(Word("荒村  ","Village  ")+TideName(Depth)+$"    {(int)a.time/60:00}:{(int)a.time%60:00}",470,23,11,Paper);
-        T(L("斩 {0}    旧币 {1}    灯芯 +{2}", a.kills, a.coin, a.earned), 477, 38, 10, Gold);
+        T((training?Word("演练  ","Drill  "):Word("荒村  ","Village  "))+TideName(Depth)+$"    {(int)a.time/60:00}:{(int)a.time%60:00}",470,23,11,Paper);
+        if(a.boss&&a.vow>=0){string task=VowTask(a.vow)+(a.vowDone?" ◆":"");T(task,470,38,Fit(task,10,162),a.vowDone?Gold:Jade);}
+        else T(L("斩 {0}    旧币 {1}    灯芯 +{2}", a.kills, a.coin, a.earned), 477, 38, 10, Gold);
         Wash(190,5,271,40);
         if (a.boss)
         {
             var boss=a.mobs[0];
             T(a.zones.Any(z=>z.kind==7)?Word("骨鸣 · 撤离后反击","Echo · move then counter"):a.zones.Any(z=>z.kind==6)?Word("截江 · 进入青色横道","Crosscut · reach jade lane"):boss.volley>0?Word("骨雨 · 远离扇心","Bone rain · back away"):boss.stagger>0?Word("破势 · 伤害 +","Stagger · DMG +")+Percent(Rules.StaggerBonus) : boss.wind>0 ? a.special<=0?L("右键打断冲锋"):L("冲锋 · 闪避") :
-                L("守关者 · 百骸    ") + (a.guardPhase == 0 ? L("壹") : a.guardPhase==1?L("贰"):Word("叁 · 绝潮","III · Last tide")), 325, 23, 12, boss.wind>0?Gold:Paper, true);
+                (boss.fracture>a.time?Word("裂骨 · ","Fracture · "):Word("骨甲 −","Armor −")+Percent(Rules.BoneGuard*(1-Stat("breach")))+" · ") + (a.guardPhase == 0 ? L("壹") : a.guardPhase==1?L("贰"):Word("叁 · 绝潮","III · Last tide")), 325, 23, 12, boss.wind>0?Gold:Paper, true);
             Bar(206, 29, 238, Math.Max(0, a.mobs[0].hp / a.mobs[0].max), Red);
         }
         else

@@ -13,28 +13,31 @@ public partial class Crossing
     {
         [JsonIgnore] public bool moving;
         [JsonIgnore] public V facing,beforeMove;
-        public float burnCd; public float volley; public V fan; public float stagger; public float rush; public bool contacted; public float follow; public V kick;
+        public float bloomUntil; public bool rehearsal; public float expires; public int lastBlast; public int lastVolley,volleyHits; public int sprouts; public float nextSeed,fracture,thaw; public float burnCd; public float volley; public V fan; public float stagger; public float rush; public bool contacted; public float follow; public V kick;
         public V dir; public int k, id; public float hp, max, cd, wind, flash, slow; public bool guard;
     }
     class Shot
     {
-        public HashSet<int> struck = new(); public V p, v; public int kind; public float life, dmg, radius=54; public float slow; public bool back, breaker,bone;
+        public bool automatic; public int volleyId; public string weaponId; public float technique; public HashSet<int> struck = new(); public V p, v; public int kind; public float life, dmg, radius=54; public float slow; public bool back, breaker,bone;
     }
-    class Zone { public float power; public V p; public float t, r; public int kind; }
+    class Zone { public bool comboBlast,fresh,followHero,automatic,relayGate; public float power; public V p; public float t, r; public int kind; }
     record Fx(V p, V end, float radius, C color, double until, string text, float duration=.23f);
     class Run : ActorState
     {
         public HashSet<V> broken = new(); public List<Prize> drops = new();
         public float speedBonus=.6f;
         public bool ignited,thunder; public int sweeps,hunter,huntItem; public float sweepTimer;
-        public int lantern, chain, beat, bestChain, hitsTaken, dodges; public float lastDamage;
-        public Danger lastDanger;
+        public string comboArt=""; public float comboUntil,comboReady; public int comboVolley,comboHits; public bool conserve;
+        public int volleyId; public int vow=-1; public bool vowDone; public float weaponTotal,spellTotal,terrainTotal,restored,shielded,overflow; public int reactions; public float lastRaw,lastShield; public float standing; public float parryUntil,rootAt; public int sealChoice,retried,retryPending; public string mainArt=""; public bool stagedPaths; public bool swapArts; public int autoMode; public float huntUntil; public int specialty; public int lantern, chain, beat, bestChain, hitsTaken, dodges; public float lastDamage;
+        public Danger lastDanger, priorDanger, earlierDanger;
+        public float priorLoss,earlierLoss;
         public float chainTime, cadence, counter;
         public float[] relayCd = new float[3];
         public int gaze=-1,gazeRank,shopPage,purchases,fusions;
         public int[] shopSold=new int[2];
         public bool proven;
         public string legacy="";
+        public bool alternate;
         public int charges,terrainKills,terrainChain,interrupts;
         public float terrainTime;
         public float rupture=1.7f; public Dictionary<string,int> paths=new();
@@ -60,9 +63,9 @@ public partial class Crossing
     class Profile
     {
         public int selectedGaze=-1;
-        public int[] gazes=new int[3];
+        public int desiredRank; public int[] gazes=new int[3];
         public HashSet<string> honors=new();
-        public HashSet<string> studies=new();
+        public HashSet<string> studies=new(),mastered=new(),variants=new();
         public string legacy="";
         public bool redraw; public int unlockedTide; public int lamps, wins, best, deaths; public bool forge, library; public Run active;
     }

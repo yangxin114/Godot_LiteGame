@@ -102,7 +102,7 @@ public partial class Crossing
         Box(23,14,594,332,Gold);
         T(Word("行 路 手 册","Field guide"),53,50,17,Gold);
         T(Word("按键随设定更新    Esc 返回","Uses current bindings    Esc back"),469,49,10,Grey,true);
-        string[] tabs={Word("初入归墟","First steps"),Word("战斗","Combat"),Word("成长","Growth"),Word("行装","Equipment"),Word("镜与五行","Gaze & elements")};
+        string[] tabs={Word("初入归墟","First steps"),Word("战斗","Combat"),Word("成长","Growth"),Word("行装","Equipment"),Word("注视与攻防","Gaze & stats")};
         for(int j=0;j<tabs.Length;j++){
             int i=j,x=50+j*109;
             if(i==guidePage||cursor==buttons.Count)Rect(x,62,105,26,new Color(Gold,i==guidePage?.18f:.07f));
@@ -127,19 +127,19 @@ public partial class Crossing
             case 1:
                 Entry(Word("兵刃与主技","Attacks"),HintText("attack"));
                 Entry(Word("完美闪避","Perfect dodge"),HintText("dodge"));
-                Entry(Word("自动副技","Automatic skill"),Word($"攻击或施放主技时自动触发，保留主技灵力。治疗要求生命不超过 {Percent(Rules.AutoHealAt)}。",$"Attacks and casts trigger auto skills, reserving main MP. Heal at ≤ {Percent(Rules.AutoHealAt)} HP."));
+                Entry(Word("自动副技","Automatic skill"),Word($"默认预留主技灵力，可改为积极或暂停。治疗要求生命不超过 {Percent(Rules.AutoHealAt)}。",$"Auto reserves MP by default. Switch to aggressive or pause. Heal at ≤ {Percent(Rules.AutoHealAt)} HP."));
                 Entry(Word("源质爆发","Burst"),Word($"积攒源质，满时按 {SlotKey(5)} 爆发。悬停技能图标查看效果和冷却。",$"Build essence, then press {SlotKey(5)}. Hover skill icons for effects and cooldown."));
                 break;
             case 2:
                 Entry(Word("升级","Level up"),HintText("level"));
-                Entry(Word("术法","Skills"),Word("选择主技升级，或花 1 技能点学习自动副技。切换已学副技保留等级和冷却。","Upgrade your main or learn an auto skill for 1 SP. Swapping keeps rank and cooldown."));
-                Entry(Word("分支","Branches"),Word($"术法达到 {Rules.BranchRank} 级和 {Rules.AwakenRank} 级各选一项。灵契与联动需守过首潮或击败精英。",$"Choose at ranks {Rules.BranchRank} and {Rules.AwakenRank}. Survive a wave or kill an elite for pacts and links."));
+                Entry(Word("术法","Skills"),Word($"共享 {Rules.StudyCap} 点，三级免费试学。换副技返还升级点，保留冷却。霜环与星陨可切手动。",$"{Rules.StudyCap} shared SP. Free trials at Lv3. Swaps refund upgrades. Frost and Rain can be manual."));
+                Entry(Word("分支","Branches"),Word($"术法达到 {Rules.BranchRank} 级和 {Rules.AwakenRank} 级各选一项。猎灯、诱闸或胜精英可解锁专精。",$"Choose at ranks {Rules.BranchRank} and {Rules.AwakenRank}. Hunt, trap or defeat an elite to specialize."));
                 Entry(Word("修行","Paths"),Word("加点时先看右侧属性变化，再确认。铁衣防近战，护心防飞射，镇隙防裂地。","Preview before applying. Armor guards melee, ward blocks shots, rift resists ruptures."));
                 break;
             case 4:
                 Entry(Word("照骨镜 · 每局一次","Mirror · once per run"),Word("荒村刻印，立即生效并永久保留。只带一种。回营找观测者切换或封存。","Bind at the mirror. One gaze stays active. Switch or seal it at the camp Seer."));
-                Entry(Word("五行攻 · 选择目标","Edge · choose targets"),Word("金克重甲与首领，木追残血，水打破势与减速，火清杂兵，土破蓄力与冲锋。","Metal vs armor and boss, Wood vs low HP, Water vs control, Fire vs mobs, Earth vs rush."));
-                Entry(Word("五行抗 · 对应招式","Resist · match attacks"),Word("金御落闸与骨雨，木御近战，水御截江，火御自爆与箭，土御冲锋、裂地与骨鸣。","Metal vs gates/bones, Wood melee, Water crosscut, Fire blasts/arrows, Earth rush/ruptures."));
+                Entry(Word("对敌增伤","Target bonuses"),Word("霜环减速后接控场增伤。火带增伤只强化地面火焰和踏焰引爆，不强化火球直击。","Slow with Frost Nova for Control. Fire trail boosts trails and Firestep, not direct hits."));
+                Entry(Word("招式减伤","Defense"),Word("护甲抵御近战与冲锋。招式减伤作用于余下伤害，再扣灯盾，最后扣生命。悬停属性查看实际减伤。","Armor covers melee and rush. Guards reduce the remainder before ward and HP. Hover for totals."));
                 Entry(Word("行脚商摊","Market"),Word("每局限购两件。换货只有一次，已购买的效果保留，未购买的货物会被替换。","Two buys per run. Refresh once to replace unsold stock. Purchases stay."));
                 break;
             default:

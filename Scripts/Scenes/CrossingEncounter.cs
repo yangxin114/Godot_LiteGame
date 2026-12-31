@@ -55,9 +55,6 @@ public partial class Crossing
     void Spawn(int k, V pos, bool guard = false)
     {
         float hp = config.Actors[k].Stats["hp"]*Threat.Health;
-        // Fodder is tuned against recent output so it always falls quickly; skill-check enemies keep fixed hp.
-        if (config.Actors[k].Role=="fodder" && RecentDps>0)
-            hp=Math.Clamp(RecentDps*Rules.FodderSeconds,hp*Rules.FodderMin,hp*Rules.FodderMax);
         a.mobs.Add(new() { id = ++a.serial, k = k, p = pos, hp = hp, max = hp, cd = 1, guard = guard });
         a.mobs[^1].Attach(this,false);
     }

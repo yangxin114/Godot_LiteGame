@@ -18,7 +18,7 @@ public partial class Crossing
     }
     string ArmName(Roll r)=>L(config.Weapons[r.Weapon].Name).Split('/')[0].Trim();
     string ArmTitle(Roll r)=>L(config.QualityOf(r).Name)+" · "+ArmName(r)+" +"+r.Forge;
-    float ArmFactor(Roll r)=>(1+Rules.QualityGain*QualityRank(r)+Rules.ForgeGain*r.Forge)*(1+WithArm("weapon",r));
+    float ArmFactor(Roll r)=>(1+Rules.QualityGain*QualityRank(r)+Rules.ForgeGain*r.Forge)*(1+WithArm("weapon",r)+PowerOf(5)*a.perks[5]);
     float WeaponPower=>a.arm?.Weapon==a.weapon?ArmFactor(a.arm):1;
     float Trait(Roll r,string key){
         if(r==null||r.Trait<=0||r.Trait>Rules.Traits.Length)return 0;
@@ -45,6 +45,7 @@ public partial class Crossing
         ScatterGear(at,seed,NewArm(type,tier,1+(int)(u/137%(uint)Rules.Traits.Length)));
     }
     void Page(int n){
+        if(n==5)comboIndex=a.weapon;
         ResetCraft();draft.Clear();statPage=pathPage=0;sheet=n;armIndex=skillIndex=cursor=0;material=donorChoice=null;feedback="";
         bagOpen=false;buttons.Clear();
     }
@@ -56,7 +57,7 @@ public partial class Crossing
     void EquipArm(){
         if(armIndex==0||material!=null)return;
         var next=CurrentArm;a.arsenal[armIndex-1]=a.arm;a.arm=next;a.weapon=next.Weapon;
-        a.combo=a.beat=0;armIndex=0;material=null;
+        ClearCombo();a.combo=a.beat=0;armIndex=0;material=null;
         Changed(Word("已装备 ","Equipped ")+ArmTitle(next));
     }
     int ForgeCost(Roll r)=>Rules.ForgeCosts[Math.Min(r.Forge,Rules.ForgeCosts.Length-1)];
@@ -93,7 +94,7 @@ public partial class Crossing
     void SwitchSlot(bool primary){
         pickingBase=primary;
         fusionPage=Math.Max(0,a.arsenal.IndexOf(primary?material:donorChoice))/5;
-        feedback="";cursor=5;buttons.Clear();
+        feedback="";cursor=6;buttons.Clear();
     }
     void SwapMaterials(){
         (material,donorChoice)=(donorChoice,material);
@@ -116,9 +117,9 @@ public partial class Crossing
            !a.arsenal.Contains(material)||!a.arsenal.Contains(donorChoice))return;
         var result=Fusion(material,donorChoice);
         if(!ChangesArm(result)){feedback=Word("成品与主材相同，已取消消耗","Unchanged result · nothing spent");return;}
-        if(a.coin<Rules.FusionCost){feedback=L("旧币不足");return;}
+        if(a.coin<FusionPrice){feedback=L("旧币不足");return;}
         a.arsenal.Remove(material);a.arsenal.Remove(donorChoice);a.arsenal.Insert(0,result);
-        a.fusions++;keepTrait=false;CheckMilestones();a.coin-=Rules.FusionCost;armIndex=1;material=donorChoice=null;cursor=0;
+        a.fusions++;keepTrait=false;CheckMilestones();a.coin-=FusionPrice;if(LegacyReady("scout",true))SpendLegacy();armIndex=1;material=donorChoice=null;cursor=0;
         Changed(Word("合成成功 · ","Fused · ")+ArmTitle(result));
     }
     void FusionView(){
@@ -176,9 +177,9 @@ public partial class Crossing
         else delta=Word("取较高锻级 · 同阶升品，异阶取高","Best forge · equal tiers rise, else higher");
         T(delta,268,235,Fit(delta,10,310),delta.Contains('−')?new Color("ffb18a"):Grey);
         bool changed=ChangesArm(result);
-        string warn=!changed?Word("成品无变化 · 请换料","No change · swap inputs"):a.coin<Rules.FusionCost?L("旧币不足"):Word("将消耗主材和副材","Both inputs consumed");
+        string warn=!changed?Word("成品无变化 · 请换料","No change · swap inputs"):a.coin<FusionPrice?L("旧币不足"):Word("将消耗主材和副材","Both inputs consumed");
         T(warn,258,267,Fit(warn,10,164),Red);
-        Btn(ButtonKind.Risk,Word("确认合成 ","Fuse ")+Rules.FusionCost,425,249,166,Combine,changed&&a.coin>=Rules.FusionCost);
+        Btn(ButtonKind.Risk,Word("确认合成 ","Fuse ")+FusionPrice,425,249,166,Combine,changed&&a.coin>=FusionPrice);
 
         Btn(ButtonKind.Secondary,Word("推荐副材","Suggest"),49,294,108,SuggestDonor);
         Btn(ButtonKind.Secondary,keepTrait?Word("词缀 · 主材","Trait · base"):Word("词缀 · 副材","Trait · donor"),162,294,121,()=>keepTrait=!keepTrait);
@@ -224,7 +225,7 @@ public partial class Crossing
         Ledger(sheet);
         if(sheet==1&&material!=null){FusionView();return;}
         if(sheet==1){if(forging)ForgeView();else Arsenal();}else Academy();
-        string msg=feedback!=""?feedback:Demo?Word("练功房试用 · 不影响远征","Practice only · progress unaffected"):forging?Word("升锻可换路线 · 仅改铸保留当前等级","Forge can change paths · retune keeps rank"):sheet==1?Word("击杀敌人可掉落武器 · 选中后按回车装备","Weapons drop from enemies · Enter equips selected"):Word("每次升级获得 1 点 · 主副技均可强化","Level up for 1 SP · both skills can be upgraded");
+        string msg=feedback!=""?feedback:Demo?Word("练功房试用 · 不影响远征","Practice only · progress unaffected"):forging?Word("升锻可换路线 · 仅改铸保留当前等级","Forge can change paths · retune keeps rank"):sheet==1?Word("击败精英掉落武器 · 选中后按回车装备","Elites drop weapons · Enter equips selected"):Word($"共享 {Rules.StudyCap} 点 · 三级免费试学 · 换副技退升级点",$"{Rules.StudyCap} SP · free trials at Lv3 · upgrades refunded");
         int left=sheet==2&&config.Perks.Count(p=>!string.IsNullOrEmpty(p.Skill))>=8?144:51;
         T(msg,left,312,Fit(msg,11,446-left),Jade);
         Btn(ButtonKind.Return,forging?Word("行装","Hero"):Word("返回","Back"),462,294,120,()=>Page(0));

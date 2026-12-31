@@ -97,11 +97,32 @@ public partial class Crossing
     float SkillArea(CrossingCatalog.Cast cast) => cast.Radius*(cast.Form=="area"&&School(cast)==1?1+Rules.ShapeArea:1)*(1+Stat("area"));
     float PowerOf(int i) => config.Perks[i].Value;
     CrossingCatalog.Weapon EquippedWeapon => config.Weapons[a.weapon];
-    CrossingCatalog.Cast Primary => config.Skills[config.Actors[a.hero].Abilities[0]];
-    CrossingCatalog.Cast Secondary => Active<0?null:config.Skills[config.Perks[Active].Skill];
+    CrossingCatalog.Cast Natural=>config.Skills[config.Actors[a.hero].Abilities[0]];
+    CrossingCatalog.Cast Innate=>a.mainArt is "FrostNova" or "StarRain"?config.Skills[a.mainArt]:Natural;
+    CrossingCatalog.Cast Learned => Active<0?null:config.Skills[config.Perks[Active].Skill];
+    bool Swapped=>a.swapArts&&Learned?.Form is "rain" or "frost";
+    CrossingCatalog.Cast Primary=>Swapped?Learned:Innate;
+    CrossingCatalog.Cast Secondary=>Swapped?Innate:Learned;
+    void SwapArts()=>SwapArts(true);
+    void SwapArts(bool notify){
+        if(Learned?.Form is not ("rain" or "frost"))return;
+        a.swapArts=!a.swapArts;
+        a.q=a.e=Math.Max(a.q,a.e);
+        timers.StartCooldown("Q",a.q);timers.StartCooldown("E",a.e);
+        queued=Intent.None;
+        if(notify)Changed(SlotKey(2)+" · "+L(Primary.Data.SkillName));
+    }
     void LoadCatalog()
     {
         config??=new CrossingCatalog();
+        ValidateCombos();
+        foreach(var t in Rules.Trials){
+            if(!config.Weapons.Any(w=>w.Id==t.Weapon)||!config.PerkById.ContainsKey(t.Talent)||
+                !config.Skills.ContainsKey(t.Main)||!config.Perks.Any(p=>p.Skill==t.Auto)||
+                t.Main!=config.Actors[t.Hero].Abilities[0]&&t.Main is not ("FrostNova" or "StarRain")||
+                !Rules.Paths.Any(p=>p.Id==t.Path1)||!Rules.Paths.Any(p=>p.Id==t.Path2))
+                throw new InvalidOperationException("Invalid trial "+t.Label);
+        }
         RelayNames = new[] { L("断桥 · 放电"), L("车道 · 诱闸"), L("古庙 · 回春") };
         controls = new[] { L("上移"), L("下移"), L("左移"), L("右移"), Word("主技","Skill"), "", L("闪避"), L("源质爆发"), L("交互确认"), L("区域图"), L("静音"), Word("背包","Bag"), Word("行装","Gear") };
         Icons=config.Sites.Select(x=>x.Icon).ToArray();

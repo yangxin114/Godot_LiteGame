@@ -33,6 +33,7 @@ public partial class Crossing
         if(build?.gearRolls!=null) a.gearRolls=build.gearRolls.Select(r=>r?.Copy()).ToArray();
         if(build?.bag!=null)a.bag=build.bag.Select(r=>r.Copy()).ToList();
         if(build!=null){
+            a.mainArt=build.mainArt;a.swapArts=build.swapArts;a.autoMode=build.autoMode;a.specialty=build.specialty;
             a.branches=new(build.branches);a.awakenings=new(build.awakenings);
             a.paths=new(build.paths);a.ranks=new(build.ranks);
             if(build.arm!=null){
@@ -54,7 +55,7 @@ public partial class Crossing
         a.max=build?.max>0?build.max:config.Actors[a.hero].Stats["hp"]; a.hp=a.max; a.charge=100;
         if(a.perks.Length<config.Perks.Length) Array.Resize(ref a.perks,config.Perks.Length);
         a.wind=build?.wind??false;
-        preset=-1;drill=false;
+        sampleIndex=-1;beforeSample=null;preset=-1;drill=false;lesson=Lesson.Free;lessonLive=false;
         if(Active<0) NextPracticeSkill();
         practiceBase=(int[])a.perks.Clone();basePracticeHp=a.max-GearSum("max_hp");
         dummies.Clear();
@@ -72,13 +73,14 @@ public partial class Crossing
     void LeaveTraining()
     {
         if(!training) return;
-        buttons.Clear(); notice=0; DetachActors(); dummies.Clear(); a=savedRun; savedRun=null;
+        buttons.Clear(); notice=0; DetachActors(); dummies.Clear(); a=savedRun; savedRun=null;beforeSample=null;
         screen="camp"; PhaseCue(1.13f,true); near=-1; fx.Clear(); ClearStage(); fade=.5f; look=walker.DirectionTo(spots[10]);
     }
     void TrainingTick(float dt)
     {
+        if(a.boss){DuelTick(dt);return;}
         if(dummies.Any(d=>d.m.Combat.Hits>0))trainTime+=dt;
-        Details(dt); PlayerTick(dt);PracticeStrike(dt);
+        Details(dt); PlayerTick(dt);PracticeStrike(dt);Teach(dt);
         a.p=a.p.Clamp(RoomFloor.Position,RoomFloor.End);
         foreach(var d in dummies)
         {
@@ -88,7 +90,7 @@ public partial class Crossing
             if(d.rebuild<=0) { d.rebuild=DummyRebuild; breaks++; Sound(5); }
             if((d.rebuild-=dt)<=0) { m.hp=m.max; m.flash=.09f; Pop(3,m.p,48); Sound(6); }
         }
-        Projectiles(dt);
+        Projectiles(dt);GradeLesson();
     }
     void DrawDummy(Dummy d)
     {
@@ -104,6 +106,7 @@ public partial class Crossing
     }
     void TrainingRoom()
     {
+        if(a.boss){DuelView();return;}
         DrawTextureRect(hills,new(-80,-44,800,450),false,new C(.68f,.74f,.82f));
         Rect(0,0,640,360,new("0a17233c"));
 
@@ -111,6 +114,7 @@ public partial class Crossing
             if(z.kind==1)DrawCircle(z.p-cam,z.r,new("ff8d3466"));
             if(z.kind==5)Orbit(z.p-cam,z.r,Gold,1-z.t);
         }
+        DrawLesson();
         bool over=ExitDoor.HasPoint(GetLocalMousePosition());
         Wash(532,157,86,27);
         T(Word("返回营地","Exit"),575,175,12,over||AtExit?Gold:Jade,true);

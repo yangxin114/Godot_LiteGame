@@ -24,12 +24,12 @@ public partial class Crossing
         (m.Stat=="max_hp"?v.ToString("0.#"):Rules.ById[m.Stat].Flat?v.ToString("0.##"):$"{100*v:0.##}%");
     string ModLine(Mod m,float v)=>ModLabel(m)+" "+ModNumber(m,v);
     static bool IsElement(string id)=>id.EndsWith("_edge")||id.EndsWith("_ward");
-    int ModCategory(Mod m)=>IsElement(m.Stat)?5:m.Stat switch{
+    int ModCategory(Mod m)=>m.Stat.EndsWith("_ward")?2:m.Stat=="fire_edge"?3:m.Stat switch{
         "max_hp" or "armor" or "ward" or "rift" or "barrier" or "heal" or "siphon"=>2,
         "mana_regen" or "mana_cost" or "cooldown" or "area" or "charge_gain" or "skill_power"=>3,
         "move" or "dash_cd"=>4,_=>1
     };
-    Color ModTint(Mod m)=>ModCategory(m) switch{1=>new("f7b98b"),2=>Jade,3=>new("91c7f5"),5=>Gold,_=>new("cbb4ec")};
+    Color ModTint(Mod m)=>ModCategory(m) switch{1=>new("f7b98b"),2=>Jade,3=>new("91c7f5"),_=>new("cbb4ec")};
     void ModRow(Mod m,float v,int x,int baseline,int width){
         Explain(new Rect2(x,baseline-10,width,14),m.Stat);
         var c=ModTint(m);int level=ModLevel(m,v),cap=ModCap(m);

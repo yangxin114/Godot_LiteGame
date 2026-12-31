@@ -88,7 +88,7 @@ public partial class Crossing : Node2D
             for (int i = 4; i < 10; i++) a.loc[i] += new V(rng.RangeInt(-34, 35), rng.RangeInt(-34, 35));
             for (int i = 0; i < 3; i++) Spawn(2, a.p + new V(80 + i * 37, -65));
             Spawn(6, a.loc[2], true);
-            StartLegacy();SetRunGaze(profile.selectedGaze);profile.active = a;
+            a.stagedPaths=true;StartLegacy();SetRunGaze(profile.selectedGaze);profile.active = a;
         }
         ResetMeter();
         scenery.Clear(); fx.Clear(); ClearStage(); near = -1; map.Reset();
@@ -116,7 +116,7 @@ public partial class Crossing : Node2D
     void End(bool win,bool abandon=false)
     {
         if (profile.active == null) return;
-        RecordHonors(win);
+        SettleVow();RecordHonors(win);
         if (testing) GD.Print(Telemetry);
         retired=abandon; after = abandon ? 0 : win ? 1.65f : 1.25f; profile.active = null;
         if (win) Victory(); else if(!abandon)profile.deaths++;
@@ -125,7 +125,7 @@ public partial class Crossing : Node2D
     }
     void Camera() => cam = a.boss ? V.Zero : (a.p - Center).Clamp(V.Zero, SizeMap - Center * 2).Round();
     bool Has(int i) => a.perks[i] > 0;
-    float Dmg => 1 + Rules.LevelDamage * (a.level - 1) + PowerOf(5) * a.perks[5];
+    float Dmg => 1 + Rules.LevelDamage * (a.level - 1);
     int Active
     {
         get
@@ -148,9 +148,12 @@ public partial class Crossing : Node2D
         a.perks[id]++;
         if (id == 2) { a.max += PowerOf(2); Heal(30); }
         if (Has(0) && Has(6) && a.done[2]) a.wind = true;
-        rankTime=clock; a.pending = ""; Save(); Say((link==null?Perks[id]:LinkName(link))+"   "+Word("技能 +1  修行 +","SP +1  Paths +")+Rules.PointsPerLevel+"  ["+KeyName(12)+"]");
+        rankTime=clock; a.pending = ""; Save(); Say((link==null?Perks[id]:LinkName(link))+"   "+Word($"研习余 {Points}  修行余 {TrainingPoints}",$"SP {Points}  Paths {TrainingPoints}")+"  ["+KeyName(12)+"]");
     }
-    void Heal(float n) => a.hp = Math.Min(a.max, a.hp + n);
+    void Heal(float n){
+        if(a.hp<=0||n<=0||!float.IsFinite(n))return;
+        float hp=a.hp;a.hp=Math.Min(a.max,hp+n);a.restored+=a.hp-hp;
+    }
     void Flash(V p, float r, C color, string text = "", V end = default) => fx.Add(new(p, end, r, color, clock + .23, text));
     void Tick(float dt)
     {

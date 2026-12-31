@@ -43,8 +43,9 @@ public partial class Crossing
 
     void NextPracticeSkill()
     {
-        var choices=config.Perks.Where(p=>!string.IsNullOrEmpty(p.Skill)).Select(p=>p.Index).ToArray();
+        var choices=config.Perks.Where(p=>!string.IsNullOrEmpty(p.Skill)&&p.Skill!=Innate.Id).Select(p=>p.Index).ToArray();
         if(choices.Length==0)return;
+        if(Swapped)SwapArts();
         int next=(Array.IndexOf(choices,Active)+1)%choices.Length;
         foreach(int id in choices)a.perks[id]=0;
         a.perks[choices[next]]=1;
@@ -72,19 +73,20 @@ public partial class Crossing
     void Ledger(int tab){
         Rect(0,0,640,360,new("050b12e0"));Box(21,13,598,333,Gold);
         Rect(46,65,548,1,new Color(Gold,.35f));
-        string[] tabs={Word("行装","Hero"),Word("兵器","Arms"),Word("术法","Skills")+" "+Points+(PendingArts?" ◆":""),Word("修行","Paths")+" "+(TrainingPoints-draft.Values.Sum()),Word("行囊","Bag")+" "+a.bag.Count};
-        for(int i=0;i<5;i++){
-            int index=i,x=46+88*i;
+        string[] tabs={Word("行装","Hero"),Word("兵器","Arms"),Word("术法","Skills")+" "+Points+(PendingArts?" ◆":""),Word("修行","Paths")+" "+(TrainingPoints-draft.Values.Sum()),Word("行囊","Bag")+" "+a.bag.Count,Word("合招","Combos")};
+        for(int i=0;i<tabs.Length;i++){
+            int index=i,x=46+76*i;
             bool active=tab==i;
-            var bounds=new Rect2(x,31,85,32);
-            if(active||cursor==buttons.Count)Rect(x,31,85,32,new Color(active?Gold:Jade,active?.16f:.07f));
-            if(active){Rect(x+7,62,71,2,Gold);Rect(x+40,59,7,3,Gold);}
-            T(tabs[i],x+42,52,12,active?Gold:Paper,true);
+            var bounds=new Rect2(x,31,74,32);
+            if(active||cursor==buttons.Count)Rect(x,31,74,32,new Color(active?Gold:Jade,active?.16f:.07f));
+            if(active){Rect(x+5,62,64,2,Gold);Rect(x+34,59,7,3,Gold);}
+            T(tabs[i],x+37,52,Fit(tabs[i],12,72),active?Gold:Paper,true);
             buttons.Add((bounds,tabs[i],()=>{if(tab==index&&craftItem==null&&!forging&&material==null)return;Page(index==4?0:index);bagOpen=index==4;}));
         }
         T(Word("旧币 ","Coins ")+a.coin,544,52,12,Gold,true);
     }
     void DrawLedger(){
+        if(sheet==5){ComboView();return;}
         if(sheet==3){StatsView();return;}
         if(sheet!=0){Workshop();return;}
         if(bagOpen){Bag();return;}
@@ -164,15 +166,23 @@ public partial class Crossing
                 effect=DamageType("Physical")+" · "+Word("伤害 ","Damage ")+DamageLine(w.Damage,WeaponPower)+(!Ranged?Word("   第三击 ","   Third hit ")+$"{w.Damage*WeaponPower*Rules.Finisher*HitPower:0.#}":Word("   连射 · 命中回灵","   Rapid fire · hits restore mana"));
                 interval=AttackInterval();
                 if(a.weapon>=2)link=Style(a.weapon);
-                else link=Word("完美闪避后攻击 · 返刃范围伤害 ","Perfect dodge → attack · AoE ")+$"{28*HitPower:0.#} + {26*HitPower:0.#}"+Word(" 飞刃"," blade")+State(a.counter>0);
+                else link=Word("完美闪避后攻击 · 返刃范围伤害 ","Perfect dodge → attack · AoE ")+ $"{(28+(Linked(config.Links[2])&&!Ranged?WeaponPower*EquippedWeapon.Damage:0))*HitPower:0.#} + {26*HitPower:0.#}"+Word(" 飞刃"," blade")+(Linked(config.Links[2])&&!Ranged?Word(" · 回盾 "," · ward +")+Rules.CounterWard:"")+State(a.counter>0);
                 break;
             case 1:
                 effect=DamageType("Physical")+" · "+Word("伤害 ","Damage ")+DamageLine(w.SpecialDamage,WeaponPower)+Word(" · 穿透沿途敌人"," · pierces enemies");
-                link=Word("打断冲锋蓄力 → 破势 ","Interrupt charge → stagger ")+Rules.StaggerSeconds+"s  +"+Percent(Rules.StaggerBonus);
+                link=Word("打断 → 破势 · ","Interrupt · ")+(w.Id switch{
+                    "blade"=>Word("三连后立刻剑气 +","After combo +")+Percent(w.Technique),
+                    "rifle"=>Word("重弹命中裂纹 +","Heavy vs fracture +")+Percent(w.Technique),
+                    "pike"=>Word("普攻枪尖 +","Tip attack +")+Percent(w.Technique),
+                    "scatter"=>Word("同敌第 3 丸起威力 ","Pellet 3+ ")+Percent(w.Technique),
+                    "hammer"=>Word("额外硬直 ","Extra stagger ")+w.Technique+"s",
+                    "bow"=>Word("每穿一敌 +","Per pierce +")+Percent(w.Technique)+Word(" · 至多三层"," · max 3"),
+                    _=>Rules.StaggerSeconds+"s"
+                });
                 break;
             case 2: case 3:
                 var cast=slot==2?Primary:Secondary;
-                if(cast==null) {link=Word("行装 → 术法 · 消耗 1 点学习自动副技","Gear → Skills · learn an auto skill for 1 SP");break;}
+                if(cast==null) {link=Word("行装 → 术法 · 三级免费试学副技","Gear → Skills · free trial from Lv3");break;}
                 var data=cast.Data;
                 interval=SkillCooldown(cast)/(a.burst>0?1.5f:1);
                 cost=Word("灵力 ","MP ")+Between(data.ManaCost,SkillCost(cast))+"   ·   ";

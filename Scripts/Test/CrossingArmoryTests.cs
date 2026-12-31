@@ -18,9 +18,9 @@ public partial class Crossing
         if(Rank(Primary)!=4||a.spent!=3||SkillCooldown(Primary)>=Primary.Data.Cooldown)throw new Exception("primary rank");
         Study(config.Skills["FrostNova"],16);Study(Secondary,16);
         a.e=2;Study(config.Skills["StarRain"],18);Study(config.Skills["FrostNova"],16);
-        if(a.e!=2||a.spent!=6||Rank(Secondary)!=2)throw new Exception("skill switch");
+        if(a.e!=2||a.spent!=3||Rank(Secondary)!=1)throw new Exception("skill switch");
         Save();RestoreProfile();Begin(true);
-        if(a.arm.Forge!=3||a.arm.Weapon!=original.Weapon||Rank(Secondary)!=2||Points!=1)throw new Exception("armory save");
+        if(a.arm.Forge!=3||a.arm.Weapon!=original.Weapon||Rank(Secondary)!=1||Points!=2)throw new Exception("armory save");
         a.arm.Forge=0;EnterTraining();ForgeArm();
         if(a.arm.Forge!=1||profile.active.arm.Forge!=0)throw new Exception("practice forge leak");
         LeaveTraining();Begin();ClearEnemies();a.boss=true;a.p=Center;a.aim=V.Right;

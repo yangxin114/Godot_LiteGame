@@ -194,17 +194,18 @@ public partial class Crossing
             2=>profile.library?Word("冰纹已经收录，升级时留意它。","Frost is now in the upgrade pool."):Word("六枚灯芯修复藏架，解锁冰纹。","Six wicks unlock Frost."),
             3=>profile.wins==0?Word("打赢百骸，再来挑出发兵器。","Defeat the boss to choose a weapon."):Word("点下方兵器，轮换出发装备。","Cycle your starting weapon below."),
             4=>Word("镜中有三道目光。力量越深，代价越重。","Three gazes. Each rank raises the cost."),
-            _=>Word("进练功房试招，不耗远征物资。","Practice costs no supplies.")
+            _=>Word("练功房能试六种搭配，也能从头挑战百骸。","Try six builds or duel the boss in practice.")
         };
         T(line,373,151,Fit(line,11,252),Paper,true);
         
 
-        bool locked=n>=6&&n<=9||n==13&&profile.wins==0;
+        bool locked=n>=7&&n<=9||n==13&&profile.wins==0;
         string note=locked?(n==13?L("过闸解锁猎人"):Word("后续章节开放","Future chapter")):n<6?Word("归墟居民  ·  ","Resident  ·  ")+Word(new[]{"传承","工坊","藏架","选兵","注视","训练"}[n],new[]{"Legacy","Forge","Archive","Arms","Gaze","Practice"}[n]):Word("最高击杀 ","Best ")+profile.best;
         T(note,373,179,11,Jade,true);
         void Choice(string text,Action go)=>Btn(ButtonKind.Primary,text,248,200,248,go);
         if(!locked){
-            if(n==0)Choice(Word("选择归墟传承","Select legacy"),OpenLegacy);
+            if(n==6)Choice(Word("查阅功业录","View feats"),()=>OpenBook(LedgerBook.Honors));
+            else if(n==0)Choice(Word("选择归墟传承","Select legacy"),OpenLegacy);
             else if(n==4)Choice(Word("查看与切换注视","Manage gaze"),()=>OpenBook(LedgerBook.Gaze));
             else if(n==5)Choice(Word("进入练功房","Practice"),()=>OpenCamp(10));
             else if(n==1 && profile.forge){

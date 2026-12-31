@@ -257,7 +257,7 @@
     },
     {
       "Id": "stat_metal_edge",
-      "Name": "金锋",
+      "Name": "裂甲增伤",
       "Stat": "metal_edge",
       "Min": 0.06,
       "Max": 0.16,
@@ -268,7 +268,7 @@
     },
     {
       "Id": "stat_wood_edge",
-      "Name": "木锋",
+      "Name": "追伤回灵",
       "Stat": "wood_edge",
       "Min": 0.06,
       "Max": 0.16,
@@ -279,7 +279,7 @@
     },
     {
       "Id": "stat_water_edge",
-      "Name": "水锋",
+      "Name": "控场增伤",
       "Stat": "water_edge",
       "Min": 0.06,
       "Max": 0.16,
@@ -290,7 +290,7 @@
     },
     {
       "Id": "stat_fire_edge",
-      "Name": "火锋",
+      "Name": "火带增伤",
       "Stat": "fire_edge",
       "Min": 0.06,
       "Max": 0.16,
@@ -301,7 +301,7 @@
     },
     {
       "Id": "stat_earth_edge",
-      "Name": "土锋",
+      "Name": "截击增伤",
       "Stat": "earth_edge",
       "Min": 0.06,
       "Max": 0.16,
@@ -312,7 +312,7 @@
     },
     {
       "Id": "stat_metal_ward",
-      "Name": "金御",
+      "Name": "闸骨减伤",
       "Stat": "metal_ward",
       "Min": 0.06,
       "Max": 0.16,
@@ -323,7 +323,7 @@
     },
     {
       "Id": "stat_wood_ward",
-      "Name": "木御",
+      "Name": "近战减伤",
       "Stat": "wood_ward",
       "Min": 0.06,
       "Max": 0.16,
@@ -334,7 +334,7 @@
     },
     {
       "Id": "stat_water_ward",
-      "Name": "水御",
+      "Name": "截江减伤",
       "Stat": "water_ward",
       "Min": 0.06,
       "Max": 0.16,
@@ -345,7 +345,7 @@
     },
     {
       "Id": "stat_fire_ward",
-      "Name": "火御",
+      "Name": "箭爆减伤",
       "Stat": "fire_ward",
       "Min": 0.06,
       "Max": 0.16,
@@ -356,7 +356,7 @@
     },
     {
       "Id": "stat_earth_ward",
-      "Name": "土御",
+      "Name": "冲震减伤",
       "Stat": "earth_ward",
       "Min": 0.06,
       "Max": 0.16,

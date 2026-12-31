@@ -33,10 +33,17 @@ public partial class Crossing
         a.bestChain=35;End(false,true);RestoreProfile();
         if(!profile.honors.Contains("chain"))throw new Exception("achievement persistence");
         for(int i=0;i<Rules.GazeCap;i++){
-            Begin();a.pending="8";BindGaze(1);End(false,true);
+            Begin();a.pending="8";BindGaze(1);
+            int prior=profile.gazes[1];FinishVow(1);
+            if(a.vowDone)throw new Exception("vow outside boss");
+            EnterBoss();FinishVow(1);FinishVow(1);
+            if(profile.gazes[1]!=prior)throw new Exception("vow changed live rank");
+            End(false,true);
         }
         if(profile.gazes[1]!=Rules.GazeCap)throw new Exception("gaze cap");
-        ChooseGaze(1);Begin();
+        profile.desiredRank=1;Begin();
+        if(a.gazeRank!=1||profile.gazes[1]!=Rules.GazeCap)throw new Exception("rank selection");
+        End(false,true);ChooseGaze(1);Begin();
         if(a.mirror||a.gaze!=-1)throw new Exception("sealed gaze");
         a.pending="8";BindGaze(2);
         if(DodgeTime<=Rules.RollTime||Stat("barrier")<=0)throw new Exception("stone gaze");

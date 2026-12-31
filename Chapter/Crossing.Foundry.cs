@@ -74,7 +74,7 @@ public partial class Crossing
             note=Word("仅改铸  ","Retune  ")+Bonuses(sameRank);
         }
         T(note,267,187,Fit(note,10,310),Grey);
-        if(locked)T(Word("裂甲需守过首潮或击败精英","Rend requires a wave or elite kill"),261,227,11,Gold);
+        if(locked)T(Word("裂甲需猎灯、诱闸或击败精英","Hunt, trap or kill an elite"),261,227,11,Gold);
         else if(!max)Btn(ButtonKind.Primary,Word("升锻并淬火 ","Forge ")+ForgeCost(r),255,209,155,()=>ForgeArm(selected.Id),a.coin>=ForgeCost(r));
         if(!locked&&r.Forge>0&&r.Temper!=selected.Id)Btn(ButtonKind.Craft,Word("仅改铸 ","Retune ")+Rules.TemperCost,416,209,163,()=>Retune(selected.Id),a.coin>=Rules.TemperCost);
         else if(max&&!locked)T(Word("已满锻 · 可改选其他路线","Max rank · choose a new path"),267,228,11,Jade);
@@ -99,7 +99,8 @@ public partial class Crossing
         a.bag.Remove(r);a.coin+=MeltValue(r);CloseCraft();Changed(Word("已拆解 · 旧币 +","Salvaged +")+MeltValue(r));
     }
     Mod[] Recipes(Roll r)=>config.Affixes.Where(m=>(m.Slots==null||m.Slots.Length==0||m.Slots.Contains(config.Items[r.Item].Slot))
-        &&(Proven||m.Stat is not ("metal_edge" or "wood_edge" or "breach" or "elite" or "execute"))&&!r.Affixes.Contains(m.Id)).ToArray();
+        &&(!IsElement(m.Stat)||!r.Affixes.Where((_,i)=>i!=modIndex).Any(id=>config.AffixById.TryGetValue(id,out var other)&&IsElement(other.Stat)))
+        &&(Demo||r.Challenge||r.Seal>0||m.Stat is not ("metal_edge" or "wood_edge" or "breach" or "elite" or "execute"))&&!r.Affixes.Contains(m.Id)).ToArray();
     float RollValue(Mod m,float value)=>Math.Clamp(m.Stat=="max_hp"?MathF.Round(value):MathF.Round(value,4),m.Min,m.Max);
     float EtchValue(Mod m)=>RollValue(m,m.Min+(m.Max-m.Min)*Rules.EtchRoll);
     float Polished(Mod m,float current)=>RollValue(m,current+(m.Max-m.Min)*Rules.PolishStep);
@@ -109,7 +110,7 @@ public partial class Crossing
         if(r==null||(!a.bag.Contains(r)&&!a.gearRolls.Contains(r)))return;
         var pool=Recipes(r);bool empty=r.Affixes.Length==0;
         if((!polish&&(recipe<0||recipe>=pool.Length))||(polish&&empty))return;
-        int cost=polish?PolishPrice:Rules.EtchCost;
+        int cost=polish?PolishPrice:EtchPrice;
         if(a.coin<cost){feedback=L("旧币不足");return;}
         Mod m;float value;
         if(polish){
@@ -122,7 +123,7 @@ public partial class Crossing
         updated.Affixes[modIndex]=m.Id;updated.Values[modIndex]=value;
         int slot=Array.IndexOf(a.gearRolls,r);
         if(slot>=0)Equip(slot,updated);else a.bag[a.bag.IndexOf(r)]=updated;
-        if(polish&&LegacyReady("salvage"))a.charges--;
+        if(LegacyReady("salvage",!polish))SpendLegacy();
         int keep=modIndex;
         a.coin-=cost;OpenCraft(updated);modIndex=keep;
         Changed(Word("灯火重塑 · ","Remade · ")+AffixText(m,value));
@@ -161,7 +162,7 @@ public partial class Crossing
         if(pool.Length>0){
             PanelStrip(302,183,286,90,Gold);
             T(Word("换纹 · 定向替换","Etch · choose replacement"),315,203,12,Gold);
-            var note=Word($"可选 {pool.Length} 条 · 仅确认后扣除 {Rules.EtchCost} 旧币",$"{pool.Length} choices · {Rules.EtchCost} coins on confirm");
+            var note=Word($"可选 {pool.Length} 条 · 仅确认后扣除 {EtchPrice} 旧币",$"{pool.Length} choices · {EtchPrice} coins on confirm");
             T(note,315,224,Fit(note,11,256),Paper);
             Btn(ButtonKind.Craft,Word("选择新词缀","Browse mods"),315,236,259,()=>ShowRecipes(true));
         }

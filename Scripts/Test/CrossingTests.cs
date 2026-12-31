@@ -395,7 +395,7 @@ public partial class Crossing
             for(int j=0;j<50;j++)Walk(.016f);
             if(screen!="play"||passage>0)throw new Exception("gate transfer");
             GD.Print("CAMP WALK TRAINING GATE PASS");
-            CheckTides();CheckReview();CheckBuilds();CheckArmory();CheckRewards();CheckStats();CheckFoundry();CheckGuide();CheckStrategy();CheckRefugeGrowth();
+            CheckTides();CheckReview();CheckBuilds();CheckArmory();CheckRewards();CheckStats();CheckFoundry();CheckGuide();CheckStrategy();CheckRefugeGrowth();CheckTrialDuel();
             if (victories == 0) throw new Exception("no route completed"); GD.Print("CROSSING PASS"); GetTree().Quit();
         }
         catch (Exception e) { GD.PrintErr(e); GetTree().Quit(1); }

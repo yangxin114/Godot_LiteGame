@@ -6,14 +6,14 @@ public partial class Crossing
 {
     int School(Cast c,bool awakened=false)=>Rank(c)<(awakened?Rules.AwakenRank:Rules.BranchRank)?0:
         (awakened?a.awakenings:a.branches).GetValueOrDefault(c.Id);
-    bool PendingArt(Cast c)=>c!=null&&((Rank(c)>=Rules.BranchRank&&School(c)==0)||(Proven&&Rank(c)>=Rules.AwakenRank&&School(c,true)==0));
+    bool PendingArt(Cast c)=>c!=null&&((Rank(c)>=Rules.BranchRank&&School(c)==0)||(Rank(c)>=Rules.AwakenRank&&School(c,true)==0));
     bool PendingArts=>PendingArt(Primary)||PendingArt(Secondary);
     void BindArt(Cast c,bool awakened,int choice){
-        if(awakened&&!Proven)return;
+
         if(Rank(c)<(awakened?Rules.AwakenRank:Rules.BranchRank)||choice is <1 or >2||School(c,awakened)==choice)return;
         if(School(c,awakened)!=0&&!Demo){
-            if(a.coin<Rules.RespecCost){feedback=L("旧币不足");return;}
-            a.coin-=Rules.RespecCost;
+            if(a.coin<ArtPrice){feedback=L("旧币不足");return;}
+            a.coin-=ArtPrice;if(LegacyReady("scribe",true))SpendLegacy();
         }
         (awakened?a.awakenings:a.branches)[c.Id]=choice;
         Changed(L(c.Data.SkillName)+" · "+ArtName(c,awakened,choice));
@@ -25,11 +25,19 @@ public partial class Crossing
     float StepTime(Cast c)=>c.Data.Effects[0].Duration+ShapeTime(c);
     void Awaken(Cast c){
         if(School(c,true)==1)Charge(Rules.AwakenCharge);
-        if(School(c,true)==2&&a.rolls<2)a.roll=Math.Max(0,a.roll-Rules.AwakenRoll);
+        if(School(c,true)==2&&c.Form=="projectile"&&a.rolls<2)a.roll=Math.Max(0,a.roll-Rules.AwakenRoll);
     }
     string ArtName(Cast c,bool awakened,int choice){
         if(awakened)return choice==1?Word("引潮 · 源质 +","Essence +")+Rules.AwakenCharge:
-            Word("回风 · 闪避 −","Dash −")+Rules.AwakenRoll+"s";
+            c.Form switch{
+                "arc"=>Word("孤鸣 · 单敌追加半伤","Solo · extra half hit"),
+                "rain"=>Word("收星 · 末轮聚焦双伤","Final · tight double hit"),
+                "area"=>Word("随刃 · 半秒后追斩","Follow · slash in 0.5s"),
+                "frost"=>Word("凝滞 · 定身杂兵","Freeze lesser foes"),
+                "heal"=>Word("余辉 · 治疗后回盾","Heal restores ward"),
+                "speed"=>Word("疾影 · 恢复一次闪避","Restore a dash"),
+                _=>Word("回风 · 闪避 −","Dash −")+Rules.AwakenRoll+"s"
+            };
         if(choice==2)return Word("澄心 · 灵耗 −","MP −")+Percent(Rules.FlowCost)+" CD −"+Percent(Rules.FlowCooldown);
         return c.Form switch{
             "projectile"=>Word("分焰 · 弹数 +","Bolts +")+Rules.ShapeShots,
@@ -43,11 +51,11 @@ public partial class Crossing
     }
     void ArtRow(Cast c,bool awake,int y,bool learned){
         int rank=awake?Rules.AwakenRank:Rules.BranchRank,current=School(c,awake);
-        bool unlocked=learned&&Rank(c)>=rank&&(!awake||Proven);
-        string price=current==0||Demo?Word("首选免费","Free"):Word("改选 ","Switch ")+Rules.RespecCost;
+        bool unlocked=learned&&Rank(c)>=rank;
+        string price=current==0||Demo?Word("首选免费","Free"):Word("改选 ","Switch ")+ArtPrice;
         string title="Lv."+rank+(awake?Word("  灵契 · 每次施法","  Pact · on cast"):Word("  术式","  Form"))+
             (unlocked?"    "+price:Word("    未解锁","    Locked"));
-        if(awake&&!Proven)title=Word("灵契 · 守过首潮或击败精英后开放","Pact · survive a wave or defeat an elite");
+
         T(title,258,y,10,unlocked?Gold:Grey);
         for(int i=1;i<=2;i++){
             int x=258+(i-1)*169,id=i;

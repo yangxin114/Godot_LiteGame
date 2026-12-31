@@ -29,11 +29,62 @@ public partial class Crossing
         return archer.p.DirectionTo(target+side);
     }
     // Telegraph and collision use the same world-space band. Keep it reachable on foot.
+    // Try waiting, then a timed eight-way input and a stop.
+    // Existing warnings are immutable. Only the new attack may move in time.
+    bool WalkableWarning(Zone proposal){
+        float speed=config.Actors[a.hero].Stats["speed"];
+        var min=new V(25,65);var max=new V(615,315);
+        foreach(float hold in new[]{0f,.25f,.5f,.75f,1f,1.25f,2f,4f})
+        for(int key=0;key<(hold==0?1:8);key++){
+            V dir=V.Right.Rotated(key*Mathf.Pi/4);
+            V Position(float time)=>(a.p+dir*speed*Math.Clamp(time-Rules.ReactionDelay,0,hold)).Clamp(min,max);
+            bool Avoid(Zone z){
+                V pos=Position(z.t);
+                return z.kind switch{
+                    2 or 3=>Math.Abs(pos.X-z.p.X)>=z.r+2,
+                    4 or 7=>pos.DistanceTo(z.p)>z.r+2,
+                    6=>Math.Abs(pos.Y-z.p.Y)<=z.r-2,
+                    _=>true
+                };
+            }
+            if(!Avoid(proposal)||a.zones.Any(z=>!Avoid(z)))continue;
+            bool clear=true;
+            foreach(var shot in a.shots){
+                if(shot.kind!=2)continue;
+                float end=Math.Min(proposal.t,shot.life);
+                for(float t=0;t<end;t+=.04f){
+                    float t1=Math.Min(t+.04f,end);
+                    V left=Position(t)-shot.p-shot.v*t,right=Position(t1)-shot.p-shot.v*t1;
+                    if(left.DistanceSquaredTo(right)<.00001f?left.Length()<14:Geometry2D.GetClosestPointToSegment(V.Zero,left,right).Length()<14){
+                        clear=false;break;
+                    }
+                }
+                if(!clear)break;
+            }
+            if(clear)return true;
+        }
+        return false;
+    }
+    bool ScheduleWarning(Zone z){
+        for(int attempt=0;attempt<9;attempt++){
+            if(WalkableWarning(z)){a.zones.Add(z);return true;}
+            z.t+=.16f;
+        }
+        return false;
+    }
+    void GateSequence(int lane,bool second){
+        bool placed=ScheduleWarning(new Zone{kind=2,p=new V(107+lane*213,180),t=1.3f,r=102});
+        if(placed&&second){
+            int side=Depth>=3&&a.bossTurn%8>=4?2:1;
+            ScheduleWarning(new Zone{kind=2,p=new V(107+((lane+side)%3)*213,180),t=2.5f,r=102});
+        }
+    }
     void StartCross(Mob boss){
         float lane=a.p.Y<185?229:139;
-        a.zones.Add(new Zone{kind=6,p=new V(320,lane),r=Rules.CrossSafeHalf,t=Rules.CrossWarning,power=Rules.CrossDamage});
-        boss.cd=(Rules.CrossWarning+.85f)*Threat.Rate;
-        a.rupture=(Rules.CrossWarning+2.35f)*Threat.Rate;
+        float warning=Math.Max(Rules.CrossWarning,Rules.ReactionDelay+Math.Max(0,Math.Abs(a.p.Y-lane)-Rules.CrossSafeHalf+3)/config.Actors[a.hero].Stats["speed"]);
+        a.zones.Add(new Zone{kind=6,p=new V(320,lane),r=Rules.CrossSafeHalf,t=warning,power=Rules.CrossDamage});
+        boss.cd=(warning+.85f)*Threat.Rate;
+        a.rupture=(warning+2.35f)*Threat.Rate;
         SignalAttack(boss.p,.55f);
         Say(Word("百骸 · 截江，移入青色安全带","Crosscut · move into the jade lane"));
     }

@@ -20,7 +20,7 @@ public partial class Crossing
         T(head,48,85,Fit(head,13,255),Gold);
         string prev=Word("将移除   ","Remove   ")+old;
         T(prev,310,85,Fit(prev,11,280),Paper);
-        string[] labels={Word("全部","All"),Word("攻伐","Attack"),Word("守御","Guard"),Word("术法","Skills"),Word("身法","Move"),Word("五行","Wu Xing")};
+        string[] labels={Word("全部","All"),Word("攻伐","Attack"),Word("守御","Guard"),Word("术法","Skills"),Word("身法","Move")};
         for(int i=0;i<labels.Length;i++){
             int group=i,x=48+i*71;
             int count=pool.Count(mod=>group==0||ModCategory(mod)==group);
@@ -60,6 +60,6 @@ public partial class Crossing
         Btn(ButtonKind.Return,Word("取消","Cancel"),46,296,95,()=>ShowRecipes(false));
         string note=feedback!=""?feedback:Word("保留其他词缀与刻印","Other mods and seal stay");
         T(note,152,313,Fit(note,10,247),Grey);
-        Btn(ButtonKind.Craft,Word("确认换纹 ","Etch ")+Rules.EtchCost,407,295,183,()=>{if(ready)Rework(false);},ready&&a.coin>=Rules.EtchCost);
+        Btn(ButtonKind.Craft,Word("确认换纹 ","Etch ")+EtchPrice,407,295,183,()=>{if(ready)Rework(false);},ready&&a.coin>=EtchPrice);
     }
 }

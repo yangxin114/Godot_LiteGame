@@ -30,7 +30,7 @@ public partial class Crossing
             case Intent.Dodge:
                 if(a.rolls<=0 || a.dashTime>0){Denied(Word("闪避恢复中","Recovering dash"));return;}
                 if(a.rolls==2)a.roll=DodgeTime;
-                a.ignited=false;if(Wears(1))a.zones.Add(new(){kind=1,p=a.p,r=Rules.EmberRadius,t=Rules.EmberSeconds});
+                a.ignited=false;if(Wears(1))a.zones.Add(new(){kind=1,fresh=true,p=a.p,r=Rules.EmberRadius,t=Rules.EmberSeconds});
                 a.rolls--;a.dashTime=.18f;a.perfect=false;
                 a.dash=Movement().Normalized();
                 if(a.dash==Vector2.Zero){if(!testing)AimNow();a.dash=a.aim;}

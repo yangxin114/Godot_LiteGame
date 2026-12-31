@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Linq;
 
 public partial class Crossing
 {
@@ -32,6 +33,11 @@ public partial class Crossing
             _=>Word("双闸 · 百骸召唤射手","Twin gates · ranged summons")
         };
         T(rule,373,167,Fit(rule,10,250),Jade,true);
+        string id=profile.active?.legacy??profile.legacy;
+        var study=Rules.Legacy.FirstOrDefault(x=>x.Id==id);
+        int gaze=profile.active?.gaze??profile.selectedGaze;
+        string prep=Style(profile.active?.weapon??weapon)+" · "+(study==null?Word("无传承","No legacy"):LegacyLabel(study))+" · "+GazeName(gaze)+(gaze>=0?" "+(profile.active?.gazeRank??BoundRank(gaze)):"");
+
         bool locked=!resume && i>HighestTide;
         void Start(){if(!locked)ThroughGate();}
         Btn(locked&&!resume?ButtonKind.Locked:ButtonKind.Primary,(resume?L("继续"):locked?Word("锁定","Locked"):Word("出发","Depart"))+"  "+TideName(i),288,196,168,Start);
@@ -39,8 +45,8 @@ public partial class Crossing
             void Cycle(int step){chosenTide=(i+Tides.Length+step)%Tides.Length;Sound(6);}
             Btn(ButtonKind.Page,"◀",245,196,39,()=>Cycle(-1));Btn(ButtonKind.Page,"▶",460,196,39,()=>Cycle(1));
         }
-        string hint=locked?Word("通关解锁 · ","Clear ")+TideName(i-1):L(config.Weapons[profile.active?.weapon??weapon].Name);
-        T(hint,373,185,10,locked?Gold:Grey,true);
+        string hint=locked?Word("通关解锁 · ","Clear ")+TideName(i-1):prep;
+        T(hint,373,185,Fit(hint,10,265),locked?Gold:Grey,true);
         Btn(ButtonKind.Return,L("离开"),248,235,248,()=>talk=-1);
     }
     void Victory(){

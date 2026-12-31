@@ -67,6 +67,7 @@ public sealed class CrossingCatalog
 
     public sealed class Weapon : Entry
     {
+        public float Technique {get;init;}
         public string Mode {get;init;}
         public string English {get;init;}
         public int Glyph {get;init;}
@@ -127,6 +128,7 @@ public sealed class CrossingCatalog
     public Resonance[] Links {get;}=Indexed<Resonance>("resonances",3);
     public sealed class GearRoll
     {
+        public bool Challenge {get;set;}
         public int Weapon {get;set;}=-1;
         public int Forge {get;set;}
         public string Temper {get;set;}="";
@@ -157,11 +159,12 @@ public sealed class CrossingCatalog
     public Dictionary<string,Affix> AffixById { get; }
     public Quality QualityOf(GearRoll roll) => Qualities.FirstOrDefault(q=>q.Id==roll?.Quality);
     // skilled=false is for sources that are not operation rewards; those exclude stats that solve elites.
-    public GearRoll RollGear(int seed,Item item,bool skilled=true)
+    public GearRoll RollGear(int seed,Item item,bool skilled=true,int floor=0)
     {
         var random = new Core.RandomService(); random.Seed(seed);
         int ticket=random.RangeInt(0,Qualities.Sum(q=>q.Weight));
         var quality=Qualities.First(q=>(ticket-=q.Weight)<0);
+        if(Array.IndexOf(Qualities,quality)<floor)quality=Qualities[Math.Min(floor,Qualities.Length-1)];
         var pool=Affixes.Where(x=>(x.Slots==null || x.Slots.Length==0 || x.Slots.Contains(item.Slot)) && (skilled || x.Stat is not ("metal_edge" or "wood_edge" or "breach" or "elite" or "execute"))).ToArray();
         for(int i=pool.Length-1;i>0;i--){int j=random.RangeInt(0,i+1);(pool[i],pool[j])=(pool[j],pool[i]);}
         // Preserve one broad-purpose mod and at most one elemental roll per drop.
@@ -171,7 +174,7 @@ public sealed class CrossingCatalog
         if(pool.Length>1&&Element(pool[0]))(pool[0],pool[1])=(pool[1],pool[0]);
         int count=Math.Min(quality.Affixes,pool.Length);
         return new GearRoll {
-            Item=item.Index, Quality=quality.Id, Affixes=pool.Take(count).Select(x=>x.Id).ToArray(),
+            Challenge=skilled, Item=item.Index, Quality=quality.Id, Affixes=pool.Take(count).Select(x=>x.Id).ToArray(),
             Values=pool.Take(count).Select(x=>x.Min+(x.Max-x.Min)*random.Range(quality.Lo,quality.Hi)).ToArray()
         };
     }

@@ -10,7 +10,8 @@ public partial class Crossing
     CrossingBalance Rules=>config.Balance;
     readonly Dictionary<string,int> draft=new();
     int statPage,pathPage;
-    int TrainingPoints=>Math.Max(0,(Demo?Rules.Paths.Length*Rules.PathCap:(a.level-1)*Rules.PointsPerLevel)-a.paths.Values.Sum());
+    int PathBudget=>(a.stagedPaths?Rules.PathLevels.Count(level=>level<=a.level):a.level-1)*Rules.PointsPerLevel;
+    int TrainingPoints=>Math.Max(0,(Demo?Rules.Paths.Length*Rules.PathCap:PathBudget)-a.paths.Values.Sum());
     float Cultivation(string key,bool preview=false){
         float total=0;
         foreach(var p in Rules.Paths){
@@ -42,39 +43,56 @@ public partial class Crossing
             Danger.Crosscut or Danger.Rupture or Danger.Echo or Danger.Gate or Danger.Blast=>Stat("rift",preview),
             _=>armor/(Rules.ArmorScale+armor)
         };
-        string ward=source switch{
-            Danger.Gate or Danger.Bone=>"metal_ward", Danger.Crosscut=>"water_ward",
-            Danger.Arrow or Danger.Blast=>"fire_ward", Danger.Rupture or Danger.Echo or Danger.Rush=>"earth_ward",
-            _=>"wood_ward"
-        };
+        string ward=GuardKey(source);
         float remaining=(1-reduction)*(1-Stat(ward,preview));
+        if((Wears(4)&&a.parryUntil>a.time)||(Wears(7)&&ward=="fire_ward")||
+            (Wears(8)&&a.standing>=.6f&&ward=="earth_ward"))remaining*=1-Rules.SealGuard;
         if(a.hurt<1)remaining*=EquippedValue("rapid_guard",1);
         if(a.hurt>=5)remaining*=EquippedValue("first_guard",1);
         if(a.shield&&a.hurt>6)remaining*=.75f;
         return Math.Clamp(1-remaining,0,Rules.ReductionCap);
     }
+    static string GuardKey(Danger source)=>source switch{
+            Danger.Gate or Danger.Bone=>"metal_ward", Danger.Crosscut=>"water_ward",
+            Danger.Arrow or Danger.Blast=>"fire_ward", Danger.Rupture or Danger.Echo or Danger.Rush=>"earth_ward",
+            _=>"wood_ward"
+        };
     float TargetFactor(Mob m){
         float f=1;
         if(a.gaze==0&&m.hp<m.max*.5f)f+=GazePower(0,a.gazeRank)/100f;
-        if(m.k is 6 or 7)f+=Stat("metal_edge");
+        if(m.k is 6 or 7)f+=Stat("metal_edge")*(m.fracture>a.time?2:1);
         if(m.hp<m.max*.5f)f+=Stat("wood_edge");
         if(m.slow>0||m.stagger>0)f+=Stat("water_edge");
-        if(m.k is 2 or 5)f+=Stat("fire_edge");
+
         if(m.wind>0||m.rush>0)f+=Stat("earth_edge");
         if(m.k is 6 or 7 || a.lantern!=0&&a.lantern==m.id)f+=Stat("elite");
         if(m.hp<=m.max*Rules.ExecuteAt)f+=Stat("execute");
         if(m.stagger>0)f*=1+Rules.StaggerBonus;
+        if(m.k==7&&a.boss&&m.stagger<=0&&m.fracture<=a.time)f*=1-Rules.BoneGuard*(1-Stat("breach"));
+        if(m.k==7&&m.wind>0&&a.guardPhase==0)f*=1-Rules.FirstGuard*(1-Stat("breach"));
+        if(m.k==7&&a.guardPhase>0&&m.fracture>a.time)f*=1+Rules.FractureBonus*Stat("breach");
         if(m.k==6&&m.wind>0)f*=1-Rules.HeavyReduction*(1-Stat("breach"));
-        return f;
+        return via=="fire"?f*TrailPower:f;
     }
+    float TrailPower=>1+Stat("fire_edge");
     float DodgeTime=>Rules.RollTime*(1+GazeRate(2))*(1-Stat("dash_cd"));
+    void TideRefund(){
+        if(Wears(6)&&a.rolls<2)a.roll=Math.Max(0,a.roll-Rules.TideDash);
+    }
     void Sustain(float dt){
-        if((a.drainWindow-=dt)<=0){a.drained=0;a.drainWindow=1;}
+        if(a.rootAt>0&&a.time>=a.rootAt){
+            a.rootAt=0;
+            if(Wears(5)&&a.hp>0&&a.hp<a.max){
+                Heal(Rules.RootHeal);Flash(a.p,16,Jade,SealName(5));
+            }
+        }
+        // Refill continuously so two hits across a clock boundary cannot collect two full allowances.
+        a.drained=Math.Max(0,a.drained-dt*Rules.DrainLimit);
         float cap=Stat("barrier");
         a.barrierHp=Math.Min(cap,a.barrierHp+(a.hurt>=Rules.BarrierDelay?dt*Rules.BarrierRate:0));
     }
     void Drain(float dealt){
-        if(training||a.hp<=0||a.hp>=a.max)return;
+        if(training&&!a.boss||a.hp<=0||a.hp>=a.max||dealt<=0||!float.IsFinite(dealt))return;
         float heal=Math.Min(a.max-a.hp,Math.Min(dealt*Stat("siphon"),Rules.DrainLimit-a.drained));
         if(heal<=0)return;
         Heal(heal);a.drained+=heal;
@@ -85,7 +103,10 @@ public partial class Crossing
             if(!Rules.Paths.Any(p=>p.Id==id))a.paths.Remove(id);
             else a.paths[id]=Math.Clamp(a.paths[id],0,Rules.PathCap);
         }
-        if(a.paths.Values.Sum()>(a.level-1)*Rules.PointsPerLevel)a.paths.Clear();
+        if(a.paths.Values.Sum()>PathBudget){
+            int left=PathBudget;
+            foreach(var id in a.paths.Keys.ToArray()){a.paths[id]=Math.Min(left,a.paths[id]);left-=a.paths[id];}
+        }
         foreach(var id in a.ranks.Keys.ToArray()){
             int rank=a.ranks[id];
             if(rank>Rules.SkillMax)a.spent=Math.Max(0,a.spent-(rank-Rules.SkillMax));
@@ -160,7 +181,7 @@ public partial class Crossing
             hoveredStats=null;
         }else{
             T(note,276,256,Fit(note,10,325),Jade);
-            string defense=Word("当前减伤    近战 ","Reduction    melee ")+Percent(IncomingGuard(Danger.Strike,true))+Word("   飞射 ","   shots ")+Percent(IncomingGuard(Danger.Arrow,true))+Word("   隙潮 ","   rift ")+Percent(IncomingGuard(Danger.Gate,true));
+            string defense=Word("当前减伤    近战 ","Reduction    melee ")+Percent(IncomingGuard(Danger.Strike,true))+Word("   箭矢 ","   arrows ")+Percent(IncomingGuard(Danger.Arrow,true))+Word("   落闸 ","   gate ")+Percent(IncomingGuard(Danger.Gate,true));
             T(defense,276,272,Fit(defense,10,325),Gold);
             string shield=Word("灯盾 ","Shield ")+$"{a.barrierHp:0.#}/{Stat("barrier",true):0.#}  "+Word("无伤 ","Safe ")+Rules.BarrierDelay+"s  +"+Rules.BarrierRate+"/s";
             T(shield,276,289,10,Paper);

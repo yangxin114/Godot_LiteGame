@@ -34,7 +34,7 @@ public partial class Crossing
         if(roll==null){
             var pool=config.Items.Where(item=>(!item.NeedsForge||profile.forge)&&
                 (string.IsNullOrEmpty(item.Requires)||Has(config.PerkById[item.Requires].Index))).ToArray();
-            roll=config.RollGear(seed,pool[(int)((uint)seed%pool.Length)],skilled:Proven);
+            roll=config.RollGear(seed,pool[(int)((uint)seed%pool.Length)],skilled:false);
         }
         V at=map.NearestFree(origin+V.Right.Rotated(seed%31*.2f)*17,6);
         a.drops.Add(new Prize{p=at,gear=roll,icon=15});

@@ -132,9 +132,19 @@
         "speed",
         "crit",
         "crit_power",
-        "breach",
+        "breach"
+      ]
+    },
+    {
+      "Name": "对敌",
+      "English": "Targets",
+      "Keys": [
         "elite",
-        "execute"
+        "execute",
+        "metal_edge",
+        "wood_edge",
+        "water_edge",
+        "earth_edge"
       ]
     },
     {
@@ -146,7 +156,8 @@
         "mana_cost",
         "mana_regen",
         "area",
-        "charge_gain"
+        "charge_gain",
+        "fire_edge"
       ]
     },
     {
@@ -162,27 +173,8 @@
       ]
     },
     {
-      "Name": "身法",
-      "English": "Agility",
-      "Keys": [
-        "move",
-        "dash_cd"
-      ]
-    },
-    {
-      "Name": "五行攻",
-      "English": "Edge",
-      "Keys": [
-        "metal_edge",
-        "wood_edge",
-        "water_edge",
-        "fire_edge",
-        "earth_edge"
-      ]
-    },
-    {
-      "Name": "五行抗",
-      "English": "Resist",
+      "Name": "招式减伤",
+      "English": "Guards",
       "Keys": [
         "metal_ward",
         "wood_ward",
@@ -190,13 +182,118 @@
         "fire_ward",
         "earth_ward"
       ]
+    },
+    {
+      "Name": "身法",
+      "English": "Agility",
+      "Keys": [
+        "move",
+        "dash_cd"
+      ]
     }
   ],
   "BossFinalAt": 0.27,
   "BossLastTempo": 2.35,
-  "CrossWarning": 1.55,
+  "CrossWarning": 1.85,
+  "ReactionDelay": 0.35,
+  "Trials": [
+    {
+      "Name": "火线踏焰",
+      "Label": "Ember",
+      "Weapon": "blade",
+      "Talent": "burn",
+      "Main": "FireBallSkill",
+      "Auto": "FireFan",
+      "Focus": 1,
+      "Hero": 0,
+      "MainMax": true,
+      "Path1": "flame",
+      "Path2": "step"
+    },
+    {
+      "Name": "回雷穿阵",
+      "Label": "Return",
+      "Weapon": "rifle",
+      "Talent": "recall",
+      "Main": "FireBallSkill",
+      "Auto": "ChainBolt",
+      "Focus": 1,
+      "Hero": 1,
+      "MainMax": true,
+      "Path1": "sight",
+      "Path2": "vow"
+    },
+    {
+      "Name": "返刃守灯",
+      "Label": "Riposte",
+      "Weapon": "hammer",
+      "Talent": "vigor",
+      "Main": "FrostNova",
+      "Auto": "WhirlSlash",
+      "Focus": 0,
+      "Hero": 0,
+      "MainMax": false,
+      "Path1": "iron",
+      "Path2": "vow"
+    },
+    {
+      "Name": "枪尖碎骨",
+      "Label": "Fracture",
+      "Weapon": "pike",
+      "Talent": "haste",
+      "Main": "FrostNova",
+      "Auto": "SwiftStep",
+      "Focus": 2,
+      "Hero": 1,
+      "MainMax": true,
+      "Path1": "step",
+      "Path2": "edge"
+    },
+    {
+      "Name": "引潮落星",
+      "Label": "Starfall",
+      "Weapon": "scatter",
+      "Talent": "breath",
+      "Main": "StarRain",
+      "Auto": "FrostNova",
+      "Focus": 0,
+      "Hero": 0,
+      "MainMax": true,
+      "Path1": "flame",
+      "Path2": "vow"
+    },
+    {
+      "Name": "生纹续战",
+      "Label": "Bloom",
+      "Weapon": "bow",
+      "Talent": "burn",
+      "Main": "FireBallSkill",
+      "Auto": "VitalSurge",
+      "Focus": 3,
+      "Hero": 1,
+      "MainMax": false,
+      "Path1": "edge",
+      "Path2": "vow"
+    }
+  ],
+  "RepeatBlast": 0.4,
+  "StudyCap": 5,
+  "PathLevels": [
+    3,
+    5,
+    7
+  ],
+  "ReactionWindow": 0.65,
+  "BloomGain": 0.75,
+  "HuntWindow": 10,
+  "RelayRetry": 3,
+  "SealGuard": 0.18,
+  "RootHeal": 5,
+  "TideDash": 0.8,
   "CrossDamage": 26,
   "CrossSafeHalf": 44,
+  "CounterWard": 6,
+  "BoneGuard": 0.24,
   "BossPressure": 1.12,
   "WaveHeal": 4,
   "GateHeal": 6,
@@ -242,8 +339,8 @@
       "Base": 0,
       "Cap": 0.9,
       "Flat": false,
-      "Hint": "主动技能伤害",
-      "Info": "Active skill damage"
+      "Hint": "提高伤害术法基础威力，不增强治疗或火带",
+      "Info": "Damaging spells only, excludes healing and trails"
     },
     {
       "Id": "crit",
@@ -272,8 +369,8 @@
       "Base": 0,
       "Cap": 0.8,
       "Flat": false,
-      "Hint": "忽略铁甲蓄力减伤的比例",
-      "Info": "Bypass part of armored charge defense"
+      "Hint": "穿透尸将蓄力与百骸骨甲，后段裂纹再增伤",
+      "Info": "Pierce windup and bone armor. Boost late fracture hits"
     },
     {
       "Id": "execute",
@@ -332,8 +429,8 @@
       "Base": 0,
       "Cap": 0.42,
       "Flat": false,
-      "Hint": "抵御裂地、落闸和自爆",
-      "Info": "Rupture, gate and explosion"
+      "Hint": "抵御落闸、截江、裂地、骨鸣与自爆",
+      "Info": "Gate, crosscut, rupture, echo and blast"
     },
     {
       "Id": "barrier",
@@ -432,8 +529,8 @@
       "Base": 0,
       "Cap": 0.8,
       "Flat": false,
-      "Hint": "增强生机涌动",
-      "Info": "Vital Surge"
+      "Hint": "强化治疗术及其回盾，不影响汲生和补给",
+      "Info": "Healing spell and its ward only, not drain or supplies"
     },
     {
       "Id": "damage",
@@ -442,63 +539,63 @@
       "Base": 0,
       "Cap": 0.8,
       "Flat": false,
-      "Hint": "与等级倍率相乘",
-      "Info": "Multiplies level scaling"
+      "Hint": "与等级倍率相乘，固定机关伤害除外",
+      "Info": "Multiplies level scaling. Excludes fixed hazards"
     },
     {
       "Id": "metal_edge",
-      "Name": "金锋",
-      "English": "Metal Edge",
+      "Name": "裂甲增伤",
+      "English": "Sunder",
       "Base": 0,
       "Cap": 0.32,
       "Flat": false,
-      "Hint": "对重甲与首领增伤",
-      "Info": "Bonus vs Armor and bosses"
+      "Hint": "对重甲与首领增伤，打断后 3 秒效果翻倍",
+      "Info": "Bonus vs armor and bosses, doubled for 3s on interrupt"
     },
     {
       "Id": "wood_edge",
-      "Name": "木锋",
-      "English": "Wood Edge",
+      "Name": "追伤回灵",
+      "English": "Pursuit",
       "Base": 0,
       "Cap": 0.32,
       "Flat": false,
-      "Hint": "对生命低于一半的敌人增伤",
-      "Info": "Bonus vs Enemies below half HP"
+      "Hint": "半血下增伤，连续命中三次回灵 4",
+      "Info": "Bonus below half HP. Three spaced hits restore 4 MP"
     },
     {
       "Id": "water_edge",
-      "Name": "水锋",
-      "English": "Water Edge",
+      "Name": "控场增伤",
+      "English": "Control",
       "Base": 0,
       "Cap": 0.32,
       "Flat": false,
-      "Hint": "对减速或破势中的敌人增伤",
-      "Info": "Bonus vs Slowed or staggered"
+      "Hint": "对迟缓或破势增伤，两者重合延长破势",
+      "Info": "Bonus vs slow or stagger. Combining them extends stagger"
     },
     {
       "Id": "fire_edge",
-      "Name": "火锋",
-      "English": "Fire Edge",
+      "Name": "火带增伤",
+      "English": "Fire trail",
       "Base": 0,
       "Cap": 0.32,
       "Flat": false,
-      "Hint": "对炮灰与自爆者增伤",
-      "Info": "Bonus vs Fodder and bombers"
+      "Hint": "强化火带持续伤害与踏焰引爆",
+      "Info": "Strengthens fire trails and detonations"
     },
     {
       "Id": "earth_edge",
-      "Name": "土锋",
-      "English": "Earth Edge",
+      "Name": "截击增伤",
+      "English": "Intercept",
       "Base": 0,
       "Cap": 0.32,
       "Flat": false,
-      "Hint": "对蓄力或冲锋中的敌人增伤",
-      "Info": "Bonus vs Winding up or rushing"
+      "Hint": "对蓄力或冲锋增伤，打断时延长破势",
+      "Info": "Bonus vs windup and rush. Interrupts extend stagger"
     },
     {
       "Id": "metal_ward",
-      "Name": "金御",
-      "English": "Metal Resist",
+      "Name": "闸骨减伤",
+      "English": "Gate & bone",
       "Base": 0,
       "Cap": 0.32,
       "Flat": false,
@@ -507,8 +604,8 @@
     },
     {
       "Id": "wood_ward",
-      "Name": "木御",
-      "English": "Wood Resist",
+      "Name": "近战减伤",
+      "English": "Melee",
       "Base": 0,
       "Cap": 0.32,
       "Flat": false,
@@ -517,8 +614,8 @@
     },
     {
       "Id": "water_ward",
-      "Name": "水御",
-      "English": "Water Resist",
+      "Name": "截江减伤",
+      "English": "Crosscut",
       "Base": 0,
       "Cap": 0.32,
       "Flat": false,
@@ -527,8 +624,8 @@
     },
     {
       "Id": "fire_ward",
-      "Name": "火御",
-      "English": "Fire Resist",
+      "Name": "箭爆减伤",
+      "English": "Arrow & blast",
       "Base": 0,
       "Cap": 0.32,
       "Flat": false,
@@ -537,13 +634,13 @@
     },
     {
       "Id": "earth_ward",
-      "Name": "土御",
-      "English": "Earth Resist",
+      "Name": "冲震减伤",
+      "English": "Rush & quake",
       "Base": 0,
       "Cap": 0.32,
       "Flat": false,
-      "Hint": "减免裂地与冲锋伤害",
-      "Info": "Resist Ruptures and rushes"
+      "Hint": "抵御冲锋、裂地与骨鸣",
+      "Info": "Rush, rupture and echo"
     }
   ],
   "Paths": [
@@ -639,5 +736,102 @@
       "Power": 4,
       "Cost": 8
     }
-  ]
+  ],
+  "SeedInterval": 0.35,
+  "SeedMana": 4,
+  "MarkSeconds": 3,
+  "ThawDelay": 3,
+  "StrikeDelay": 0.5,
+  "StrikeMana": 2,
+  "StrikeCharge": 2,
+  "CriticalCharge": 3,
+  "FirstGuard": 0.25,
+  "FractureBonus": 0.25,
+  "Combos": [
+    {
+      "Weapon": "blade",
+      "Name": "焰轮",
+      "English": "Ember wheel",
+      "First": "FireBallSkill",
+      "Second": "FireFan",
+      "StatA": "fire_edge",
+      "StatB": "area",
+      "Window": 4,
+      "Cooldown": 1.8,
+      "Radius": 42,
+      "Value": 2,
+      "Power": 0
+    },
+    {
+      "Weapon": "rifle",
+      "Name": "回雷",
+      "English": "Relay",
+      "First": "ChainBolt",
+      "Second": "StarRain",
+      "StatA": "crit",
+      "StatB": "skill_power",
+      "Window": 4,
+      "Cooldown": 2,
+      "Radius": 95,
+      "Value": 3,
+      "Power": 14
+    },
+    {
+      "Weapon": "pike",
+      "Name": "寒锋",
+      "English": "Frost tip",
+      "First": "FrostNova",
+      "Second": "SwiftStep",
+      "StatA": "water_edge",
+      "StatB": "move",
+      "Window": 4,
+      "Cooldown": 1.8,
+      "Radius": 54,
+      "Value": 1.5,
+      "Power": 15
+    },
+    {
+      "Weapon": "scatter",
+      "Name": "坠星",
+      "English": "Aftershock",
+      "First": "StarRain",
+      "Second": "FireFan",
+      "StatA": "area",
+      "StatB": "crit_power",
+      "Window": 4,
+      "Cooldown": 2,
+      "Radius": 56,
+      "Value": 0.45,
+      "Power": 22
+    },
+    {
+      "Weapon": "hammer",
+      "Name": "镇岳",
+      "English": "Bulwark",
+      "First": "WhirlSlash",
+      "Second": "FrostNova",
+      "StatA": "barrier",
+      "StatB": "armor",
+      "Window": 5,
+      "Cooldown": 2.5,
+      "Radius": 65,
+      "Value": 4,
+      "Power": 16
+    },
+    {
+      "Weapon": "bow",
+      "Name": "回春",
+      "English": "Renewal",
+      "First": "VitalSurge",
+      "Second": "SwiftStep",
+      "StatA": "heal",
+      "StatB": "siphon",
+      "Window": 5,
+      "Cooldown": 3,
+      "Radius": 0,
+      "Value": 3,
+      "Power": 12
+    }
+  ],
+  "ComboCost": 6
 }
