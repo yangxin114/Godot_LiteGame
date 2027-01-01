@@ -46,11 +46,11 @@ public partial class Crossing
         if(profile.selectedGaze==id)profile.desiredRank=a.gazeRank;
     }
     void BindGaze(int id){
-        if(a.pending!="8"||a.done[8]||Demo||profile.active!=a||id is <0 or >2)return;
+        if(a.pending!=Site("mirror").ToString()||a.done[Site("mirror")]||Demo||profile.active!=a||id is <0 or >2)return;
         if(profile.gazes[id]==0)profile.gazes[id]=1;
         else if(profile.gazes[id]<Rules.GazeCap)a.vow=id;
         if(profile.selectedGaze!=id)profile.desiredRank=0;
-        profile.selectedGaze=id;SetRunGaze(id);a.done[8]=true;a.pending="";
+        profile.selectedGaze=id;SetRunGaze(id);a.done[Site("mirror")]=true;a.pending="";
         CheckMilestones();Sound(6);Save();Say(a.vow>=0?VowTask(id):GazeName(id)+" "+a.gazeRank);
     }
     void ChooseGaze(int id){

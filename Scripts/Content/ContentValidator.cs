@@ -12,6 +12,8 @@ namespace Content
         public HashSet<string> Skills { get; init; } = new();
         /// <summary>已注册的武器 Id。</summary>
         public HashSet<string> Weapons { get; init; } = new();
+        /// <summary>来源类型到其效果执行器支持的效果。登记了的来源只能使用这些效果；未登记的来源只按格式校验。</summary>
+        public Dictionary<string, HashSet<string>> Executors { get; init; } = new();
     }
 
     /// <summary>
@@ -72,7 +74,7 @@ namespace Content
                     foreach (var c in trigger.Where ?? new())
                         if (c == null || !RuleSchema.Checks.Contains(c.Check)) Fail($"trigger {trigger.Id}: unknown check {c?.Check}");
                     // 5. 引用的 Id 与标签存在
-                    CheckReferences(trigger, stats, tags, refs, zoneTags, marks, Fail);
+                    CheckReferences(rule.Source.Type, trigger, stats, tags, refs, zoneTags, marks, Fail);
                     // 7. 计数必须带窗口
                     if (trigger.Count != null)
                     {
@@ -134,7 +136,7 @@ namespace Content
             if (value > def.Cap + 1e-6f) fail($"modifier on {m.Stat} reaches {value:0.##} above cap {def.Cap:0.##}");
         }
 
-        static void CheckReferences(TriggerDef trigger, StatCatalog stats, TagCatalog tags, ContentRefs refs, HashSet<string> zoneTags, HashSet<string> marks, Action<string> fail)
+        static void CheckReferences(string source, TriggerDef trigger, StatCatalog stats, TagCatalog tags, ContentRefs refs, HashSet<string> zoneTags, HashSet<string> marks, Action<string> fail)
         {
             void Need(bool ok, string what) { if (!ok) fail($"trigger {trigger.Id}: unknown {what}"); }
             foreach (var c in trigger.Where ?? new())
@@ -159,6 +161,7 @@ namespace Content
             foreach (var e in trigger.Do ?? new())
             {
                 if (e == null || !RuleSchema.Effects.Contains(e.Effect)) { fail($"trigger {trigger.Id}: unknown effect {e?.Effect}"); continue; }
+                if (refs.Executors.TryGetValue(source, out var supported) && !supported.Contains(e.Effect)) { fail($"trigger {trigger.Id}: {source} rules have no executor for effect {e.Effect}"); continue; }
                 if (e.Effect == "buff") { Need(tags.IsEvent(e.ConsumeOn) || e.ConsumeOn == null, $"ConsumeOn {e.ConsumeOn}"); Need(e.Stat != null && stats.Contains(e.Stat) && e.Op != null, $"buff stat {e.Stat} or Op"); }
                 if (e.Effect is "damage_area" or "damage_target") Need(e.Element == null || tags.HasType(e.Element), $"Element {e.Element}");
                 if (e.Effect is "status" or "consume_status") Need(tags.Has("status", e.Status ?? e.Tag), $"status {e.Status ?? e.Tag}");

@@ -50,7 +50,7 @@ public partial class Crossing
         Expect("other",new EventContext{Event="on_kill"});
         Expect("",HitCtx());Expect("",HitCtx());Expect("cnt",HitCtx());
         // 真实文件：两名角色各引用一条天赋规则
-        var real=ContentLoader.ValidateRules(stats,tags,refs);
+        var real=ContentLoader.ValidateRules(stats,tags,RuleRefs());
         if(config.Actors[0].Talent!="talent_scavenger"||config.Actors[1].Talent!="talent_hunter"
            ||config.Actors.Take(2).Any(x=>!real.Any(r=>r.Id==x.Talent&&r.Source.Type=="talent")))
             throw new Exception("talent files");

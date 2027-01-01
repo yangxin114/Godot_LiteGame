@@ -62,11 +62,11 @@ class Mob : ActorState
     [JsonIgnore] public V facing,beforeMove;
     public List<Venom> venom; public float bleedTime,bleedTick,bleedPower; public string bleedSource;
     public float cinder,shockAt,collapseAt; public float bloomUntil; public bool rehearsal; public float expires; public int lastBlast; public int lastVolley,volleyHits; public int sprouts; public float nextSeed,fracture,thaw; public float burnCd; public float volley; public V fan; public float stagger; public float rush; public bool contacted; public float follow; public V kick;
-    public V dir; public int k, id; public float hp, max, cd, wind, flash, slow; public bool guard;
+    public V dir; public int k, id; public string kindId; public float hp, max, cd, wind, flash, slow; public bool guard;
 }
 class Shot
 {
-    public bool coated,detonate; public Element element; public bool automatic; public int volleyId; public string weaponId; public float technique; public HashSet<int> struck = new(); public V p, v; public int kind; public float life, dmg, radius=54; public float slow; public bool back, breaker,bone;
+    public bool coated,detonate; public Element element; public bool automatic; public int volleyId; public int castId; public string weaponId; public float technique; public HashSet<int> struck = new(); public V p, v; public int kind; public float life, dmg, radius=54; public float slow; public bool back, breaker,bone;
 }
 class Zone { public Element element; public bool poisonBlade; public bool comboBlast,fresh,followHero,automatic,relayGate; public float power; public V p; public float t, r; public int kind; }
 record Fx(V p, V end, float radius, C color, double until, string text, float duration=.23f);
@@ -99,6 +99,8 @@ class Run : ActorState
     public int rolls = 2, killCharge; public float chargeWindow;
     // Talent marks stay in memory only: counters restart with every run.
     [JsonIgnore] public Dictionary<string,float> marks=new();
+    // Stable content ids for the indices above, written at save time and preferred when loading.
+    public string heroId,weaponId,starterId,stockId,huntItemId; public string[] gearIds,cardIds;
     public Run() { p = new(760,930); }
     public V dash, aim = V.Right;
     public V[] loc;
@@ -112,6 +114,9 @@ class Run : ActorState
 }
 class Profile
 {
+    // Format 0 (missing) stores indices only; from 1 on every index is accompanied by its content id.
+    public int Format; public string Content="";
+    [JsonIgnore] public bool droppedRun;
     public int selectedGaze=-1;
     public int desiredRank; public int[] gazes=new int[3];
     public HashSet<string> honors=new();

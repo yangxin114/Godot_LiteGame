@@ -29,8 +29,35 @@ namespace Customization
             "res://Data/Skills/StarRain.tres"
         };
 
+        /// <summary>登记一个已在内存中的技能数据（合成目录与测试用）。规则与 Register(string) 相同。</summary>
+        public static SkillData Register(SkillData data)
+        {
+            if (data == null || string.IsNullOrEmpty(data.SkillId))
+                throw new InvalidOperationException("SkillRegistry: invalid skill data");
+            if (_paths.TryGetValue(data.SkillId, out var known) && known != InMemory)
+                throw new InvalidOperationException($"SkillRegistry: duplicate skill id {data.SkillId} in {known}");
+            _paths[data.SkillId] = InMemory; _cache[data.SkillId] = data;
+            return data;
+        }
+        const string InMemory = "<memory>";
+
         private static readonly Dictionary<string, SkillData> _cache = new();
+        private static readonly Dictionary<string, string> _paths = new();
         private static bool _initialized;
+
+        /// <summary>登记一个技能资源。同一 Id 只允许来自同一个文件，重复登记直接报错而不是覆盖。</summary>
+        public static SkillData Register(string path)
+        {
+            if (string.IsNullOrEmpty(path)) throw new ArgumentException("skill resource path required", nameof(path));
+            var data = ResourceLoader.Load<SkillData>(path);
+            if (data == null || string.IsNullOrEmpty(data.SkillId))
+                throw new InvalidOperationException($"SkillRegistry: invalid skill resource {path}");
+            if (_paths.TryGetValue(data.SkillId, out var known) && known != path)
+                throw new InvalidOperationException($"SkillRegistry: duplicate skill id {data.SkillId} in {known} and {path}");
+            _paths[data.SkillId] = path;
+            _cache[data.SkillId] = data;
+            return data;
+        }
 
         private static void EnsureLoaded()
         {
@@ -48,12 +75,10 @@ namespace Customization
                     Logger2.Warn($"SkillRegistry: invalid skill resource {path}");
                     continue;
                 }
-                // 重复 SkillId:覆盖前告警,避免同名技能被静默替换
-                if (_cache.ContainsKey(data.SkillId))
-                {
-                    Logger2.Warn($"SkillRegistry: duplicate skill id {data.SkillId} overwritten");
-                }
+                if (_paths.TryGetValue(data.SkillId, out var known) && known != path)
+                    throw new InvalidOperationException($"SkillRegistry: duplicate skill id {data.SkillId} in {known} and {path}");
                 _cache[data.SkillId] = data;
+                _paths[data.SkillId] = path;
                 Logger2.Debug($"SkillRegistry: registered skill {data.SkillId}");
             }
             // 全部加载完才置位:加载中途失败时本次会话仍可重试,而非永久跳过(重试友好)

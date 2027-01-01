@@ -403,7 +403,7 @@ public partial class Crossing
             if(screen!="camp" || beforeTrial!=System.Text.Json.JsonSerializer.Serialize(profile,json))throw new Exception("practice leaked");
             GD.Print("TRAINING ROOM PASS");
             for(int i=0;i<spots.Length;i++){
-                if(i==12+Selected)continue;
+                if(i==CampRoles+SelectedSlot)continue;
                 talk=-1; CampClick(spots[i]-view);
                 for(int j=0;j<500 && travel;j++)Walk(.016f);
                 if(walker.DistanceTo(spots[i])>37 || i!=10 && talk!=i)throw new Exception($"unreachable {i}");
@@ -417,7 +417,7 @@ public partial class Crossing
             for(int j=0;j<50;j++)Walk(.016f);
             if(screen!="play"||passage>0)throw new Exception("gate transfer");
             GD.Print("CAMP WALK TRAINING GATE PASS");
-            CheckTides();CheckReview();CheckBuilds();CheckArmory();CheckRewards();CheckStats();CheckFoundry();CheckGuide();CheckStrategy();CheckRefugeGrowth();CheckTrialDuel();CheckRuleEngine();CheckRuleEngineRules();CheckSkillBlocks();CheckTalents();CheckContent();
+            CheckTides();CheckReview();CheckBuilds();CheckArmory();CheckRewards();CheckStats();CheckFoundry();CheckGuide();CheckStrategy();CheckRefugeGrowth();CheckTrialDuel();CheckRuleEngine();CheckRuleEngineRules();CheckSkillBlocks();CheckTalents();CheckContent();CheckRuleRuntime();CheckSaveMigration();CheckRosterScale();CheckEffects();CheckSites();
             if (victories == 0) throw new Exception("no route completed"); GD.Print("CROSSING PASS"); GetTree().Quit();
         }
         catch (Exception e) { GD.PrintErr(e); GetTree().Quit(1); }

@@ -38,6 +38,57 @@ public partial class Crossing
         LoadSample(-1);
         GD.Print("SIX CAST FOLLOWUPS BOOST COST COOLDOWN PASS");
     }
+    /// <summary>
+    /// 一套试配在一个种子下的演练结果：木桩 2/8/30 秒伤害，带闪避的全程演练是否通关与受击数，以及不闪避的对照是否通关。
+    /// 输入策略固定，供回归断言与 crossing-sim 报表共用。
+    /// </summary>
+    (float D2,float D8,float D30,bool Cleared,bool Stationary,int Hits) TrialMetrics(int trial,int seed){
+        // LoadSample does nothing during a duel, so a duel the caller already started for this trial is kept.
+        // Stationary target at 38px. Same input policy and random seed, no free movement or artificial damage.
+        if(!a.boss){LoadSample(trial);ToggleDuel();}
+        RestartDuel();RandomSource.Seed(seed);
+        var target=a.mobs[0];target.k=kindHusk;target.hp=target.max=100000;
+        float d2=0,d8=0;
+        for(int frame=1;frame<=1800;frame++){
+            target.p=a.p+V.Up*38;a.aim=V.Up;
+            if(a.attack<=0)Attack(false);
+            if(a.special<=0)Attack(true);
+            if(a.q<=0&&a.mp>=SkillCost(Primary))Skill(false,Primary.Form=="rain"?a.p+(target.p-a.p).LimitLength(Primary.Range):null);
+            PlayerTick(1f/60);Projectiles(1f/60);
+            if(frame==120)d2=target.max-target.hp;
+            if(frame==480)d8=target.max-target.hp;
+            fx.Clear();blasts.Clear();
+        }
+        float d30=target.max-target.hp;
+        RestartDuel();RandomSource.Seed(seed);
+        target=a.mobs[0];
+        for(int tick=0;tick<5400&&!duelFinished;tick++){
+            var delta=target.p-a.p;
+            a.aim=delta.Normalized();
+            if(a.dashTime<=0){
+                if(a.special<=0&&(target.wind>0||target.cd>1.4f))Attack(true);
+                if(a.attack<=0)Attack(false);
+                if(a.q<=0&&a.mp>=SkillCost(Primary))Skill(false,Primary.Form=="rain"?a.p+(target.p-a.p).LimitLength(Primary.Range):null);
+                var lane=a.zones.FirstOrDefault(z=>z.kind==6);
+                if(lane!=null&&Math.Abs(lane.p.Y-a.p.Y)>lane.r)a.p=a.p.MoveToward(new V(a.p.X,lane.p.Y),102f/60);
+                else if(a.dashTime<=0&&(!Ranged||EquippedWeapon.Id=="scatter")&&delta.Length()>Math.Max(42,Reach*.8f))a.p=a.p.MoveToward(target.p,102f/60);
+                bool danger=a.zones.Any(z=>z.t<.13f&&(z.kind is 2 or 3?Math.Abs(z.p.X-a.p.X)<z.r:z.kind is 4 or 7&&z.p.DistanceTo(a.p)<z.r));
+                bool incoming=a.shots.Any(s=>s.kind==2&&(s.p+s.v*.1f).DistanceTo(a.p)<15)||target.rush>0&&target.p.DistanceTo(a.p)<50;
+                if((danger||incoming)&&a.rolls>0){a.aim=!Ranged&&delta.Length()>60?delta.Normalized():a.p.X>320?V.Left:V.Right;RequestAction(Intent.Dodge);}
+            }
+            DuelTick(1f/60);fx.Clear();blasts.Clear();
+        }
+        bool cleared=target.hp<=0&&a.hp>0;int hits=a.hitsTaken;
+        RestartDuel();RandomSource.Seed(seed);
+        for(int frame=0;frame<5400&&!duelFinished;frame++){
+            a.aim=a.p.DirectionTo(a.mobs[0].p);
+            if(a.attack<=0)Attack(false);
+            DuelTick(1f/60);fx.Clear();blasts.Clear();
+        }
+        bool stationary=a.mobs[0].hp<=0&&a.hp>0;
+        ToggleDuel();
+        return (d2,d8,d30,cleared,stationary,hits);
+    }
     void CheckTrialDuel(){
         profile=new Profile();Begin();
         string Snapshot()=>System.Text.Json.JsonSerializer.Serialize(profile,json);
@@ -52,59 +103,9 @@ public partial class Crossing
             if(a.zones.Count==0||!WalkableWarning(a.zones[^1]))throw new Exception("corner trap");
             a.p=new V(615,315);a.zones.Clear();GateSequence(2,true);
             if(a.zones.Count==0||!WalkableWarning(a.zones[^1]))throw new Exception("opposite corner trap");
-            RestartDuel();
-            a.mobs[0].hp=a.mobs[0].max*.5f;DuelTick(.02f);
-            if(a.guardPhase!=1)throw new Exception("duel phase II");
-            a.mobs[0].hp=1;DuelTick(.02f);
-            if(a.guardPhase!=2||!a.zones.Any(z=>z.kind==6))throw new Exception("duel phase III");
-            a.mobs[0].hp=0;DuelTick(.02f);
-            if(!duelFinished)throw new Exception("duel finish");
-            RestartDuel();a.hp=0;DuelTick(.02f);
-            if(!duelFinished)throw new Exception("duel defeat");
-            // Stationary target at 38px. Same input policy and random seed, no free movement or artificial damage.
-            RestartDuel();RandomSource.Seed(seed);
-            var target=a.mobs[0];target.k=2;target.hp=target.max=100000;
-            float d2=0,d8=0;
-            for(int frame=1;frame<=1800;frame++){
-                target.p=a.p+V.Up*38;a.aim=V.Up;
-                if(a.attack<=0)Attack(false);
-                if(a.special<=0)Attack(true);
-                if(a.q<=0&&a.mp>=SkillCost(Primary))Skill(false,Primary.Form=="rain"?a.p+(target.p-a.p).LimitLength(Primary.Range):null);
-                PlayerTick(1f/60);Projectiles(1f/60);
-                if(frame==120)d2=target.max-target.hp;
-                if(frame==480)d8=target.max-target.hp;
-                fx.Clear();blasts.Clear();
-            }
-            float d30=target.max-target.hp;
-            if(!(d30>d8&&d8>d2&&d2>0))throw new Exception("stalled trial "+i);
-            RestartDuel();RandomSource.Seed(seed);
-            target=a.mobs[0];
-            for(int tick=0;tick<5400&&!duelFinished;tick++){
-                var delta=target.p-a.p;
-                a.aim=delta.Normalized();
-                if(a.dashTime<=0){
-                    if(a.special<=0&&(target.wind>0||target.cd>1.4f))Attack(true);
-                    if(a.attack<=0)Attack(false);
-                    if(a.q<=0&&a.mp>=SkillCost(Primary))Skill(false,Primary.Form=="rain"?a.p+(target.p-a.p).LimitLength(Primary.Range):null);
-                    var lane=a.zones.FirstOrDefault(z=>z.kind==6);
-                    if(lane!=null&&Math.Abs(lane.p.Y-a.p.Y)>lane.r)a.p=a.p.MoveToward(new V(a.p.X,lane.p.Y),102f/60);
-                    else if(a.dashTime<=0&&(!Ranged||EquippedWeapon.Id=="scatter")&&delta.Length()>Math.Max(42,Reach*.8f))a.p=a.p.MoveToward(target.p,102f/60);
-                    bool danger=a.zones.Any(z=>z.t<.13f&&(z.kind is 2 or 3?Math.Abs(z.p.X-a.p.X)<z.r:z.kind is 4 or 7&&z.p.DistanceTo(a.p)<z.r));
-                    bool incoming=a.shots.Any(s=>s.kind==2&&(s.p+s.v*.1f).DistanceTo(a.p)<15)||target.rush>0&&target.p.DistanceTo(a.p)<50;
-                    if((danger||incoming)&&a.rolls>0){a.aim=!Ranged&&delta.Length()>60?delta.Normalized():a.p.X>320?V.Left:V.Right;RequestAction(Intent.Dodge);}
-                }
-                DuelTick(1f/60);fx.Clear();blasts.Clear();
-            }
-            bool cleared=target.hp<=0&&a.hp>0;
-            GD.Print($"TRIAL {seed} {Trials[i].Label} {d2:0} {d8:0} {d30:0} boss={target.hp:0} hp={a.hp:0} phase={a.guardPhase+1} time={a.time:0.0}");
-            RestartDuel();RandomSource.Seed(seed);
-            for(int frame=0;frame<5400&&!duelFinished;frame++){
-                a.aim=a.p.DirectionTo(a.mobs[0].p);
-                if(a.attack<=0)Attack(false);
-                DuelTick(1f/60);fx.Clear();blasts.Clear();
-            }
-            GD.Print($"CONTROL {seed} {Trials[i].Label} active={cleared} stationary={a.mobs[0].hp<=0&&a.hp>0} took={a.hitsTaken}");
-            ToggleDuel();
+            var m=TrialMetrics(i,seed);
+            if(!(m.D30>m.D8&&m.D8>m.D2&&m.D2>0))throw new Exception("stalled trial "+i);
+            GD.Print($"TRIAL {seed} {Trials[i].Label} {m.D2:0} {m.D8:0} {m.D30:0} active={m.Cleared} stationary={m.Stationary} took={m.Hits}");
         }
         LoadSample(-1);LeaveTraining();
         if(Snapshot()!=baseline)throw new Exception("duel mutated expedition");

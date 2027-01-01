@@ -47,7 +47,7 @@ public partial class Crossing
             if(Swapped){a.mainArt=Primary.Id;a.swapArts=false;}
             a.perks[Active]=0;
         }
-        a.perks[perk]=1;a.wind=Has(0)&&Has(6)&&(a.done[2]||Demo);
+        a.perks[perk]=1;a.wind=Has(0)&&Has(6)&&(a.done[Site("shrine")]||Demo);
         a.haste=0;queued=Intent.None;
         Changed(Word("自动副技 · ","Auto · ")+Perks[perk]);
     }

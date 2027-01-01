@@ -37,5 +37,6 @@ class CrossingTelemetry
         for(int s=dealtSecond+1;s<=now;s++)dealtPerSecond[s%5]=0;
         dealtSecond=Math.Max(dealtSecond,now);
     }
-    static int Phase(Run run)=>run.boss?3:run.hunter>0||run.mobs.Any(m=>m.hp>0&&m.k==6)?2:run.wave>0?1:0;
+    public Func<Mob,bool> IsElite=m=>false;
+    int Phase(Run run)=>run.boss?3:run.hunter>0||run.mobs.Any(m=>m.hp>0&&IsElite(m))?2:run.wave>0?1:0;
 }

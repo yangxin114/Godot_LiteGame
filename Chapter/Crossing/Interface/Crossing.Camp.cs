@@ -1,5 +1,7 @@
 using Godot;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using V=Godot.Vector2;
 using C=Godot.Color;
 
@@ -21,9 +23,13 @@ public partial class Crossing
     V[] spots,groundBorder;
     Node2D campMap;
     readonly string[] names={"守灯人","老铁匠","说书人","兵器师","观测者","教习","守碑人","纸傀师","游方医者","失序者","试剑桩","远征门","拾荒者","旧世猎人"};
+    const int CampRoles=12;
     string Word(string zh,string en)=>opt.locale=="en"?en:L(zh);
-    string Who(int i)=>i>=12?L(config.Actors[i-12].Name):Word(names[i],new[]{"Keeper","Smith","Scholar","Armorer","Seer","Trainer","Warden","Puppeteer","Healer","Lost soul","Dummy","Depart"}[i]);
+    string Who(int i)=>i>=CampRoles?L(config.Heroes[i-CampRoles].Name):Word(names[i],new[]{"Keeper","Smith","Scholar","Armorer","Seer","Trainer","Warden","Puppeteer","Healer","Lost soul","Dummy","Depart"}[i]);
+    // The active hero's stand is skipped while walking; Selected is the hero's position among playable heroes.
     int Selected=>profile.active?.hero??hero;
+    int SelectedSlot=>config.Heroes.TakeWhile(h=>h.Index!=Selected).Count();
+    int WeaponOf(int hero)=>config.WeaponById[config.Heroes[hero].Weapon].Index;
     ShaderMaterial air;
     CpuParticles2D gateSparks,footfall,trainingSparks;
     float steps,awakening,passage;
@@ -45,14 +51,12 @@ public partial class Crossing
     {
         float cycle=((float)clock+id*.86f)%3.2f;
         int frame=cycle switch { <.68f=>0, <1.23f=>1, <1.95f=>2, <2.52f=>1, <3.08f=>0, _=>3 };
-        Frame(actorSheets[id],20+frame,p,z,false,tint);
+        Frame(Sheet(id),20+frame,p,z,false,tint);
     }
     void InitCamp(){
         campMap=GetNode<Node2D>("Refuge");
         groundBorder=campMap.GetNode<Polygon2D>("Ground").Polygon;
-        var residents=campMap.GetNode("Residents");
-        spots=new V[residents.GetChildCount()];
-        for(int i=0;i<spots.Length;i++) spots[i]=residents.GetChild<Marker2D>(i).Position;
+        PlaceStands();
         var floor=campMap.GetNode<Sprite2D>("Plaza");
         air=(ShaderMaterial)floor.Material;
         gateSparks=campMap.GetNode<CpuParticles2D>("Awaken");
@@ -65,6 +69,17 @@ public partial class Crossing
         AddChild(bed);
         bed.Finished+=()=>bed.Play();
         brushFont=UI.GameTypography.Brush();
+    }
+    // The first twelve Residents markers are camp roles in a fixed order; later markers are optional hero stands named after the hero Id.
+    // Heroes without a marker get a stand east of the dummy; every hero is also reachable through the roster arrows in the dialogue.
+    void PlaceStands(){
+        var residents=campMap.GetNode("Residents");
+        var stands=new Dictionary<string,V>();var roles=new V[CampRoles];
+        for(int i=0;i<residents.GetChildCount();i++){
+            var marker=residents.GetChild<Marker2D>(i);
+            if(i<CampRoles)roles[i]=marker.Position;else stands[marker.Name.ToString().ToLowerInvariant()]=marker.Position;
+        }
+        spots=roles.Concat(config.Heroes.Select((h,i)=>stands.TryGetValue(h.Id,out var at)?at:new V(440+52*((i-2)%4),260+40*((i-2)/4%2)))).ToArray();
     }
     void ThroughGate(){
         gateSparks.Restart();Sound(5);passage=.68f;
@@ -87,7 +102,7 @@ public partial class Crossing
         if(title||talk>=0)return;
         goal=(mouse+view).Clamp(new V(113,224),new(682,410));travel=true;approach=-1;
         for(int i=0;i<spots.Length;i++){
-            if(i==12+Selected||(mouse+view-spots[i]).Length()>26)continue;
+            if(i==CampRoles+SelectedSlot||(mouse+view-spots[i]).Length()>26)continue;
             approach=i;goal=spots[i];break;
         }
         if(GatePoint(mouse+view)){ approach=11;goal=spots[11];gateSparks.Restart(); }
@@ -126,11 +141,11 @@ public partial class Crossing
         view=walker.Lerp(view+new V(320,240),Mathf.Exp(-dt*9))-new V(320,240);
         view=view.Clamp(V.Zero,new(160,90));
         int previous=closest;closest=-1;float best=49;
-        for(int i=0;i<spots.Length;i++)if(i!=12+Selected&&walker.DistanceTo(spots[i])<best){closest=i;best=walker.DistanceTo(spots[i]);}
+        for(int i=0;i<spots.Length;i++)if(i!=CampRoles+SelectedSlot&&walker.DistanceTo(spots[i])<best){closest=i;best=walker.DistanceTo(spots[i]);}
         if(closest>=0&&previous!=closest)TouchResident(closest);
     }
     void Resident(int i,V pos,float z){
-        if(i>=12){Stand(i-12,pos,z*1.15f,Colors.White);return;}
+        if(i>=CampRoles){Stand(config.Heroes[i-CampRoles].Index,pos,z*1.15f,Colors.White);return;}
         V unit=people.GetSize()/new V(4,3);
         Rect2 src=new(new V(i%4,i/4)*unit,unit);
         if(i<10)Breathe(people,src,pos,z,i);
@@ -154,7 +169,7 @@ public partial class Crossing
         }
         Wash(9,3,168,44);
         ScriptText(Word("归 墟 营 地","Refuge"),93,23,18,Paper);
-        T(Who(12+Selected)+"    ·    "+Word("灯芯 ","Wicks ")+profile.lamps,93,38,10,Gold,true);
+        T(Who(CampRoles+SelectedSlot)+"    ·    "+Word("灯芯 ","Wicks ")+profile.lamps,93,38,10,Gold,true);
         if(talk<0){
         Wash(124,320,392,40);
         T(closest<0?Word("青签交谈 · 灰锁待解","Jade: talk   Lock: unavailable"):KeyName(8)+" / "+L("左键")+"   "+Who(closest),261,344,11,Paper,true);
@@ -170,7 +185,7 @@ public partial class Crossing
         Copy(Who(n),248,111,262,TextRole.Heading);
         string[] zh={profile.deaths>0?"灯还亮着。歇一会再走吧。":"醒了？往东走，看见青光，就到山门了。","炉火一起，废铁也能有第二条命。","每个回来的人，都在这里留下一页。","兵器趁手，路才走得远。","那不是月亮。它也在看你。","进入练功房，攻击木桩即可试用自动副技。","守住碑，便守住了名字。","我的纸人记得来时的路。","伤药救不了所有人。","有些裂隙，长在人心里。","","荒村 · 过闸   /   接通两路电源。"};
         string[] en={"Follow the lights east.","Feed the forge.","Every return leaves a page.","Pick your weapon.","It sees you.","Use the dummy to train and try skills.","Guard the names.","Paper remembers.","Herbs cannot save everyone.","A rift within.","","Crossing · Power two sites."};
-        string line=n>=12?L(config.Actors[n-12].Description):Word(zh[n],en[n]);
+        string line=n>=CampRoles?L(config.Heroes[n-CampRoles].Description):Word(zh[n],en[n]);
         if(n<6){
             var lines=dialogue[n];
             int slot=lineIndex%(lines.Length/2+1);
@@ -205,8 +220,13 @@ public partial class Crossing
             }
             else if(n==2&&profile.library)Choice(Word("阅读术法手册","Skill guide"),()=>{OpenGuide();guidePage=2;});
             else if(n==1||n==2)Choice(n==1?profile.forge?L("工坊已开"):L("工坊 · 5 灯芯"):profile.library?L("藏架已开"):L("藏架 · 6 灯芯"),()=>{Unlock(n==1);talk=-1;});
-            else if(n>=12&&profile.active==null)Choice(L("切换角色"),()=>{hero=weapon=n-12;talk=-1;fade=.36f;});
+            else if(n>=CampRoles&&profile.active==null)Choice(L("切换角色"),()=>{hero=config.Heroes[n-CampRoles].Index;weapon=WeaponOf(n-CampRoles);talk=-1;fade=.36f;});
             else if(n==3&&profile.wins>0&&profile.active==null)Choice(L(config.Weapons[(weapon+1)%config.Weapons.Length].Name),()=>{weapon=(weapon+1)%config.Weapons.Length;talk=-1;});
+        }
+        if(n>=CampRoles&&config.Heroes.Length>1){
+            int Browse(int step)=>CampRoles+(n-CampRoles+step+config.Heroes.Length)%config.Heroes.Length;
+            Btn(ButtonKind.Quiet,"‹",141,234,40,()=>talk=Browse(-1));
+            Btn(ButtonKind.Quiet,"›",187,234,38,()=>talk=Browse(1));
         }
         if(n<6)Btn(ButtonKind.Quiet,Word("再聊聊","Talk"),141,234,84,()=>lineIndex=conversations[n]++);
         Btn(ButtonKind.Return,L("离开"),248,235,248,()=>talk=-1);

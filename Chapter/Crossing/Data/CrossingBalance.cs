@@ -16,6 +16,8 @@ public sealed class CrossingBalance
     public int[] WavePack,WaveLimit,ShopPrices;
     public sealed record Trial(string Name,string Label,string Weapon,string Talent,string Main,string Auto,int Focus,int Hero,bool MainMax,string Path1,string Path2);
     public Trial[] Trials;
+    /// <summary>本章首领的 Actor Id，由 CrossingCatalog 对照 actors.json 校验。</summary>
+    public string Boss;
     public sealed record Combo(string Weapon,string Name,string English,string First,string Second,string StatA,string StatB,float Window,float Cooldown,float Radius,float Value,float Power);
     public Combo[] Combos;
     public int PoisonTicks, PoisonLimit, BlastTargets, BleedTicks;
@@ -91,7 +93,7 @@ public sealed class CrossingBalance
         if(new[]{CinderTime,CinderBoost,CinderRefund,DischargeBoost,ReactDelay}.Any(v=>!float.IsFinite(v)||v<=0)||CinderBoost>1||DischargeBoost>1||CinderRefund>=ReactDelay||
             TypeKeys.Any(k=>!ById.ContainsKey(k+"_power")||!ById.TryGetValue(k+"_resist",out var r)||r.Cap>1))throw new InvalidOperationException("Invalid damage types");
         if(GazeSteps?.Length!=3||GazeSteps.Any(x=>x==null||x.Power<1||x.Cost<1)||GazeSteps[1].Cost*GazeCap>=100||
-           WavePack?.Length!=2||WaveLimit?.Length!=2||WavePack.Any(x=>x<1)||WaveLimit.Any(x=>x<1)||RepeatBlast is <0 or >1||Trials==null||Trials.Length==0||Trials.Any(t=>t==null||t.Hero is <0 or >1||t.Main==t.Auto||t.Focus is <0 or >3||t.Path1==t.Path2)||CounterWard<=0||BoneGuard is <0 or >=1||ReactionDelay is <0 or >1||RelayRetry<=0||SealGuard is <=0 or >=1||RootHeal<=0||TideDash<=0||ReactionWindow<=0||BloomGain<=0||PathLevels==null||PathLevels.Length==0||PathLevels.Any(x=>x<2||x>8)||PathLevels.Distinct().Count()!=PathLevels.Length||StudyCap<1||HuntWindow<1||ScoutPack<1||
+           WavePack?.Length!=2||WaveLimit?.Length!=2||WavePack.Any(x=>x<1)||WaveLimit.Any(x=>x<1)||RepeatBlast is <0 or >1||Trials==null||Trials.Length==0||Trials.Any(t=>t==null||t.Hero<0||t.Main==t.Auto||t.Focus is <0 or >3||t.Path1==t.Path2)||CounterWard<=0||BoneGuard is <0 or >=1||ReactionDelay is <0 or >1||RelayRetry<=0||SealGuard is <=0 or >=1||RootHeal<=0||TideDash<=0||ReactionWindow<=0||BloomGain<=0||PathLevels==null||PathLevels.Length==0||PathLevels.Any(x=>x<2||x>8)||PathLevels.Distinct().Count()!=PathLevels.Length||StudyCap<1||HuntWindow<1||ScoutPack<1||
            BoneEchoDelay<.75f||BoneEchoPower<=0||ShopPrices?.Length!=8||ShopPrices.Any(x=>x<=0)||ShopRefresh<1||GazeCap is <1 or >5||
            "metal wood water fire earth".Split(' ').Any(k=>!ById.ContainsKey(k+"_edge")||!ById.ContainsKey(k+"_ward")))
             throw new InvalidOperationException("Invalid encounter rules");

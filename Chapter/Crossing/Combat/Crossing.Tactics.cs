@@ -21,7 +21,7 @@ public partial class Crossing
 
     // A charge commits to its lane. Archers cover one exit and leave the opposite side free.
     V ArcherAim(Mob archer,V target){
-        var leader=a.mobs.FirstOrDefault(x=>x.k is 3 or 6 && x.hp>0 && x.wind>0 &&
+        var leader=a.mobs.FirstOrDefault(x=>(x.k==kindRunner||Elite(x)) && x.hp>0 && x.wind>0 &&
             x.p.DistanceTo(archer.p)<160 && x.p.DistanceTo(target)<145);
         if(leader==null)return archer.p.DirectionTo(target);
         var side=leader.dir.Orthogonal()*41*(leader.id%2==0?1:-1);

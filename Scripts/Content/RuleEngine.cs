@@ -7,6 +7,8 @@ namespace Content
     /// <summary>效果执行接口。规则引擎只决定“何时触发”，由游戏层解释每个效果。</summary>
     public interface IRuleEffects
     {
+        /// <summary>这个执行器能解释的效果名。规则里出现其他效果时，校验与引擎装载都会拒绝。</summary>
+        IReadOnlyCollection<string> Effects { get; }
         /// <summary>执行一个效果。</summary>
         /// <param name="effect">效果定义。</param>
         /// <param name="firing">本次触发的上下文。</param>
@@ -80,6 +82,10 @@ namespace Content
                 if (Tide != null && Tide != rule.Source.Tide) throw new InvalidOperationException($"Rule {rule.Id} needs tide {rule.Source.Tide}, expedition has {Tide}");
                 Tide = rule.Source.Tide;
             }
+            foreach (var trigger in rule.Triggers ?? new())
+                foreach (var effect in trigger.Do ?? new())
+                    if (!effects.Effects.Contains(effect.Effect))
+                        throw new InvalidOperationException($"Rule {rule.Id} trigger {trigger.Id}: no executor for effect {effect.Effect}");
             active.Add(rule.Id, rule);
             var source = new object();
             sources.Add(rule.Id, source);
@@ -88,6 +94,15 @@ namespace Content
                 foreach (var m in rule.Mods) stats.Add(m.Stat, m.Op, m.Value, 0, m.Tags, source);
             states[rule.Id] = new TriggerState[count];
             for (int i = 0; i < count; i++) states[rule.Id][i] = new TriggerState();
+        }
+
+        /// <summary>Flat and relative modifiers the active rules add to one stat. Combat, gear comparison and the panel all read through here.</summary>
+        public void Modifiers(string stat, out float flat, out float increased)
+        {
+            flat = 0; increased = 0;
+            foreach (var rule in active.Values)
+                foreach (var m in rule.Mods ?? new())
+                    if (m.Stat == stat) { if (m.Op == ModOp.Flat) flat += m.Value; else if (m.Op != ModOp.Override) increased += m.Value; }
         }
 
         /// <summary>移除一条规则及其修饰符和运行时状态。</summary>
@@ -209,7 +224,13 @@ namespace Content
         static bool WithinLimits(LimitDef limit, TriggerState state, EventContext ctx)
         {
             if (ctx.Time < state.ReadyAt) return false;
-            if (limit.PerTargetCooldown != null && ctx.Target != null && ctx.Time < TargetReady(state, ctx.Target)) return false;
+            if (limit.PerTargetCooldown != null)
+            {
+                // Dead or removed targets never fire again; drop their entries once expired so the table stays bounded.
+                if (state.TargetReadyAt.Count > 0)
+                    foreach (var gone in state.TargetReadyAt.Where(p => p.Value <= ctx.Time).Select(p => p.Key).ToArray()) state.TargetReadyAt.Remove(gone);
+                if (ctx.Target != null && ctx.Time < TargetReady(state, ctx.Target)) return false;
+            }
             if (limit.OncePerCast && SameCast(CastKey(ctx), state.CastKey)) return false;
             if (limit.PerWindow != null && state.WindowFires >= limit.PerWindow && ctx.Time - state.WindowStart <= (limit.Window ?? 0)) return false;
             return true;

@@ -25,6 +25,9 @@ public partial class Crossing
     bool talentStruck;
     /// <summary>规则引擎已订阅，或天赋尚待载入。载入前没有订阅者，事件仍需发出一次才能完成载入。</summary>
     bool RulesLive=>ruleEvents.Count!=0||talentHero!=a.hero;
+    /// <summary>施放编号。每次攻击或施放在起点分配一个新编号，随弹体传播到命中，OncePerCast 据此判重。</summary>
+    int castSeq,currentCast;
+    void BeginCast()=>currentCast=++castSeq;
 
     /// <summary>发出一个规则事件。无订阅者时直接返回。</summary>
     /// <param name="ctx">结算上下文。</param>
@@ -33,6 +36,11 @@ public partial class Crossing
         SyncTalent();
         ruleEvents.Publish(ctx);
     }
+
+    /// <summary>规则校验用的引用表：技能、武器 Id，以及天赋执行器能解释的效果。</summary>
+    ContentRefs RuleRefs()=>new(){
+        Skills=config.Skills.Keys.ToHashSet(),Weapons=config.Weapons.Select(w=>w.Id).ToHashSet(),
+        Executors=new(){["talent"]=TalentEffects.Supported}};
 
     /// <summary>保证规则引擎里只有当前角色的天赋。角色变化或重置后重新载入，计数随之清空。</summary>
     void SyncTalent(){
@@ -45,14 +53,14 @@ public partial class Crossing
             engine=new RuleEngine(new StatBlock(ContentLoader.LoadStats()),new TalentEffects(this));
             ruleEvents.Subscribe(engine.Handle);
         }
-        talentRules??=ContentLoader.ValidateRules(ContentLoader.LoadStats(),ContentLoader.LoadTags(),new ContentRefs{
-            Skills=config.Skills.Keys.ToHashSet(),Weapons=config.Weapons.Select(w=>w.Id).ToHashSet()});
+        talentRules??=ContentLoader.ValidateRules(ContentLoader.LoadStats(),ContentLoader.LoadTags(),RuleRefs());
         var rule=talentRules.FirstOrDefault(r=>r.Id==talent)??throw new InvalidOperationException($"Unknown talent {talent}");
         engine.Add(rule);
     }
 
     /// <summary>清空天赋的计数与标记。换武器、重置训练时调用，天赋在下次事件时重新载入。</summary>
-    void ResetTalent(){talentHero=-1;a.marks.Clear();volleyPierce=false;volleyFirst=null;}
+    // Loads the hero's talent right away so its modifiers apply before the first event, not only after it.
+    void ResetTalent(){engine?.Clear();talentHero=-1;a.marks.Clear();volleyPierce=false;volleyFirst=null;SyncTalent();}
 
     /// <summary>给自己添加标记。duration 为空时一直保留，直到被效果移除或重置。</summary>
     /// <param name="tag">标记名。</param>
@@ -73,13 +81,13 @@ public partial class Crossing
     /// <summary>敌人身份：首领、精英、提灯者或普通。</summary>
     /// <param name="m">敌人。</param>
     /// <returns>role 标签取值。</returns>
-    string RoleOf(Mob m)=>m.k==7?"boss":m.k==6?"elite":a.lantern!=0&&a.lantern==m.id?"lantern":"normal";
+    string RoleOf(Mob m)=>Boss(m)?"boss":Elite(m)?"elite":a.lantern!=0&&a.lantern==m.id?"lantern":"normal";
 
-    /// <summary>把弹体翻译为事件标签：命中方式、伤害类型、来源。</summary>
+    /// <summary>把弹体翻译为事件标签：命中方式、伤害类型、来源、施放编号。</summary>
     /// <param name="name">事件名。</param>
     /// <param name="s">弹体。</param>
     EventContext ShotEvent(string name,Shot s){
-        var ctx=new EventContext{Event=name,Time=a.time,Manual=!s.automatic,Source=s};
+        var ctx=new EventContext{Event=name,Time=a.time,Manual=!s.automatic,Source=s}.WithNumber("cast_id",s.castId);
         ctx.With("hit","projectile").With("element",s.element.ToString().ToLowerInvariant());
         ctx.With("source",s.kind==1?"skill":s.weaponId!=null?"weapon_special":"weapon_basic");
         return ctx;
@@ -94,7 +102,7 @@ public partial class Crossing
     bool EmitHit(Mob m,Element element){
         talentStruck=false;
         if(!RulesLive){volleyFirst=null;return false;}
-        var ctx=new EventContext{Event="on_hit",Time=a.time,Manual=true,Source=a,Target=m}
+        var ctx=new EventContext{Event="on_hit",Time=a.time,Manual=true,Source=a,Target=m}.WithNumber("cast_id",currentCast)
             .With("element",element.ToString().ToLowerInvariant()).With("source",hitSource)
             .With("hit",ReferenceEquals(volleyFirst,m)?"volley_first":"direct")
             .With("weapon_class",Ranged?"ranged":"melee").OnTarget("role",RoleOf(m)).OnTarget("kind",config.Actors[m.k].Id);
@@ -112,7 +120,7 @@ public partial class Crossing
     void EmitCast(bool heavy,bool piercing){
         volleyPierce=false;
         if(!RulesLive)return;
-        var ctx=new EventContext{Event="on_cast",Time=a.time,Manual=true,Source=a}
+        var ctx=new EventContext{Event="on_cast",Time=a.time,Manual=true,Source=a}.WithNumber("cast_id",currentCast)
             .With("source",heavy?"weapon_special":"weapon_basic").With("weapon_class",Ranged?"ranged":"melee");
         if(a.burst>0)ctx.With("self","burst");
         if(piercing)ctx.With("volley","pierce");
@@ -143,6 +151,9 @@ public partial class Crossing
     sealed class TalentEffects : IRuleEffects
     {
         readonly Crossing game;
+        /// <summary>天赋执行器能解释的效果。规则校验与引擎装载都以此为界。</summary>
+        public static readonly HashSet<string> Supported=new(){"mark","unmark","volley","projectile","damage_target","mana"};
+        public IReadOnlyCollection<string> Effects=>Supported;
         public TalentEffects(Crossing crossing){game=crossing;}
         /// <summary>执行一个效果。</summary>
         /// <param name="effect">效果定义。</param>
@@ -154,6 +165,7 @@ public partial class Crossing
                 case "unmark":g.Unmark(effect.Tag);break;
                 case "volley":if(effect.Pierce==true)g.volleyPierce=true;break;
                 case "projectile":g.Shoot(g.a.p,g.a.aim,effect.Pierce==true?3:0,effect.Power.Value,effect.Speed.Value);break;
+                case "mana":g.a.mp=Math.Min(100,g.a.mp+(effect.Value??effect.Power??0));break;
                 case "damage_target":{
                     // 目标已被本击击倒时只消耗标记，不再追击
                     if(effect.ConsumeMark!=null)g.Unmark(effect.ConsumeMark);

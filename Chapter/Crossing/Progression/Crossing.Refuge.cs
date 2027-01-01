@@ -16,7 +16,7 @@ public partial class Crossing
     {
         if(!Geometry2D.IsPointInPolygon(p,groundBorder))return false;
         for(int i=0;i<spots.Length;i++)
-            if(i!=12+Selected&&p.DistanceSquaredTo(spots[i])<17*17)return false;
+            if(i!=CampRoles+SelectedSlot&&p.DistanceSquaredTo(spots[i])<17*17)return false;
         return true;
     }
     void Plan(V destination)
@@ -87,7 +87,7 @@ public partial class Crossing
     int touched=-1;
     double touchTime=-2;
     void TouchResident(int i){
-        if(i==11||i==12+Selected||i==touched&&clock-touchTime<.85)return;
+        if(i==11||i==CampRoles+SelectedSlot||i==touched&&clock-touchTime<.85)return;
         touched=i;touchTime=clock;
     }
     void ResidentSign(int i,V p,bool active,float t){
@@ -123,7 +123,7 @@ public partial class Crossing
                 else Stand(Selected,at,47,Colors.White);
                 continue;
             }
-            if(i==12+Selected)continue;
+            if(i==CampRoles+SelectedSlot)continue;
             V p=spots[i]-offset;
             bool active=closest==i||approach==i||GetLocalMousePosition().DistanceTo(p)<26;
             if(i==11){

@@ -49,9 +49,9 @@ public partial class Crossing
                 if(drop!=null && mouse.DistanceTo(new V(19,42)+drop.p*400/1536)<8){
                     MarkLoot(drop);return;
                 }
-                for (int j = 0; j < 10; j++) if ((mouse - new V(19, 42) - a.loc[j] * 400 / 1536).Length() < 16 || new Rect2(441, 65 + j * 19, 179, 18).HasPoint(mouse))
+                for (int j = 0; j < a.loc.Length; j++) if ((mouse - new V(19, 42) - a.loc[j] * 400 / 1536).Length() < 16 || new Rect2(441, 65 + j * 19, 179, 18).HasPoint(mouse))
                     {
-                        lootPin=null;routePin=-2;hover = j; pin = pin == j || j>=3 && a.done[j] ? -1 : j; return;
+                        lootPin=null;routePin=-2;hover = j; pin = pin == j || !config.IsRelay(j) && a.done[j] ? -1 : j; return;
                     }
                 return;
             }
@@ -148,7 +148,7 @@ public partial class Crossing
         {
             hover = (hover + step + 10) % 10;
             if(keycode==Key.B)CycleLoot();
-            if (keycode == Key.F) {lootPin=null;routePin=-2; pin = pin == hover || hover>=3 && a.done[hover] ? -1 : hover;}
+            if (keycode == Key.F) {lootPin=null;routePin=-2; pin = pin == hover || !config.IsRelay(hover) && a.done[hover] ? -1 : hover;}
             if (keycode == Key.Escape) mapOpen = false;
             return;
         }

@@ -9,7 +9,13 @@ public partial class Crossing
 {
     IReadOnlyDictionary<string,SkillPlan> plans;
     // Plans are language independent, so they load once per session instead of in LoadCatalog.
-    SkillPlan Plan(Cast cast)=>(plans??=ContentLoader.ValidateSkills(config.Skills.Keys))[cast.Id];
+    // The plan table is per catalog: synthetic catalogs supply their own, so the cache follows the catalog instance.
+    Customization.CrossingCatalog plansFor;
+    static string SkillPlansJson;
+    SkillPlan Plan(Cast cast){
+        if(plansFor!=config){plansFor=config;plans=null;plans=ContentLoader.ValidateSkills(config.Skills.Keys,SkillPlansJson);}
+        return plans[cast.Id];
+    }
     float Variable(Cast cast,string name)=>name switch{
         "power"=>SkillBase(cast),"area"=>SkillArea(cast),"heal"=>HealValue(cast),
         "step_time"=>StepTime(cast),"haste_value"=>HasteValue(cast),
@@ -61,7 +67,7 @@ public partial class Crossing
                 case "area_damage":telemetry.Via("skill",()=>Area(a.p,Radius(),Power(),true,second,SpellType(cast),Holds(block.PoisonBlade,cast,second)));break;
                 case "slow":foreach(var m in a.mobs)if(m.hp>0&&m.p.DistanceTo(a.p)<Radius())m.slow=Math.Max(m.slow,Arg(block.Duration,cast));break;
                 case "stagger":
-                    foreach(var m in a.mobs)if(m.hp>0&&m.p.DistanceTo(a.p)<Radius()&&(block.LesserOnly!=true||m.k<6)&&(block.IdleOnly!=true||m.wind<=0&&m.rush<=0))
+                    foreach(var m in a.mobs)if(m.hp>0&&m.p.DistanceTo(a.p)<Radius()&&(block.LesserOnly!=true||!Heavy(m))&&(block.IdleOnly!=true||m.wind<=0&&m.rush<=0))
                         m.stagger=Math.Max(m.stagger,Arg(block.Duration,cast));
                     break;
                 case "consume_mark":foreach(var m in a.mobs)if(m.hp>0&&m.p.DistanceTo(a.p)<Radius()&&block.Mark=="crack")ConsumeFrost(m);break;

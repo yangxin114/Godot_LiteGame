@@ -61,8 +61,8 @@ public partial class Crossing
         else if(telemetry.Source=="skill")a.spellTotal+=applied;
         else a.weaponTotal+=applied;
         m.hp -= n; m.flash = .09f;
-        if (direct || m.hp <= 0) Impact(m.p, crit || m.hp <= 0 || n >= 25, direct, crit || n>=25 || m.k>=6&&m.hp<=0, element);
-        if ((!training||a.boss) && direct && m.k < 6) m.kick = a.p.DirectionTo(m.p) * (crit ? 185 : 96);
+        if (direct || m.hp <= 0) Impact(m.p, crit || m.hp <= 0 || n >= 25, direct, crit || n>=25 || Heavy(m)&&m.hp<=0, element);
+        if ((!training||a.boss) && direct && !Heavy(m)) m.kick = a.p.DirectionTo(m.p) * (crit ? 185 : 96);
         Flash(m.p, 4, crit ? Gold : TypeInk(element), ((int)n).ToString()+(crit?"!":""));
         if (direct&&!automatic)
         {
@@ -79,7 +79,7 @@ public partial class Crossing
         }
         if (m.hp > 0 || training || m.rehearsal) return;
         telemetry.Kill();
-        if (m.k != 7 && (m.k == 6 || a.kills == 0 || RandomSource.NextDouble() < .18f)) Drop(m.p); a.kills++; kills.Publish(new Slain(m.id,m.p)); if (m.k == 6) Charge(12); else if (a.killCharge++ < 5) Charge(1); Flash(m.p, 15, Gold);
+        if (!Boss(m) && (Elite(m) || a.kills == 0 || RandomSource.NextDouble() < .18f)) Drop(m.p); a.kills++; kills.Publish(new Slain(m.id,m.p)); if (Elite(m)) Charge(12); else if (a.killCharge++ < 5) Charge(1); Flash(m.p, 15, Gold);
         if (!a.boss)
         {
             if (!a.first) { KillReward(m.p,100); a.first = true; }
@@ -95,7 +95,7 @@ public partial class Crossing
                 ArmDrop(m.p,unchecked(a.seed+m.id*6719));
             }
             if(m.id==a.hunter){SealDrop(m);a.coin+=15;return;}
-            if(m.k==6){a.coin+=15;Say(Word("重甲破碎 · 兵器落地","Armor broken · weapon dropped"));}
+            if(Elite(m)){a.coin+=15;Say(Word("重甲破碎 · 兵器落地","Armor broken · weapon dropped"));}
         }
     }
     void PayEnvironment(int slain){
@@ -113,12 +113,12 @@ public partial class Crossing
     }
     void Shoot(V p, V dir, int k, float damage, float speed = 235)
     {
-        a.shots.Add(new() { p = p, v = dir * speed, kind = k, dmg = damage, life = k == 1 ? .85f : 1.6f });
+        a.shots.Add(new() { p = p, v = dir * speed, kind = k, dmg = damage, life = k == 1 ? .85f : 1.6f, castId=currentCast });
     }
     void Area(V p, float r, float n, bool direct = false,bool automatic=false,Element element=Element.Plain,bool poisonBlade=false)
     {
         Flash(p, r, Gold);
-        foreach (var m in a.mobs) if (m.p.DistanceTo(p) < r + (m.k == 7 ? 25 : 6)) {
+        foreach (var m in a.mobs) if (m.p.DistanceTo(p) < r + (Boss(m) ? 25 : 6)) {
             Hit(m,n,direct,automatic,element);
             if(poisonBlade)ApplyPoison(m,n*Rules.BladePoison);
         }
@@ -132,6 +132,7 @@ public partial class Crossing
             if (a.attack > 0) return;
             a.attack=AttackInterval();
         }
+        BeginCast();
         bool finisher=false;
         if(!gun && !heavy) {
             a.cadence=.86f;
@@ -173,13 +174,13 @@ public partial class Crossing
             foreach (var m in a.mobs)
             {
                 V d = m.p - a.p;
-                if (d.Length() < r + (m.k == 7 ? 24 : 0) && (EquippedWeapon.Mode=="sweep" || d.Length()<20 || d.Normalized().Dot(a.aim)>(EquippedWeapon.Mode=="thrust"?.91f:finisher?-.45f:.35f)))
+                if (d.Length() < r + (Boss(m) ? 24 : 0) && (EquippedWeapon.Mode=="sweep" || d.Length()<20 || d.Normalized().Dot(a.aim)>(EquippedWeapon.Mode=="thrust"?.91f:finisher?-.45f:.35f)))
                 {
                     float tip=EquippedWeapon.Mode=="thrust"&&d.Length()>=Reach*.7f?1+EquippedWeapon.Technique:1;
                     Hit(m, WeaponPower*EquippedWeapon.Damage*tip*(finisher?Rules.Finisher:1f), true);
                     if(finisher&&EquippedWeapon.Id=="blade"||tip>1)ResolveCombo(m,EquippedWeapon.Id);
-                    if((!training||a.boss) && finisher && m.k<6) m.kick=a.p.DirectionTo(m.p)*205;
-                    if ((!training||a.boss) && m.k < 6) m.p += a.aim * 6;
+                    if((!training||a.boss) && finisher && !Heavy(m)) m.kick=a.p.DirectionTo(m.p)*205;
+                    if ((!training||a.boss) && !Heavy(m)) m.p += a.aim * 6;
                 }
             }
         }
@@ -226,7 +227,7 @@ public partial class Crossing
             actionTime=.24f;swing=a.aim;
         }
         V direction=autoTarget.HasValue&&autoTarget.Value!=a.p?a.p.DirectionTo(autoTarget.Value):a.aim;
-        Pop(3,a.p,66);a.mp-=cost;CastCue(cast.Id);Awaken(cast);
+        Pop(3,a.p,66);a.mp-=cost;CastCue(cast.Id);Awaken(cast);BeginCast();
         timers.StartCooldown(second?"E":"Q",cooldown);
         if(second) a.e=cooldown; else a.q=cooldown;
         RunSkillBlocks(cast,second,direction,autoTarget);
@@ -272,7 +273,7 @@ public partial class Crossing
         telemetry.Via("skill",()=>{
             Flash(s.p,s.radius,Gold);
             foreach(var m in a.mobs){
-                if(m.hp<=0||m.p.DistanceTo(s.p)>=s.radius+(m.k==7?25:6))continue;
+                if(m.hp<=0||m.p.DistanceTo(s.p)>=s.radius+(Boss(m)?25:6))continue;
                 bool repeat=s.volleyId>0&&m.lastBlast==s.volleyId;
                 m.lastBlast=s.volleyId;
                 FanHit(s,m,repeat);
@@ -314,7 +315,7 @@ public partial class Crossing
                 {
                     if(m.hp<=0)continue;
                     V impact=Closest(m.p);
-                    if(m.p.DistanceTo(impact)>(m.k==7?35:14))continue;
+                    if(m.p.DistanceTo(impact)>(Boss(m)?35:14))continue;
                     if(s.kind==1&&(!Has(1)||s.back))s.p=impact;
                     if (s.kind == 1)
                     {
@@ -328,8 +329,8 @@ public partial class Crossing
                     else
                     {
                         if (s.kind == 3 && !s.struck.Add(m.id)) continue;
-                        if(s.breaker && m.k is 3 or 6 or 7 && m.wind>0) {
-                            if(m.k==7)FinishVow(0);
+                        if(s.breaker && (m.k==kindRunner||Heavy(m)) && m.wind>0) {
+                            if(Boss(m))FinishVow(0);
                             m.wind=0; a.interrupts++;m.stagger=Math.Max(m.stagger,Rules.StaggerSeconds+Stat("earth_edge"));
                             if(s.weaponId=="hammer")m.stagger+=s.technique;
                             m.fracture=a.time+Rules.MarkSeconds; m.follow=0;
@@ -410,9 +411,9 @@ public partial class Crossing
                     var target=a.mobs[0];target.wind=0;target.stagger=Math.Max(target.stagger,Rules.StaggerSeconds);
                     Flash(target.p,56,Jade,Word("闸碎骨甲","Gate break"));
                 }
-                if(!a.boss&&z.relayGate&&(a.mobs.Count(m=>m.hp>0&&Inside(m.p))>=Rules.BonusKills||a.mobs.Any(m=>m.hp>0&&m.k==6&&m.wind>0&&Inside(m.p))))WinChallenge(z.p);
+                if(!a.boss&&z.relayGate&&(a.mobs.Count(m=>m.hp>0&&Inside(m.p))>=Rules.BonusKills||a.mobs.Any(m=>m.hp>0&&Elite(m)&&m.wind>0&&Inside(m.p))))WinChallenge(z.p);
                 telemetry.Via("env",()=>{
-                    foreach (var m in a.mobs) if (m.hp>0 && m.k != 7 && Inside(m.p)) { Hit(m, 100); if(m.hp<=0&&!m.rehearsal)crushed++; }
+                    foreach (var m in a.mobs) if (m.hp>0 && !Boss(m) && Inside(m.p)) { Hit(m, 100); if(m.hp<=0&&!m.rehearsal)crushed++; }
                 });
                 PayEnvironment(crushed);
                 if(z.relayGate)OfferRetry(1);
@@ -440,14 +441,14 @@ public partial class Crossing
             if(m.stagger>0) { m.stagger-=dt; m.flash-=dt; continue; }
             if (m.rush > 0)
             {
-                float distance = Math.Min(m.rush, dt * (k == 3 ? 300 : 390));
+                float distance = Math.Min(m.rush, dt * (k == kindRunner ? 300 : 390));
                 V start = m.p;
                 m.p = (start + m.dir * distance).Clamp(a.boss ? new V(40, 88) : V.One * 20, a.boss ? new V(600, 285) : SizeMap - V.One * 20);
                 if(InVillage){
                     m.p=map.Travel(start,m.p,8,out bool stopped);
-                    if(stopped){m.rush=0;if(!m.contacted&&k==6){m.stagger=Math.Max(m.stagger,Rules.StaggerSeconds);Flash(m.p,24,Jade,Word("撞墙 · 破势","Wall stagger"));}}
+                    if(stopped){m.rush=0;if(!m.contacted&&Elite(m)){m.stagger=Math.Max(m.stagger,Rules.StaggerSeconds);Flash(m.p,24,Jade,Word("撞墙 · 破势","Wall stagger"));}}
                 }
-                if (!m.contacted && start != m.p && Geometry2D.GetClosestPointToSegment(a.p, start, m.p).DistanceTo(a.p) < (k == 7 ? 29 : 16))
+                if (!m.contacted && start != m.p && Geometry2D.GetClosestPointToSegment(a.p, start, m.p).DistanceTo(a.p) < (Boss(m) ? 29 : 16))
                 {
                     Hurt(enemy.Stats["damage"],Danger.Rush); m.contacted = true;
                 }
@@ -455,15 +456,15 @@ public partial class Crossing
                 if (m.rush <= 0 || start == m.p) { m.rush = 0; Pop(1, m.p, 36); m.follow = .14f; }
                 continue;
             }
-            if (m.k < 6 && m.kick.LengthSquared() > 1)
+            if (!Heavy(m) && m.kick.LengthSquared() > 1)
             {
                 m.p = (m.p + m.kick * dt).Clamp(V.One * 12, (a.boss ? Center * 2 : SizeMap) - V.One * 12);
                 m.kick = m.kick.MoveToward(V.Zero, dt * 1100);
             }
             m.slow -= dt; m.cd -= dt*Threat.Rate; m.flash -= dt;
-            if (m.guard && m.p.DistanceTo(a.loc[2]) > 130) { m.p += m.p.DirectionTo(a.loc[2]) * dt * 60; continue; }
+            if (m.guard && m.p.DistanceTo(a.loc[Site("shrine")]) > 130) { m.p += m.p.DirectionTo(a.loc[Site("shrine")]) * dt * 60; continue; }
             if (m.guard && dist > 180) continue;
-            if (k == 7)
+            if (Boss(m))
             {
                 if(m.volley>0){VolleyTick(m,dt);continue;}
                 if(a.guardPhase==1&&m.hp<=m.max*Rules.BossFinalAt&&m.wind<=0){
@@ -495,7 +496,7 @@ public partial class Crossing
                     }
                     else if (turn == 1&&a.bossTurn>2)
                     {
-                        for (int j = 0; j < 4 && a.mobs.Count < 13; j++) Spawn(Depth>=4 && j%2==0?4:2, new(120 + j * 118, 75));
+                        for (int j = 0; j < 4 && a.mobs.Count < 13; j++) Spawn(Depth>=4 && j%2==0?kindArcher:kindHusk, new(120 + j * 118, 75));
                     }
                     else { m.dir = d.Normalized(); m.wind = enemy.Wind; }
                 }
@@ -507,34 +508,34 @@ public partial class Crossing
                 m.wind -= dt; if (m.wind <= 0) m.follow = .16f;
                 if (m.wind <= 0)
                 {
-                    if (k == 4) Shoot(m.p, m.dir, 2, enemy.Stats["damage"], 165);
-                    else if (k == 5) { if (dist < 52) Hurt(enemy.Stats["damage"],Danger.Blast); Flash(m.p, 52, TypeInk(Element.Poison)); m.hp = 0; }
-                    else if (k is 3 or 6 or 7)
+                    if (k == kindArcher) Shoot(m.p, m.dir, 2, enemy.Stats["damage"], 165);
+                    else if (k == kindBloater) { if (dist < 52) Hurt(enemy.Stats["damage"],Danger.Blast); Flash(m.p, 52, TypeInk(Element.Poison)); m.hp = 0; }
+                    else if (k == kindRunner || Heavy(m))
                     {
-                        m.rush = k == 3 ? 82 : 165; m.contacted = false; m.kick = V.Zero;
+                        m.rush = k == kindRunner ? 82 : 165; m.contacted = false; m.kick = V.Zero;
                     }
                     else if (dist < 34) Hurt(enemy.Stats["damage"]);
                 }
                 continue;
             }
-            if (k == 7) continue;
+            if (Boss(m)) continue;
             float reach = enemy.Reach;
             bool obstructed=InVillage && !map.Line(m.p,a.p,7);
             if (!obstructed && dist < reach && m.cd <= 0)
             {
-                if(k is 3 or 6 && a.mobs.Count(x=>x!=m&&x.hp>0&&x.k is 3 or 6&&(x.wind>0||x.rush>0))>=(Depth>=2?2:1)){
+                if((k==kindRunner||Elite(m)) && a.mobs.Count(x=>x!=m&&x.hp>0&&(x.k==kindRunner||Elite(x))&&(x.wind>0||x.rush>0))>=(Depth>=2?2:1)){
                     m.cd=.24f;continue;
                 }
-                m.wind=enemy.Wind;m.dir=k==4?ArcherAim(m,a.p):d.Normalized();m.cd=enemy.Interval;
-                if(k is 3 or 6)SignalAttack(m.p,k==3?1.23f:.78f);
+                m.wind=enemy.Wind;m.dir=k==kindArcher?ArcherAim(m,a.p):d.Normalized();m.cd=enemy.Interval;
+                if(k==kindRunner||Elite(m))SignalAttack(m.p,k==kindRunner?1.23f:.78f);
             }
-            else if(k==4 && !obstructed && dist<92 && !a.boss){
+            else if(k==kindArcher && !obstructed && dist<92 && !a.boss){
                 m.p=map.Travel(m.p,m.p-d.Normalized()*dt*enemy.Stats["speed"]*.68f,8,out _);
             }
             else if (obstructed || dist > reach * .78f)
             {
                 V move = (obstructed?Pursuit(m.p):d.Normalized()) * Threat.Pace * enemy.Stats["speed"] * (m.slow > 0 ? .5f : 1);
-                if(k==3 && !obstructed && dist>105 && dist<220 && a.mobs.Any(x=>x.k==6 && x.hp>0 && x.p.DistanceTo(m.p)<104))
+                if(k==kindRunner && !obstructed && dist>105 && dist<220 && a.mobs.Any(x=>Elite(x) && x.hp>0 && x.p.DistanceTo(m.p)<104))
                     move=move.Rotated(m.id%2==0?.58f:-.58f);
                 V origin=m.p;
                 for (int j = 0; j < a.mobs.Count; j++)

@@ -63,7 +63,7 @@ public partial class Crossing
         a.lastDamage=a.earlierLoss=a.priorLoss=0;
         a.weaponTotal=a.spellTotal=a.terrainTotal=a.shielded=a.restored=a.overflow=0;
         a.barrierHp=Stat("barrier");
-        a.p=new(320,275);Spawn(7,new V(320,110));
+        a.p=new(320,275);Spawn(config.Boss.Index,new V(320,110));
         duelFinished=false;
     }
     void DuelTick(float dt){
@@ -76,7 +76,7 @@ public partial class Crossing
             if(m.moving)m.facing=travel.Normalized();
         }
         a.mobs.RemoveAll(m=>{
-            if(m.k==7||m.hp>0)return false;
+            if(Boss(m)||m.hp>0)return false;
             m.Release();return true;
         });
         duelFinished=a.hp<=0||a.mobs[0].hp<=0;
@@ -103,7 +103,7 @@ public partial class Crossing
     }
     enum Lesson { Free, Cross, Volley }
     Lesson lesson;
-    readonly Mob instructor=new(){p=new V(320,110),k=7};
+    readonly Mob instructor=new(){p=new V(320,110)};
     bool lessonHit,lessonLive;
     float lessonDelay;
     void NextLesson(){

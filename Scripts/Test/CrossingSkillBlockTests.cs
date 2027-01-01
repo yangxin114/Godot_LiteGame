@@ -45,7 +45,7 @@ public partial class Crossing
         if(mixed.Count.Eval(V)!=1||mixed.Delay!=null||mixed.Follow!=null)throw new Exception("block value json");
         // 与技能目录一一对应
         var real=ContentLoader.ValidateSkills(config.Skills.Keys);
-        if(real.Count!=8)throw new Exception("skill plans "+real.Count);
+        if(real.Count!=config.Skills.Count)throw new Exception("skill plans "+real.Count);
         try{new SkillCatalog(real.Values.Append(new SkillPlan("ghost","self","area",Array.Empty<string>(),new List<BlockDef>{mixed}))).Cover(config.Skills.Keys);throw new Exception("plan without skill");}
         catch(InvalidOperationException e){if(!e.Message.Contains("ghost"))throw;}
         try{new SkillCatalog(real.Values.Where(p=>p.Id!="StarRain")).Cover(config.Skills.Keys);throw new Exception("skill without plan");}

@@ -23,7 +23,7 @@ public partial class Crossing : Node2D
     double clock, notice;
     bool muted, testing;
     V cam;
-    readonly List<Fx> fx = new();
+    readonly List<Fx> fx = new();
     readonly CrossingTelemetry telemetry = new();
 
     readonly List<(V p, int k, float size)> scenery = new();
@@ -40,7 +40,7 @@ public partial class Crossing : Node2D
     string PathSlot => !testing?Slot:OS.GetCmdlineUserArgs().Contains("crossing-preview")?"user://crossing_preview":"user://crossing_test";
     public override void _Ready()
     {
-        InitCamp(); LoadCatalog(); kills.Subscribe(OnSlain);
+        LoadCatalog(); InitCamp(); kills.Subscribe(OnSlain);
         LoadSheets(); Scale = V.One * 3; TextureFilter = TextureFilterEnum.Nearest;
         village = GD.Load<Texture2D>("res://Chapter/ink_village.png"); atlas = InkSheet(GD.Load<Texture2D>("res://Asserts/Crossing/props.png"));
         using var mask=brush.GetImage();
@@ -58,6 +58,8 @@ public partial class Crossing : Node2D
         for (int i = 0; i < 8; i++) { voices[i] = new AudioStreamPlayer { Stream = GD.Load<AudioStream>($"res://Chapter/fx{i}.wav"), VolumeDb = -15 }; AddChild(voices[i]); }
         if(OS.GetCmdlineUserArgs().Contains("crossing-sound-test")){ CheckMix(); return; }
         if(OS.GetCmdlineUserArgs().Contains("crossing-l10n")){ L10n(OS.GetCmdlineUserArgs().Contains("--write")); return; }
+        if(OS.GetCmdlineUserArgs().Contains("crossing-content")){ testing=true;LoadOptions();ContentReport(); return; }
+        if(OS.GetCmdlineUserArgs().Contains("crossing-sim")){ LoadOptions();SimReport(); return; }
         testing = OS.GetCmdlineUserArgs().Contains("crossing-test");
         if (OS.GetCmdlineUserArgs().Contains("crossing-preview")) { testing = true; LoadOptions(); Preview(); return; }
         LoadOptions(); if (testing) { RandomSource.Seed(12345); try { CheckTypography(); MapTests(); SelfTest(); } catch(Exception e){GD.PrintErr(e);GetTree().Quit(1);} return; }
@@ -89,11 +91,13 @@ public partial class Crossing : Node2D
             a.hp=a.max=config.Actors[hero].Stats["hp"];
             a.loc=config.Sites.Select(x=>new V(x.X,x.Y)).ToArray();
             var rng = new Core.RandomService(); rng.Seed(a.seed);
-            for (int i = 4; i < 10; i++) a.loc[i] += new V(rng.RangeInt(-34, 35), rng.RangeInt(-34, 35));
-            for (int i = 0; i < 3; i++) Spawn(2, a.p + new V(80 + i * 37, -65));
-            Spawn(6, a.loc[2], true);
+            foreach (int i in config.LooseSites) a.loc[i] += new V(rng.RangeInt(-34, 35), rng.RangeInt(-34, 35));
+            for (int i = 0; i < 3; i++) Spawn(kindHusk, a.p + new V(80 + i * 37, -65));
+            Spawn(kindGuard, a.loc[Site("shrine")], true);
             a.stagedPaths=true;StartLegacy();SetRunGaze(profile.selectedGaze);profile.active = a;
         }
+        // Every entry, fresh or resumed, starts the talent counters and marks over: returning to camp and quitting behave the same.
+        ResetTalent();
         telemetry.Reset(a.time);
         scenery.Clear(); fx.Clear(); ClearStage(); near = -1; map.Reset();
         foreach(var pos in a.broken) map.BreakNear(pos,0,_=>{});
@@ -151,7 +155,7 @@ public partial class Crossing : Node2D
         var link=config.Links.FirstOrDefault(r=>Completes(r,id));
         a.perks[id]++;
         if (id == 2) { a.max += PowerOf(2); Heal(30); }
-        if (Has(0) && Has(6) && a.done[2]) a.wind = true;
+        if (Has(0) && Has(6) && a.done[Site("shrine")]) a.wind = true;
         rankTime=clock; a.pending = ""; Save(); Say((link==null?Perks[id]:LinkName(link))+"   "+Word($"研习余 {Points}  修行余 {TrainingPoints}",$"SP {Points}  Paths {TrainingPoints}")+"  ["+KeyName(12)+"]");
     }
     void Heal(float n){
@@ -179,7 +183,7 @@ public partial class Crossing : Node2D
             m.Release(); return true;
         });
         near = -1;
-        if (!a.boss) for (int i = 0; i < 10; i++) if ((i<3 || !a.done[i]) && a.p.DistanceTo(a.loc[i]) < 49) near = i;
+        if (!a.boss) for (int i = 0; i < a.loc.Length; i++) if ((config.IsRelay(i) || !a.done[i]) && a.p.DistanceTo(a.loc[i]) < 49) near = i;
         if (a.xp >= 100 && a.level < 8) Offer();
         CheckMilestones();
         if(saveSealDrop||honorDirty){saveSealDrop=honorDirty=false;Save();}

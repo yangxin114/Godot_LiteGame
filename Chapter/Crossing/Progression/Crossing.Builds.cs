@@ -53,24 +53,7 @@ public partial class Crossing
         };
         return need+LinkName(r)+" · "+verb;
     }
-    int[] RollChoices(bool redraw){
-        var ids=Enumerable.Range(0,config.Perks.Length)
-            .Where(i=>(!Has(i)||config.Perks[i].Repeatable) &&
-                (i>1||!Has(0)&&!Has(1)) && (Active<0||string.IsNullOrEmpty(config.Perks[i].Skill)) &&
-                (i!=7||profile.forge) && (i!=8||profile.library))
-            .OrderBy(_=>RandomSource.RangeInt(0,int.MaxValue)).ToList();
-        if(redraw)return ids.OrderBy(i=>a.cards.Contains(i)).ThenByDescending(i=>config.Links.Any(r=>Completes(r,i))).Take(3).ToArray();
-        if(a.level==2)return new[]{0,1,2};
-        if(a.level==3){
-            var match=ids.Where(id=>config.Links.Any(r=>Completes(r,id)));
-            return match.Concat(ids.Where(i=>!string.IsNullOrEmpty(config.Perks[i].Skill)).Take(1))
-                .Concat(ids.Where(i=>string.IsNullOrEmpty(config.Perks[i].Skill)).Take(1))
-                .Concat(ids).Distinct().Take(3).ToArray();
-        }
-        var synergy=ids.Where(id=>config.Links.Any(r=>Completes(r,id))).Take(1);
-        var patch=ids.Where(id=>a.hp<a.max*.55f?id==2:id is 14 or 13).Take(1);
-        return synergy.Concat(patch).Concat(ids).Distinct().Take(3).ToArray();
-    }
+    int[] RollChoices(bool redraw)=>UpgradeRoll.Choose(config,a.perks,Active,profile.forge,profile.library,a.level,a.hp/a.max,a.cards,RandomSource,redraw);
     void Redraw(){
         if(!CanRedraw||a.pending!="upgrade")return;
         var options=RollChoices(true);
@@ -134,9 +117,9 @@ public partial class Crossing
     int DefenseOffer=>4+(int)((uint)(a.seed^0x54ac)%5);
     void AcceptHunt()=>AcceptHunt(false);
     void AcceptHunt(bool defense){
-        if(a.done[5]||a.pending!="5")return;
-        a.pending="";a.done[5]=true;a.huntItem=a.stock;a.sealChoice=defense?DefenseOffer:SealOffer;
-        var site=a.loc[5];
+        if(a.done[Site("hunt")]||a.pending!=Site("hunt").ToString())return;
+        a.pending="";a.done[Site("hunt")]=true;a.huntItem=a.stock;a.sealChoice=defense?DefenseOffer:SealOffer;
+        var site=a.loc[Site("hunt")];
         for(int i=0;i<3;i++){
             V p=map.NearestFree(site+V.Right.Rotated(i*2.095f+a.seed%13)*96,9);
             Spawn(i==0?6:i==1?4:SealOffer==2?5:3,p);

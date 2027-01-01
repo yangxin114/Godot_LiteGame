@@ -8,6 +8,15 @@ using C = Godot.Color;
 public partial class Crossing
 {
     Texture2D particles;
+    // Enemy sheets load at start; hero sheets load the first time a hero is drawn, so a large roster costs nothing until used.
+    readonly Dictionary<int,Texture2D> sheetCache=new();
+    Texture2D Sheet(int k){
+        if(sheetCache.TryGetValue(k,out var sheet))return sheet;
+        var actor=config.Actors[k];var raw=GD.Load<Texture2D>(actor.Sheet);
+        if(raw==null || raw.GetWidth()!=256 || raw.GetHeight()!=(actor.Kind=="hero"?384:320))
+            throw new InvalidOperationException($"Unexpected sheet dimensions: {actor.Id}");
+        return sheetCache[k]=InkSheet(raw);
+   }
     Texture2D[] actorSheets;
     record Body(int K, V P, V Dir, float At);
     record Burst(int Row, V P, float Angle, float Radius, float At, float Duration);
@@ -23,12 +32,7 @@ public partial class Crossing
         Texture2D Get(string name) => GD.Load<Texture2D>("res://Chapter/" + name + ".png");
         paper=Get("paper"); book=Get("night_book"); brush=Get("brush"); hills=Get("refuge_night");
         tab=Get("night_tab"); focusTab=Get("night_focus");
-        actorSheets=config.Actors.Select(actor=>{
-            var sheet=GD.Load<Texture2D>(actor.Sheet);
-            if(sheet==null || sheet.GetWidth()!=256 || sheet.GetHeight()!=(actor.Index<2?384:320))
-                throw new InvalidOperationException($"Unexpected sheet dimensions: {actor.Id}");
-            return InkSheet(sheet);
-        }).ToArray();
+        foreach(var actor in config.Actors)if(actor.Kind!="hero")Sheet(actor.Index);
         particles = Get("vfx");
     }
     void ClearStage()
@@ -65,7 +69,7 @@ public partial class Crossing
     {
         bodies.Add(new(k, pos, dir, motion));
         if (bodies.Count > 90) bodies.RemoveAt(0);
-        Pop(k is 5 or 7 ? 2 : 1, pos, k == 7 ? 136 : 48, 0, .38f);
+        Pop(k == kindBloater || ActorRole(k)=="boss" ? 2 : 1, pos, ActorRole(k)=="boss" ? 136 : 48, 0, .38f);
     }
     void Frame(Texture2D sheet, int cell, V p, float size, bool flip, C tint, float angle = 0)
     {
@@ -84,8 +88,8 @@ public partial class Crossing
         bool attack = action > 0;
         if (attack) cell = Math.Clamp((int)((1 - action) * 4), 0, 3);
         if (attack && vertical) cell = (look.Y < 0 ? 0 : 2) + (action < .56f ? 1 : 0);
-        V offset = action > 0 ? look * (action > .59f ? -3 : 4) : moving && k<2 ? V.Up * beat : V.Zero;
-        Frame(actorSheets[k], (attack ? vertical ? 8 : 4 : 0) + cell, pos + offset, size * 1.12f, flip, tint);
+        V offset = action > 0 ? look * (action > .59f ? -3 : 4) : moving && ActorRole(k)=="hero" ? V.Up * beat : V.Zero;
+        Frame(Sheet(k), (attack ? vertical ? 8 : 4 : 0) + cell, pos + offset, size * 1.12f, flip, tint);
     }
     void Remains()
     {
@@ -95,7 +99,7 @@ public partial class Crossing
             float size = b.K == 7 ? 104 : b.K == 6 ? 59 : b.K < 2 ? 46 : 37;
             int frame = Math.Min(3, (int)(age / (b.K == 7 ? .2f : b.K == 5 ? .082f : .126f)));
             float value = frame == 3 ? .68f : 1;
-            Frame(actorSheets[b.K], 12 + frame, b.P - cam, size, b.Dir.X < 0, new C(value, value, value, Math.Clamp((7 - age) / 1.5f, 0, 1)));
+            Frame(Sheet(b.K), 12 + frame, b.P - cam, size, b.Dir.X < 0, new C(value, value, value, Math.Clamp((7 - age) / 1.5f, 0, 1)));
         }
     }
     void Sparks()
@@ -190,7 +194,7 @@ public partial class Crossing
             if (near >= 0 && !OnSkills && NearbyGear()==null)
             {
                 Box(207, 262, 226, 28, Jade);
-                T(Relay>=0 ? (a.relayCd[near]>0 ? L("{0}秒", Math.Ceiling(a.relayCd[near])) : KeyName(8)+L(" / 左键"))+"  "+RelayNames[near] :
+                T(Relay>=0 ? (a.relayCd[config.RelayRank(near)]>0 ? L("{0}秒", Math.Ceiling(a.relayCd[config.RelayRank(near)])) : KeyName(8)+L(" / 左键"))+"  "+RelayNames[near] :
                     near == 2 && a.mobs.Any(m => m.guard) ? L("先击败铁甲尸将") : KeyName(8) + L(" / 左键   ") + (near == 0 && !a.barrier ? L("拆栅合闸") : Sites[near]), 320, 280, Column(12,202), Jade, true);
             }
             if (HasRoute)
@@ -207,7 +211,7 @@ public partial class Crossing
     }
     // Rebuild the sketch only when opening Tab or changing the pin. Gameplay is paused here.
     Prize lootPin;
-    bool HasRoute=>lootPin!=null || pin>=0 && (pin<3 || !a.done[pin]);
+    bool HasRoute=>lootPin!=null || pin>=0 && (config.IsRelay(pin) || !a.done[pin]);
     V RouteTarget=>lootPin!=null?lootPin.p:a.loc[pin];
     void MarkLoot(Prize target){
         lootPin=lootPin==target?null:target;
@@ -275,7 +279,7 @@ public partial class Crossing
         DrawRect(new(Map(cam), new V(640, 360) * (400f / 1536)), new("8cffe692"), false);
 
         foreach (var m in a.mobs) {
-            DrawCircle(Map(m.p), m.k == 6 ? 4 : 2, Red);
+            DrawCircle(Map(m.p), Elite(m) ? 4 : 2, Red);
             if(a.hunter!=0 && a.hunter==m.id){Orbit(Map(m.p),9,Gold);T(Word("守印者","Keeper"),Map(m.p).X,Map(m.p).Y-11,10,Gold,true);}
             if(a.lantern!=0 && m.id==a.lantern) Orbit(Map(m.p),6,Gold,0);
         }
@@ -309,8 +313,8 @@ public partial class Crossing
         {
             float y = 77 + i * 19;
             if (i == hover) Rect(441, y - 12, 179, 18, new("27524b"));
-            T((i == pin ? "◆ " : "   ") + (i<3 && a.done[i]?RelayNames[i]:Sites[i]), 448, y, Column(12,108), i == hover ? Jade : a.done[i] ? Grey : i < 4 ? Gold : Paper);
-            T(a.done[i] ? i<3 ? a.relayCd[i]>0 ? L("{0}秒", Math.Ceiling(a.relayCd[i])) : L("可用") : L("完成") : i == 3 && a.waves < 2 ? L("封锁") : L("{0:0} 格", a.p.DistanceTo(a.loc[i]) / 16), 563, y, Column(11,54), Paper);
+            T((i == pin ? "◆ " : "   ") + (config.IsRelay(i) && a.done[i]?RelayNames[config.RelayRank(i)]:Sites[i]), 448, y, Column(12,108), i == hover ? Jade : a.done[i] ? Grey : i < 4 ? Gold : Paper);
+            T(a.done[i] ? config.IsRelay(i) ? a.relayCd[config.RelayRank(i)]>0 ? L("{0}秒", Math.Ceiling(a.relayCd[config.RelayRank(i)])) : L("可用") : L("完成") : i == 3 && a.waves < 2 ? L("封锁") : L("{0:0} 格", a.p.DistanceTo(a.loc[i]) / 16), 563, y, Column(11,54), Paper);
         }
         T(lootCount==0?L("青点 自己   红点 敌人"):Word("◆ 装备 ","◆ Loot ")+lootCount+"    "+KeyName(11)+Word(" 切换追踪"," cycle"),448,271,Column(11,168),lootCount==0?Jade:Gold);
         T(L("左键或交互键标记 / 取消"), 448, 291, Column(11,168), Gold);

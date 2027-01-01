@@ -19,10 +19,14 @@ public sealed class CrossingCatalog
     }
     public sealed class Actor : Entry
     {
+        // "hero" entries are playable; everything else is an enemy classified by Role.
+        public string Kind { get; init; } = "";
         public string Sheet { get; init; }
         public Dictionary<string,float> Stats { get; init; }
         public string[] Abilities { get; init; }
         public string Talent { get; init; }
+        // Starting weapon id. Independent of the actor's position in the table.
+        public string Weapon { get; init; }
         public float Wind { get; init; }
         public float Reach { get; init; }
         public float Interval { get; init; }
@@ -33,10 +37,29 @@ public sealed class CrossingCatalog
     public sealed class Item : Entry
     {
         public int Slot { get; init; }
+        // Effect/Value is the original single effect; Effects lists any number. Both are read together.
         public string Effect { get; init; }
+        public ItemEffect[] Effects { get; init; }
+        public IEnumerable<ItemEffect> AllEffects => (Effects ?? Array.Empty<ItemEffect>())
+            .Concat(Effect != null ? new[] { new ItemEffect { Effect = Effect, Value = Value } } : Array.Empty<ItemEffect>());
         public bool NeedsForge { get; init; }
         public string Requires { get; init; }
         public float Value { get; init; }
+    }
+    public sealed class ItemEffect
+    {
+        public string Effect { get; init; }
+        public float Value { get; init; }
+    }
+    /// <summary>How the values of one effect from several equipped pieces combine: sum, the largest, or only the first piece.</summary>
+    public static readonly Dictionary<string,string> EffectStack=new(){
+        ["rapid_guard"]="first",["first_guard"]="first",["move_bonus"]="sum",["extra_chain"]="sum",["fire_seconds"]="sum",["dash_speed"]="max"};
+    /// <summary>Aggregated value of one base effect across the equipped pieces; fallback when no piece carries it.</summary>
+    public float Equipped(IEnumerable<int> gear,string effect,float fallback=0)
+    {
+        var values=gear.Where(i=>i>=0&&i<Items.Length).SelectMany(i=>Items[i].AllEffects).Where(e=>e.Effect==effect).Select(e=>e.Value).ToArray();
+        if(values.Length==0)return fallback;
+        return EffectStack[effect] switch { "sum"=>values.Sum(), "max"=>values.Max(), _=>values[0] };
     }
     public sealed class Perk : Entry
     {
@@ -46,11 +69,17 @@ public sealed class CrossingCatalog
     }
     public sealed class Site : Entry
     {
+        // What interacting here does: bridge, lane and shrine are the three power relays, then gate, crate, hunt, herb, shop, mirror, forge.
+        public string Kind { get; init; }
         public int X { get; init; }
         public int Y { get; init; }
     }
     public sealed class Cast : Entry
     {
+        // Optional .tres path. Skills not pre-registered in SkillRegistry load from here, so this entry is their single definition.
+        public string Resource {get;init;}
+        SkillData data;
+        public SkillData Data=>data??=SkillRegistry.Get(Id)??(Resource==null?null:SkillRegistry.Register(Resource));
         public float Spread {get;init;}
         public int Cue {get;init;}
         public int Targets {get;init;}
@@ -64,7 +93,6 @@ public sealed class CrossingCatalog
         public float Power { get; init; }
         public float Radius { get; init; }
         public float Speed { get; init; }
-        public SkillData Data => SkillRegistry.Get(Id);
     }
 
     public sealed class Weapon : Entry
@@ -143,6 +171,9 @@ public sealed class CrossingCatalog
         public int Trait {get;set;}
         public int Seal {get;set;}
         public int Item { get; set; }
+        // Stable ids written next to the indices at save time; loading prefers them (see CrossingMigration).
+        public string ItemId { get; set; }
+        public string WeaponId { get; set; }
         public string Quality { get; set; } = "";
         public string[] Affixes { get; set; } = Array.Empty<string>();
         public float[] Values { get; set; } = Array.Empty<float>();
@@ -187,34 +218,53 @@ public sealed class CrossingCatalog
         int ticket=random.RangeInt(0,loot.Sum(Weight));
         return loot.First(item=>(ticket-=Weight(item))<0);
     }
-    public Actor[] Actors { get; } = Indexed<Actor>("actors",8);
+    public Actor[] Actors { get; } = Indexed<Actor>("actors");
+    /// <summary>学会后能与主技互换位置的术法形态。运行时与存档校验都以此为准。</summary>
+    public static bool Swappable(Cast cast)=>cast!=null&&(cast.Form is "rain" or "frost");
+    /// <summary>可玩角色，按表内顺序。数量不限，与敌人共用编号空间但由 Kind 区分。</summary>
+    public Actor[] Heroes { get; }
+    public Dictionary<string,Actor> ActorById { get; }
+    public Dictionary<string,Weapon> WeaponById { get; }
+    public Dictionary<string,Item> ItemById { get; }
     public Dictionary<string,Perk> PerkById { get; }
+    /// <summary>本章首领，由 balance.json 的 Boss 指定。</summary>
+    public Actor Boss { get; }
     public Perk[] Perks { get; } = Indexed<Perk>("perks",16);
     public Item[] Items { get; } = Indexed<Item>("items",6);
     public Site[] Sites { get; } = Indexed<Site>("sites",10);
+    public Dictionary<string,int> SiteOf { get; }
+    public bool IsRelay(int site)=>site>=0&&site<Sites.Length&&Sites[site].Kind is "bridge" or "lane" or "shrine";
+    /// <summary>Position of a relay among the three; relay cooldowns and retry flags are stored by this rank.</summary>
+    public int RelayRank(int site)=>Enumerable.Range(0,site).Count(IsRelay);
+    /// <summary>Sites whose position is rolled per run; relays and the main gate keep their authored coordinates.</summary>
+    public int[] LooseSites { get; }
     public Dictionary<string,Cast> Skills { get; } = Read<Cast>("skills").ToDictionary(x=>x.Id);
 
+    /// <summary>Reads one table by res:// path. Tests substitute this to load catalogs that are not on disk.</summary>
+    internal static Func<string,string> ReadText=JsonConfigLoader.ReadAllText;
     static T[] Read<T>(string file) where T:Entry
     {
         var path = $"res://Data/Crossing/{file}.json";
-        var entries = JsonSerializer.Deserialize<T[]>(JsonConfigLoader.ReadAllText(path) ?? throw new InvalidOperationException(path));
+        var entries = JsonSerializer.Deserialize<T[]>(ReadText(path) ?? throw new InvalidOperationException(path));
         if (entries == null || entries.Any(x=>string.IsNullOrWhiteSpace(x?.Id)) ||
             entries.Select(x=>x.Id).Distinct().Count()!=entries.Length)
             throw new InvalidOperationException($"Missing or duplicate Id in {path}");
         return entries;
     }
     // Index is the persisted slot. File order and display names have no effect.
-    static T[] Indexed<T>(string file,int count) where T:Entry
+    static T[] Indexed<T>(string file,int? count=null) where T:Entry
     {
         var entries=Read<T>(file).OrderBy(x=>x.Index).ToArray();
-        if((typeof(T)==typeof(Weapon) || typeof(T)==typeof(Item) || typeof(T)==typeof(Perk) ? entries.Length<count : entries.Length!=count) || entries.Where((e,i)=>e.Index!=i || string.IsNullOrWhiteSpace(e.Name)).Any())
-            throw new InvalidOperationException($"{file}: expected named slots 0..{count-1}");
+        // Weapons, items and perks may grow past their original size; the first entries are the ones saves and rules rely on.
+        bool grows=typeof(T)==typeof(Weapon) || typeof(T)==typeof(Item) || typeof(T)==typeof(Perk);
+        if((count.HasValue&&(grows?entries.Length<count.Value:entries.Length!=count.Value)) || entries.Where((e,i)=>e.Index!=i || string.IsNullOrWhiteSpace(e.Name)).Any())
+            throw new InvalidOperationException($"{file}: expected named slots from 0"+(count.HasValue?$" to {count.Value-1}":""));
         return entries;
     }
     public CrossingCatalog()
     {
         const string gearPath="res://Data/Crossing/gear.json";
-        var gear=JsonSerializer.Deserialize<GearTable>(JsonConfigLoader.ReadAllText(gearPath) ?? throw new InvalidOperationException(gearPath));
+        var gear=JsonSerializer.Deserialize<GearTable>(ReadText(gearPath) ?? throw new InvalidOperationException(gearPath));
         Qualities=gear?.Qualities; Affixes=gear?.Affixes;
         if(Qualities==null || Qualities.Length==0 || Affixes==null || Affixes.Length==0 ||
            Qualities.Select(x=>x?.Id).Distinct().Count()!=Qualities.Length || Affixes.Select(x=>x?.Id).Distinct().Count()!=Affixes.Length ||
@@ -245,11 +295,24 @@ public sealed class CrossingCatalog
         foreach(var site in Sites)
             if(site.Icon is <8 or >15 || site.X is <64 or >1472 || site.Y is <145 or >1049)
                 throw new InvalidOperationException($"Invalid site: {site.Id}");
+        SiteOf=Sites.Select((s,i)=>(s.Kind,i)).ToDictionary(p=>p.Kind,p=>p.i);
+        if(Sites.Length!=10||SiteOf.Count!=Sites.Length||Enumerable.Range(0,Sites.Length).Count(IsRelay)!=3||
+           new[]{"bridge","lane","shrine","gate","crate","hunt","herb","shop","mirror","forge"}.Any(k=>!SiteOf.ContainsKey(k)))
+            throw new InvalidOperationException("sites.json needs one site of each kind and three relays");
+        LooseSites=Sites.Select((s,i)=>i).Where(i=>!IsRelay(i)&&Sites[i].Kind!="gate").ToArray();
         foreach(var actor in Actors)
-            if(string.IsNullOrEmpty(actor.Sheet) || actor.Stats["hp"]<=0 || actor.Stats["speed"]<=0 || actor.Role is not ("" or "fodder" or "skill" or "elite" or "boss") ||
-               (actor.Index>=2 ? actor.Wind<=0 || actor.Interval<=0 || actor.Stats["damage"]<0 :
-                 actor.Abilities==null || actor.Abilities.Length==0 || !Skills.ContainsKey(actor.Abilities[0]) || string.IsNullOrEmpty(actor.Talent)))
+            if(string.IsNullOrEmpty(actor.Sheet) || actor.Stats["hp"]<=0 || actor.Stats["speed"]<=0)
                 throw new InvalidOperationException($"Invalid actor: {actor.Id}");
+            else if(actor.Kind=="hero"){
+                if(actor.Role!="" || actor.Abilities==null || actor.Abilities.Length==0 || !Skills.ContainsKey(actor.Abilities[0]) ||
+                   string.IsNullOrEmpty(actor.Talent) || !Weapons.Any(w=>w.Id==actor.Weapon))
+                    throw new InvalidOperationException($"Invalid hero: {actor.Id}");
+            }else if(actor.Kind=="enemy"){
+                if(actor.Role is not ("fodder" or "skill" or "elite" or "boss") || actor.Wind<=0 || actor.Interval<=0 || actor.Stats["damage"]<0 || actor.Abilities!=null)
+                    throw new InvalidOperationException($"Invalid enemy: {actor.Id}");
+            }else throw new InvalidOperationException($"Actor {actor.Id}: Kind must be hero or enemy");
+        Heroes=Actors.Where(a=>a.Kind=="hero").ToArray();
+        if(Heroes.Length==0)throw new InvalidOperationException("No hero in actors");
         if(!Links.Select(r=>r.Id).SequenceEqual(new[]{"kindle","fork","riposte"})||
            Links.Any(r=>r.First<0||r.First>=Perks.Length||r.Second<0||r.Second>=Perks.Length||
              r.First==r.Second||r.Damage<=0||r.Radius<=0||r.Hits<1)||Links[2].Period<=0)
@@ -259,7 +322,7 @@ public sealed class CrossingCatalog
             throw new InvalidOperationException("No unconditional item available");
         foreach(var item in Items)
             if(item.Slot is <0 or >2 || item.Value<0 ||
-               item.Effect is not ("rapid_guard" or "first_guard" or "move_bonus" or "dash_speed" or "extra_chain" or "fire_seconds") ||
+               item.AllEffects.Any(e=>e.Effect==null||!EffectStack.ContainsKey(e.Effect)) ||
                (!string.IsNullOrEmpty(item.Requires) && !PerkById.ContainsKey(item.Requires))) throw new InvalidOperationException($"Invalid slot: {item.Id}");
         foreach(var skill in Skills.Values)
             if((skill.Form is "heal" or "speed" ? skill.Damage!=null : skill.Damage!="physical" && !CrossingBalance.TypeKeys.Contains(skill.Damage)) || skill.Cue is <0 or >=12 || skill.Data==null || skill.Data.Cooldown<=0 || skill.Data.ManaCost<0 || skill.Icon is <0 or >=32 ||
@@ -273,7 +336,9 @@ public sealed class CrossingCatalog
                    _ => true
                }) throw new InvalidOperationException($"Invalid skill: {skill.Id}");
         foreach(var perk in Perks)
-            if(perk.Icon is <0 or >=32 || perk.Index>=16 && string.IsNullOrEmpty(perk.Skill) || !string.IsNullOrEmpty(perk.Skill) && !Skills.ContainsKey(perk.Skill))
+            if(perk.Icon is <0 or >=32 || !string.IsNullOrEmpty(perk.Skill) && !Skills.ContainsKey(perk.Skill))
                 throw new InvalidOperationException($"Invalid perk: {perk.Id}");
+        ActorById=Actors.ToDictionary(x=>x.Id);WeaponById=Weapons.ToDictionary(x=>x.Id);ItemById=Items.ToDictionary(x=>x.Id);
+        Boss=ActorById.TryGetValue(Balance.Boss??"",out var boss)&&boss.Role=="boss"?boss:throw new InvalidOperationException($"Unknown boss: {Balance.Boss}");
     }
 }

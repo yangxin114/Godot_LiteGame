@@ -2,6 +2,8 @@
   {
     "Index": 0,
     "Id": "scavenger",
+    "Kind": "hero",
+    "Weapon": "blade",
     "Name": "拾荒者",
     "Sheet": "res://Asserts/Crossing/scavenger.png",
     "Stats": {
@@ -18,6 +20,8 @@
   {
     "Index": 1,
     "Id": "hunter",
+    "Kind": "hero",
+    "Weapon": "rifle",
     "Name": "旧世猎人",
     "Sheet": "res://Asserts/Crossing/hunter.png",
     "Stats": {
@@ -35,6 +39,7 @@
     "Index": 2,
     "Id": "husk",
     "Name": "行尸",
+    "Kind": "enemy",
     "Role": "fodder",
     "Sheet": "res://Asserts/Crossing/husk.png",
     "Stats": {
@@ -61,6 +66,7 @@
     "Wind": 0.7,
     "Reach": 78,
     "Interval": 1.7,
+    "Kind": "enemy",
     "Role": "skill"
   },
   {
@@ -77,6 +83,7 @@
     "Wind": 0.9,
     "Reach": 180,
     "Interval": 3,
+    "Kind": "enemy",
     "Role": "skill"
   },
   {
@@ -93,6 +100,7 @@
     "Wind": 1.2,
     "Reach": 40,
     "Interval": 3,
+    "Kind": "enemy",
     "Role": "skill"
   },
   {
@@ -109,6 +117,7 @@
     "Wind": 1,
     "Reach": 136,
     "Interval": 3,
+    "Kind": "enemy",
     "Role": "elite"
   },
   {
@@ -125,6 +134,7 @@
     "Wind": 1,
     "Reach": 74,
     "Interval": 3.5,
+    "Kind": "enemy",
     "Role": "boss"
   }
 ]

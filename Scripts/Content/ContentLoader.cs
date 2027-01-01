@@ -45,9 +45,9 @@ namespace Content
         /// </summary>
         /// <param name="skillIds">技能目录里的术法 Id。</param>
         /// <returns>按术法 Id 索引的积木组合。</returns>
-        public static IReadOnlyDictionary<string, SkillPlan> ValidateSkills(IEnumerable<string> skillIds)
+        public static IReadOnlyDictionary<string, SkillPlan> ValidateSkills(IEnumerable<string> skillIds, string json = null)
         {
-            var catalog = SkillCatalog.FromJson(JsonConfigLoader.ReadAllText(SkillsPath) ?? throw new InvalidOperationException(SkillsPath));
+            var catalog = SkillCatalog.FromJson(json ?? JsonConfigLoader.ReadAllText(SkillsPath) ?? throw new InvalidOperationException(SkillsPath));
             catalog.Cover(skillIds);
             return catalog.ById;
         }

@@ -18,7 +18,7 @@ public partial class Crossing
     {
         if(pin==i) pin=-1;
         a.done[i] = true; a.cleared++; a.coin += 12;CheckMilestones();
-        if (i == 2) { a.shield = true; a.wind = Has(0) && Has(6); }
+        if (KindOf(i) == "shrine") { a.shield = true; a.wind = Has(0) && Has(6); }
         if (a.cleared <= 2) { a.earned++; Earn(100); }
         else { Heal(25); Say(L("备用电源接通 · 恢复生命")); }
         ScatterGear(a.loc[i],a.seed+i);
@@ -30,18 +30,18 @@ public partial class Crossing
         int i = near;
         if (!a.boss && Relay>=0) { Discharge(i); return; }
         if (i < 0 || a.boss || a.done[i]) return;
-        if (i == 0 && !a.barrier) { a.barrier = true; Pop(1, a.loc[0], 65); Sound(7); }
-        if (i == 1 && a.zones.Any(z => z.kind == 2)) { Say(L("避开落闸后再合闸")); return; }
-        if (i == 2 && a.mobs.Any(m => m.guard && m.hp > 0)) { Say(L("击败铁甲尸将 · 取得保险丝")); return; }
-        if (i < 3) { Power(i); return; }
-        if (i == 3 && a.waves < 2) { Say(L("总闸需要两路供电，并守过两次怪潮")); return; }
-        if (i is 4 or 5)
+        if (KindOf(i) == "bridge" && !a.barrier) { a.barrier = true; Pop(1, a.loc[i], 65); Sound(7); }
+        if (KindOf(i) == "lane" && a.zones.Any(z => z.kind == 2)) { Say(L("避开落闸后再合闸")); return; }
+        if (KindOf(i) == "shrine" && a.mobs.Any(m => m.guard && m.hp > 0)) { Say(L("击败铁甲尸将 · 取得保险丝")); return; }
+        if (config.IsRelay(i)) { Power(i); return; }
+        if (KindOf(i) == "gate" && a.waves < 2) { Say(L("总闸需要两路供电，并守过两次怪潮")); return; }
+        if (KindOf(i) is "crate" or "hunt")
         {
             var pool = config.Items.Where(item=>
                 (!item.NeedsForge || profile.forge) &&
                 (string.IsNullOrEmpty(item.Requires) || Has(config.PerkById[item.Requires].Index))).ToArray();
             a.stock = pool[(int)(((uint)a.seed + (uint)i) % pool.Length)].Index;
-            if(i==5){queued=Intent.None;a.pending="5";return;}
+            if(KindOf(i)=="hunt"){queued=Intent.None;a.pending=i.ToString();return;}
             ScatterGear(a.loc[i],a.seed+i,SupplyRoll(i));a.done[i]=true;Save();return;
         }
         queued=Intent.None;notice=0; a.pending = i.ToString();
@@ -49,7 +49,7 @@ public partial class Crossing
     void EnterBoss()
     {
         a.hunter=0;a.lantern=0; near=-1; a.drops.Clear(); a.boss = true; a.pending = ""; ClearEnemies(); a.zones.Clear(); a.shots.Clear(); fx.Clear(); ClearStage();
-        Heal(Rules.GateHeal); a.p = new(320, 275); Spawn(7, new(320, 110)); Camera(); PhaseCue(.61f); Save();
+        Heal(Rules.GateHeal); a.p = new(320, 275); Spawn(config.Boss.Index, new(320, 110)); Camera(); PhaseCue(.61f); Save();
     }
 
     void Spawn(int k, V pos, bool guard = false)
@@ -65,7 +65,7 @@ public partial class Crossing
         {
             float old = a.wave; a.wave = Math.Max(0, a.wave - dt);
             Hunt(old);
-            if ((a.waves == 1 || Depth>=2) && old > 24 && a.wave <= 24) Spawn(6, Edge());
+            if ((a.waves == 1 || Depth>=2) && old > 24 && a.wave <= 24) Spawn(kindGuard, Edge());
             if (a.wave == 0)
             {
                 PhaseCue(1.05f,true); a.lantern=0; a.waves++; Heal(Rules.WaveHeal); a.rest = 8; a.coin += 15; Earn(100);
@@ -81,11 +81,12 @@ public partial class Crossing
         int count = wave ? Rules.WavePack[a.waves] + Math.Min(Depth,2) : Rules.ScoutPack;
         for (int i = 0; i < count && a.mobs.Count < (wave ? Rules.WaveLimit[a.waves] : 30); i++)
         {
-            int k = i % 4 == 3 ? RandomSource.RangeInt(3, a.waves > 0 ? 6 : 5) : 2;
+            int k = i % 4 == 3 ? RandomSource.RangeInt(kindRunner, a.waves > 0 ? kindGuard : kindBloater) : kindHusk;
             var point=Edge();
             if(point.DistanceTo(a.p)>185)Spawn(k,point);
         }
-        if (!a.done[1] && a.p.DistanceTo(a.loc[1]) < 110) Gate(a.loc[1], false);
+        int lane=Site("lane");
+        if (!a.done[lane] && a.p.DistanceTo(a.loc[lane]) < 110) Gate(a.loc[lane], false);
     }
     V Edge()
     {

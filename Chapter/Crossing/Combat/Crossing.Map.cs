@@ -18,7 +18,7 @@ public partial class Crossing
     {
         if (!map.Active) return;
         a.p = map.Resolve(a.p, 9);
-        foreach (var m in a.mobs) if (m.hp > 0) m.p = map.Resolve(m.p, m.k == 7 ? 22 : 8);
+        foreach (var m in a.mobs) if (m.hp > 0) m.p = map.Resolve(m.p, Boss(m) ? 22 : 8);
         for (int i = a.shots.Count - 1; i >= 0; i--)
             if (map.Blocked(a.shots[i].p, 2)) { Pop(1, a.shots[i].p, 18); a.shots.RemoveAt(i); }
 

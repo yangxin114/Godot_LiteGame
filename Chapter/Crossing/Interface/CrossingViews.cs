@@ -47,7 +47,7 @@ public partial class Crossing
 
     void Sprite(int k, V p, float z, C? tint = null)
     {
-        if(k<8) { Frame(actorSheets[k],16,p,z,false,tint??Colors.White); return; }
+        if(k>=0&&k<config.Actors.Length) { Frame(Sheet(k),16,p,z,false,tint??Colors.White); return; }
         k-=8;
         DrawTextureRectRegion(atlas, new((p - V.One * z / 2).Round(), V.One * z), new(k % 4 * 64, k / 4 * 64, 64, 64), tint ?? Colors.White);
     }
@@ -235,7 +235,7 @@ public partial class Crossing
             for (int i = 0; i < 10; i++)
             {
                 V s = a.loc[i] - cam;
-                if ((i < 3 && !a.done[i] || i == 3 && a.waves == 2) && !new Rect2(22, 63, 596, 222).HasPoint(s))
+                if ((config.IsRelay(i) && !a.done[i] || i == Site("gate") && a.waves == 2) && !new Rect2(22, 63, 596, 222).HasPoint(s))
                 {
 
                     V delta = s - Center;
@@ -249,14 +249,14 @@ public partial class Crossing
                     Orbit(s,15,a.done[i]?Grey:Gold);
                     T(Sites[i][0].ToString(),s.X,s.Y+5,14,a.done[i]?Grey:Paper,true);
                 } else Sprite(Icons[i], s, 49, a.done[i] ? Grey : Colors.White);
-                if(i<3 && a.done[i]) {
-                    Orbit(s,20,Jade,1-a.relayCd[i]/24);
-                    if(a.relayCd[i]<=0) for(int j=0;j<5;j++) {
+                if(config.IsRelay(i) && a.done[i]) {
+                    Orbit(s,20,Jade,1-a.relayCd[config.RelayRank(i)]/24);
+                    if(a.relayCd[config.RelayRank(i)]<=0) for(int j=0;j<5;j++) {
                         float t=(motion*.6f+j*.2f)%1;
                         DrawCircle(s+new V(Mathf.Sin(j*4+t)*18,-35*t),1.4f,new C(Jade,1-t));
                     }
                 }
-                WorldCaption(a.done[i] ? i<3 ? RelayNames[i] : L("已完成") : Sites[i],s.X,s.Y+33,a.done[i]&&i>=3?Grey:Paper);
+                WorldCaption(a.done[i] ? config.IsRelay(i) ? RelayNames[config.RelayRank(i)] : L("已完成") : Sites[i],s.X,s.Y+33,a.done[i]&&i>=3?Grey:Paper);
                 if (i == 0 && !a.barrier) Rect(s.X - 25, s.Y + 10, 50, 6, new("986141"));
             }
         }
@@ -299,9 +299,9 @@ public partial class Crossing
         }
         foreach (var m in a.mobs)
         {
-            if (m.hp <= 0) continue; V p = m.p - cam; float size = m.k == 7 ? 94 : m.k == 6 ? 53 : 32;
+            if (m.hp <= 0) continue; V p = m.p - cam; float size = Boss(m) ? 94 : Elite(m) ? 53 : 32;
             if(m.id==a.hunter){Orbit(p,31,Gold);WorldCaption(Word("守印者","Keeper"),p.X,p.Y-38,Gold);}
-            else if(m.k==6){Orbit(p,29,Gold);WorldCaption(Word("铁甲","Armored"),p.X,p.Y-38,Gold);}
+            else if(Elite(m)){Orbit(p,29,Gold);WorldCaption(Word("铁甲","Armored"),p.X,p.Y-38,Gold);}
             if(m.volley>0)DrawVolley(m,p);
             if (m.wind > 0) Warning(m, p);
             if (m.rush > 0) for (int j = 1; j <= 3; j++) Actor(m.k, p - m.dir * j * 10, size, m.dir, true, .3f, new C(1, .3f, .2f, .4f / j));
@@ -323,7 +323,7 @@ public partial class Crossing
                 DrawArc(p,size*.51f,-1.57f,-1.57f+Mathf.Tau*m.stagger/Rules.StaggerSeconds,40,Jade,2);
                 T(L("破势"),p.X,Math.Max(65,p.Y-size*.6f-6),11,Jade,true);
             }
-            if (opt.bars && m.k != 7) { float width = m.k == 6 ? 44 : 23; Bar(p.X - width / 2, p.Y - size * .59f, width, m.hp / m.max, Red); }
+            if (opt.bars && !Boss(m)) { float width = Elite(m) ? 44 : 23; Bar(p.X - width / 2, p.Y - size * .59f, width, m.hp / m.max, Red); }
         }
         V player = a.p - cam;
         if (a.hp > 0) { DrawHero(player); if (opt.bars) Bar(player.X - 16, player.Y - 28, 32, a.hp / a.max, Jade); }
@@ -409,11 +409,11 @@ public partial class Crossing
             if (i == 3) { Head(L("总闸机房"), L("入场后无法返回。避开落闸，右键命中蓄力中的百骸可打断冲锋。")); Choice(L("进入总闸"), EnterBoss,ButtonKind.Primary);
                 if(BestUnclaimed()!=null)Choice(Word("返回并追踪遗留装备","Return and track loot"),ReturnForLoot);
                 EntranceNotice(); }
-            if(i is 4 or 5){
+            if(KindOf(i) is "crate" or "hunt"){
                 Head(Gear[a.stock],ItemEffect(a.stock));
                 KitIcon(a.stock,new V(208,89),32);
                 Choice(Word("打开补给","Open crate"),()=>{ScatterGear(a.loc[i],a.seed+i,SupplyRoll(i));Finish();});
-                if(i==5){
+                if(KindOf(i)=="hunt"){
                     Choice(Word("挑战守印者 · ","Fight keeper · ")+SealName(SealOffer)+" · "+SealEffect(SealOffer),AcceptHunt);
                     Choice(Word("守印者 · ","Keeper · ")+SealName(DefenseOffer)+" · "+SealEffect(DefenseOffer),()=>AcceptHunt(true));
                 }

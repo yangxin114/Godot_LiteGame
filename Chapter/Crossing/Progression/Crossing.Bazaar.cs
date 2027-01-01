@@ -27,7 +27,7 @@ public partial class Crossing
         _=>Word("灵墨 · 本局术法威力 +9%","Ink · +9% spell power")
     };
     void BuyWare(int id){
-        if(a.pending!="7"||a.done[7]||Demo||!StockPage().Contains(id)||Sold(id)||!Useful(id)||a.coin<Rules.ShopPrices[id])return;
+        if(a.pending!=Site("shop").ToString()||a.done[Site("shop")]||Demo||!StockPage().Contains(id)||Sold(id)||!Useful(id)||a.coin<Rules.ShopPrices[id])return;
         a.coin-=Rules.ShopPrices[id];a.shopSold[a.shopPage]|=1<<id;a.purchases++;
         switch(id){
             case 0:Heal(35);break;
@@ -36,11 +36,11 @@ public partial class Crossing
             case 3:
                 var pool=config.Items.Where(x=>!x.NeedsForge&&string.IsNullOrEmpty(x.Requires)).ToArray();
                 int seed=a.seed^83473;
-                ScatterGear(a.loc[7],seed,config.RollGear(seed,pool[(int)((uint)seed%pool.Length)],false));break;
+                ScatterGear(a.loc[Site("shop")],seed,config.RollGear(seed,pool[(int)((uint)seed%pool.Length)],false));break;
             case 5:a.rolls=2;a.roll=DodgeTime;break;
         }
-        a.done[7]=a.purchases>=2;
-        if(a.done[7])a.pending="";
+        a.done[Site("shop")]=a.purchases>=2;
+        if(a.done[Site("shop")])a.pending="";
         Sound(6);buttons.Clear();Save();Say(Ware(id));
     }
     float ShopBonus(string key){
@@ -51,7 +51,7 @@ public partial class Crossing
         };
     }
     void RotateShop(){
-        if(a.pending!="7"||a.done[7]||a.shopPage!=0||a.coin<Rules.ShopRefresh)return;
+        if(a.pending!=Site("shop").ToString()||a.done[Site("shop")]||a.shopPage!=0||a.coin<Rules.ShopRefresh)return;
         a.coin-=Rules.ShopRefresh;a.shopPage=1;buttons.Clear();cursor=0;Save();Sound(6);
     }
     void TradeView(bool mirror){

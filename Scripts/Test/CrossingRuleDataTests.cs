@@ -7,6 +7,7 @@ using Content;
 sealed class RuleRecorder : IRuleEffects
 {
     public readonly List<(string Trigger, int? Targets)> Fired = new();
+    public IReadOnlyCollection<string> Effects => RuleSchema.Effects;
     public void Apply(EffectDef effect, RuleFiring firing) => Fired.Add((firing.Trigger.Id, firing.Targets));
     public string Names => string.Join(",", Fired.Select(f => f.Trigger).OrderBy(x => x, StringComparer.Ordinal));
     public void Reset() => Fired.Clear();

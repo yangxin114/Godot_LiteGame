@@ -12,6 +12,14 @@ using V = Godot.Vector2;
 public partial class Crossing
 {
     CrossingCatalog config;
+    int kindHusk,kindRunner,kindArcher,kindBloater,kindGuard;
+    int Site(string kind)=>config.SiteOf[kind];
+    string KindOf(int site)=>config.Sites[site].Kind;
+    string ActorRole(int k)=>k>=0&&k<config.Actors.Length?config.Actors[k].Role:"";
+    bool Boss(Mob m)=>config.Actors[m.k].Role=="boss";
+    bool Elite(Mob m)=>config.Actors[m.k].Role=="elite";
+    /// <summary>精英与首领：不可击退、不吃小兵控制，命中率与增伤按重甲结算。</summary>
+    bool Heavy(Mob m)=>Boss(m)||Elite(m);
     RandomService RandomSource => GameRoot.I.Random;
     CrossingInputComponent controlsInput;
     CrossingCombatComponent timers;
@@ -39,12 +47,7 @@ public partial class Crossing
         timers.StartCooldown("E",a.e);
         foreach(var mob in a.mobs) mob.Attach(this,false);
     }
-    float EquippedValue(string effect,float fallback=0)
-    {
-        foreach(int index in a.gear)
-            if(index>=0 && config.Items[index].Effect==effect) return config.Items[index].Value;
-        return fallback;
-    }
+    float EquippedValue(string effect,float fallback=0)=>config.Equipped(a.gear,effect,fallback);
     CrossingCatalog.GearRoll EquippedRoll(int slot)
     {
         if(a.gearRolls==null || slot<0 || slot>=a.gearRolls.Length || slot>=a.gear.Length || a.gear[slot]<0) return null;
@@ -68,14 +71,14 @@ public partial class Crossing
     float PowerOf(int i) => config.Perks[i].Value;
     CrossingCatalog.Weapon EquippedWeapon => config.Weapons[a.weapon];
     CrossingCatalog.Cast Natural=>config.Skills[config.Actors[a.hero].Abilities[0]];
-    CrossingCatalog.Cast Innate=>a.mainArt is "FrostNova" or "StarRain"?config.Skills[a.mainArt]:Natural;
+    CrossingCatalog.Cast Innate=>config.Skills.TryGetValue(a.mainArt??"",out var art)&&CrossingCatalog.Swappable(art)?art:Natural;
     CrossingCatalog.Cast Learned => Active<0?null:config.Skills[config.Perks[Active].Skill];
-    bool Swapped=>a.swapArts&&Learned?.Form is "rain" or "frost";
+    bool Swapped=>a.swapArts&&CrossingCatalog.Swappable(Learned);
     CrossingCatalog.Cast Primary=>Swapped?Learned:Innate;
     CrossingCatalog.Cast Secondary=>Swapped?Innate:Learned;
     void SwapArts()=>SwapArts(true);
     void SwapArts(bool notify){
-        if(Learned?.Form is not ("rain" or "frost"))return;
+        if(!CrossingCatalog.Swappable(Learned))return;
         a.swapArts=!a.swapArts;
         a.q=a.e=Math.Max(a.q,a.e);
         timers.StartCooldown("Q",a.q);timers.StartCooldown("E",a.e);
@@ -86,10 +89,15 @@ public partial class Crossing
     {
         config??=new CrossingCatalog();
         ValidateCombos();
+        // Enemy kinds the combat code treats specially, resolved by id so the table can be reordered or extended.
+        int Kind(string id)=>config.ActorById.TryGetValue(id,out var actor)?actor.Index:throw new InvalidOperationException($"Missing enemy {id}");
+        instructor.k=config.Boss.Index;telemetry.IsElite=Elite;
+        kindHusk=Kind("husk");kindRunner=Kind("runner");kindArcher=Kind("archer");kindBloater=Kind("bloater");kindGuard=Kind("guard");
         foreach(var t in Rules.Trials){
-            if(!config.Weapons.Any(w=>w.Id==t.Weapon)||!config.PerkById.ContainsKey(t.Talent)||
+            if(t.Hero<0||t.Hero>=config.Actors.Length||config.Actors[t.Hero].Kind!="hero"||
+                !config.Weapons.Any(w=>w.Id==t.Weapon)||!config.PerkById.ContainsKey(t.Talent)||
                 !config.Skills.ContainsKey(t.Main)||!config.Perks.Any(p=>p.Skill==t.Auto)||
-                t.Main!=config.Actors[t.Hero].Abilities[0]&&t.Main is not ("FrostNova" or "StarRain")||
+                t.Main!=config.Actors[t.Hero].Abilities[0]&&!CrossingCatalog.Swappable(config.Skills[t.Main])||
                 !Rules.Paths.Any(p=>p.Id==t.Path1)||!Rules.Paths.Any(p=>p.Id==t.Path2))
                 throw new InvalidOperationException("Invalid trial "+t.Label);
         }

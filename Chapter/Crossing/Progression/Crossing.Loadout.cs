@@ -26,20 +26,17 @@ public partial class Crossing
         air.SetShaderParameter("rainfall",sky==2?1f:0f);
     }
 
-    string ItemEffect(int index)
-    {
-        var item=config.Items[index];
-        float v=item.Value;
-        return item.Effect switch {
+    // Every base effect of a piece, in table order. A piece may carry several.
+    string ItemEffect(int index)=>string.Join(" · ",config.Items[index].AllEffects.Select(e=>EffectText(e.Effect,e.Value)));
+    string EffectText(string effect,float v)=>effect switch {
             "rapid_guard"=>Word("1 秒内连击减伤 ","Hits within 1s reduced by ")+$"{100*(1-v):0.#}%",
             "first_guard"=>Word("5 秒无伤后首击减伤 ","After 5s unhurt, reduce next hit ")+$"{100*(1-v):0.#}%",
             "move_bonus"=>Word("移动速度 ","Move speed ")+$"+{v*100:0.#}%",
             "dash_speed"=>Word("闪避距离 ","Dash range ")+$"{380*.18f:0.#} → {v*.18f:0.#}",
             "extra_chain"=>Perks[3]+Word(" · 跳跃目标 "," · targets ")+$"+{v}",
             "fire_seconds"=>Perks[0]+Word(" · 火带持续 "," · fire trail ")+$"+{v}s",
-            _=>L(item.Description)
+            _=>L(config.Items.First(i=>i.AllEffects.Any(e=>e.Effect==effect)).Description)
         };
-    }
 
     void NextPracticeSkill()
     {

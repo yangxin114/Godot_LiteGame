@@ -268,19 +268,19 @@ public partial class Crossing
     {
         float rate = 1 - Math.Clamp(m.wind / config.Actors[m.k].Wind, 0, 1);
         C edge = rate > .8f ? Paper : Red;
-        if (m.k == 2 || m.k == 5)
+        if (m.k == kindHusk || m.k == kindBloater)
         {
-            float radius = m.k == 5 ? 52 : 34;
-            if(m.k==5){
+            float radius = m.k == kindBloater ? 52 : 34;
+            if(m.k==kindBloater){
                 for(int j=0;j<9;j++)DrawCircle(p+V.Right.Rotated(j*2.4f)*(12+22*rate),3+rate*3,new C(TypeInk(Element.Poison),.45f));
             }
-            DrawCircle(p, radius, m.k==5?new C("aaba452e"):new C("e735282e")); DrawCircle(p, radius, edge, false, 2);
+            DrawCircle(p, radius, m.k==kindBloater?new C("aaba452e"):new C("e735282e")); DrawCircle(p, radius, edge, false, 2);
             DrawArc(p, radius - 4, -1.57f, -1.57f + 6.28f * rate, 40, Gold, 3);
         }
         else
         {
-            float width = m.k == 4 ? 6 : m.k == 7 ? 29 : 16;
-            V end = p + m.dir * (m.k == 3 ? 82 : m.k == 4 ? 264 : 165), side = m.dir.Orthogonal() * width;
+            float width = m.k == kindArcher ? 6 : Boss(m) ? 29 : 16;
+            V end = p + m.dir * (m.k == kindRunner ? 82 : m.k == kindArcher ? 264 : 165), side = m.dir.Orthogonal() * width;
             DrawLine(p, end, new("f044354b"), width * 2);
             DrawLine(p + side, end + side, edge, 1); DrawLine(p - side, end - side, edge, 1);
             V tip = p.Lerp(end, rate);

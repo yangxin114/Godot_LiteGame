@@ -45,7 +45,7 @@ public partial class Crossing
         if(missing.Count>0)throw new Exception("missing resources: "+string.Join(", ",missing));
         // 天赋规则与角色一一对应
         var stats=ContentLoader.LoadStats();var tags=ContentLoader.LoadTags();
-        var rules=ContentLoader.ValidateRules(stats,tags,new ContentRefs{Skills=config.Skills.Keys.ToHashSet(),Weapons=config.Weapons.Select(w=>w.Id).ToHashSet()});
+        var rules=ContentLoader.ValidateRules(stats,tags,RuleRefs());
         var talents=rules.Where(r=>r.Source.Type=="talent").Select(r=>r.Id).ToArray();
         var owners=config.Actors.Select(x=>x.Talent).Where(t=>talents.Contains(t)).ToArray();
         if(talents.Length!=owners.Length||talents.Distinct().Count()!=owners.Length||owners.Except(talents).Any()||talents.Except(owners).Any())

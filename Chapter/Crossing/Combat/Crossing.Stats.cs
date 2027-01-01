@@ -20,7 +20,8 @@ public partial class Crossing
         }
         return total;
     }
-    float Other(string key, CrossingCatalog.GearRoll arm=null)=>ShopBonus(key)+GazeBonus(key)+WeaponBonus(arm??(a.arm?.Weapon==a.weapon?a.arm:null),key)+(key switch{
+    float RuleFlat(string key){float flat=0,increased=0;engine?.Modifiers(key,out flat,out increased);return flat;}
+    float Other(string key, CrossingCatalog.GearRoll arm=null)=>RuleFlat(key)+ShopBonus(key)+GazeBonus(key)+WeaponBonus(arm??(a.arm?.Weapon==a.weapon?a.arm:null),key)+(key switch{
         "crit"=>PowerOf(9)*a.perks[9],
         "speed"=>(a.rapid?.18f:0)+(a.burst>0?.4f:0)+a.perks[13]*PowerOf(13),
         "mana_regen"=>PowerOf(14)*a.perks[14],
@@ -29,7 +30,8 @@ public partial class Crossing
     });
     float Stat(string key,bool preview=false,CrossingCatalog.GearRoll arm=null){
         var s=Rules.ById[key];
-        return Math.Min(s.Cap,s.Base+GearSum(key)+Cultivation(key,preview)+Other(key,arm))*StatRate(key);
+        float flat=0,increased=0;engine?.Modifiers(key,out flat,out increased);
+        return Math.Min(s.Cap,(s.Base+GearSum(key)+Cultivation(key,preview)+Other(key,arm))*(1+increased))*StatRate(key);
     }
     float StatRate(string key)=>key=="mana_regen"&&a.gaze==1?1-GazeRate(1):1;
     float StatAfter(string key,float addition){
@@ -62,18 +64,18 @@ public partial class Crossing
     float TargetFactor(Mob m){
         float f=1;
         if(a.gaze==0&&m.hp<m.max*.5f)f+=GazePower(0,a.gazeRank)/100f;
-        if(m.k is 6 or 7)f+=Stat("metal_edge")*(m.fracture>a.time?2:1);
+        if(Heavy(m))f+=Stat("metal_edge")*(m.fracture>a.time?2:1);
         if(m.hp<m.max*.5f)f+=Stat("wood_edge");
         if(m.slow>0||m.stagger>0)f+=Stat("water_edge");
 
         if(m.wind>0||m.rush>0)f+=Stat("earth_edge");
-        if(m.k is 6 or 7 || a.lantern!=0&&a.lantern==m.id)f+=Stat("elite");
+        if(Heavy(m) || a.lantern!=0&&a.lantern==m.id)f+=Stat("elite");
         if(m.hp<=m.max*Rules.ExecuteAt)f+=Stat("execute");
         if(m.stagger>0)f*=1+Rules.StaggerBonus;
-        if(m.k==7&&a.boss&&m.stagger<=0&&m.fracture<=a.time)f*=1-Rules.BoneGuard*(1-Stat("breach"));
-        if(m.k==7&&m.wind>0&&a.guardPhase==0)f*=1-Rules.FirstGuard*(1-Stat("breach"));
-        if(m.k==7&&a.guardPhase>0&&m.fracture>a.time)f*=1+Rules.FractureBonus*Stat("breach");
-        if(m.k==6&&m.wind>0)f*=1-Rules.HeavyReduction*(1-Stat("breach"));
+        if(Boss(m)&&a.boss&&m.stagger<=0&&m.fracture<=a.time)f*=1-Rules.BoneGuard*(1-Stat("breach"));
+        if(Boss(m)&&m.wind>0&&a.guardPhase==0)f*=1-Rules.FirstGuard*(1-Stat("breach"));
+        if(Boss(m)&&a.guardPhase>0&&m.fracture>a.time)f*=1+Rules.FractureBonus*Stat("breach");
+        if(Elite(m)&&m.wind>0)f*=1-Rules.HeavyReduction*(1-Stat("breach"));
         return telemetry.Source=="fire"?f*TrailPower:f;
     }
     float TrailPower=>1+Stat("fire_edge");
