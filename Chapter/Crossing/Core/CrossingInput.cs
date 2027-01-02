@@ -55,6 +55,7 @@ public partial class Crossing
                     }
                 return;
             }
+            if(screen=="gear"&&ItemPress(mouse,mb))return;
             foreach (var b in buttons) if (b.rect.HasPoint(mouse))
             {
                 buttons.Clear(); b.go(); SyncUpgradeGate(); return;
@@ -84,6 +85,10 @@ public partial class Crossing
         if (ev is InputEventMouseMotion mm && mm.Relative.LengthSquared() > 0 && !mapOpen)
             for (int i = 0; i < buttons.Count; i++) if (buttons[i].rect.HasPoint(GetLocalMousePosition())) cursor = i;
         if (ev is not InputEventKey k || !k.Pressed || k.Echo) return;
+        if(screen=="gear"&&quickDetails!=null){
+            if(k.Keycode==Key.Escape){CloseQuick();return;}
+            if(k.Keycode==opt.keys[11]||k.Keycode==opt.keys[12])return;
+        }
         if(openLedger!=LedgerBook.None&&k.Keycode==Key.Escape){OpenBook(LedgerBook.None);return;}
         if(legacyOpen&&k.Keycode==Key.Escape){CloseLegacy();return;}
         if(guideBook&&k.Keycode==Key.Escape){CloseGuide();return;}
@@ -101,10 +106,14 @@ public partial class Crossing
         if(screen=="gear"&&bagOpen&&craftItem==null&&bagCompare&&k.Keycode==Key.Escape){
             CloseComparison();return;
         }
-        if(screen=="gear"&&bagOpen&&!bagCompare&&craftItem==null){
+        if(screen=="gear"&&bagOpen&&quickDetails==null&&!bagCompare&&craftItem==null){
+            if(k.Keycode==Key.Escape){ReturnBag();return;}
             bool up=k.Keycode==Key.Up||k.Keycode==opt.keys[0];
             bool down=k.Keycode==Key.Down||k.Keycode==opt.keys[1];
-            if((up||down)&&MoveBag(up?-1:1))return;
+            if(up||down){
+                int stride=BagRows().Length<=BagColumns?1:BagColumns;
+                if(MoveBag(up?-stride:stride))return;
+            }
         }
         int bound = Array.IndexOf(opt.keys, k.Keycode);
         var keycode = bound >= 0 ? defaults[bound] : Array.IndexOf(defaults, k.Keycode) >= 0 ? Key.None : k.Keycode;
@@ -165,6 +174,12 @@ public partial class Crossing
         if (settings || quitAsk || (screen != "play" && !training) || a.pending != "")
         {
             if (buttons.Count == 0) return;
+            if(screen=="gear"&&bagOpen&&quickDetails==null&&!bagCompare&&craftItem==null&&step!=0){
+                var rows=BagRows();
+                int cell=cursor+step-FirstBagRow;
+                int pageStart=Math.Max(0,Array.IndexOf(rows,bagIndex))/PageSize*PageSize;
+                if(cell>=0&&cell<PageSize&&pageStart+cell<rows.Length)bagIndex=rows[pageStart+cell];
+            }
             cursor = (cursor + step + buttons.Count) % buttons.Count;
             if (keycode == Key.F || screen=="gear" && (keycode is Key.Enter or Key.KpEnter))
             {
@@ -176,6 +191,7 @@ public partial class Crossing
         switch (keycode)
         {
             case Key.Space: RequestAction(Intent.Dodge);break;
+            case Key.E: RequestAction(Intent.Secondary);break;
             case Key.Q: RequestAction(Intent.Primary);break;
             case Key.F: if(!CollectGear())Interact(); break;
             case Key.R: if (a.charge >= 100) { Pop(3, a.p, 190, 0, .45f); a.burst = 8; a.charge = 0; Cue(0,.69f);Cue(3,.82f); Flash(a.p, 85, Gold); } else Denied(Word("源质不足","Need essence")); break;

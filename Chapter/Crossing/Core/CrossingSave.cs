@@ -65,7 +65,9 @@ public partial class Crossing
         if(run.purchases is <0 or >2||run.shopSold?.Length!=2||run.shopSold.Any(x=>x is <0 or >255)||run.shopPage is <0 or >1||run.gaze is < -1 or >2)return false;
         if(run.vow is < -1 or >2||run.vow!=run.gaze){run.vow=-1;run.vowDone=false;}
         if(!config.Skills.TryGetValue(run.mainArt??"",out var art)||!Customization.CrossingCatalog.Swappable(art))run.mainArt="";
-        run.autoMode=Math.Clamp(run.autoMode,0,2);run.specialty=Math.Clamp(run.specialty,0,3);
+        run.artLocks??=new();
+        if(run.autoMode is <0 or >2)run.autoMode=2;
+        run.specialty=Math.Clamp(run.specialty,0,3);
         run.gazeRank=Math.Clamp(run.gazeRank,0,Rules.GazeCap);
         var study=Rules.Legacy.FirstOrDefault(x=>x.Id==run.legacy);
         run.charges=Math.Clamp(run.charges,0,study?.Value??0);

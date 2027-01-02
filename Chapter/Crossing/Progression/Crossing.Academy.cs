@@ -21,8 +21,8 @@ public partial class Crossing
         _=>Word("同次施法重叠爆炸伤害 ","Overlapping bursts deal ")+Percent(Rules.RepeatBlast)
     };
     void Study(Cast c,int perk){
-        bool known=c==Innate||a.ranks.ContainsKey(c.Id)||Has(perk);
-        if(known&&c!=Innate&&!Has(perk)){SetSecondary(perk);return;}
+        bool known=c==Primary||c==Secondary||a.ranks.ContainsKey(c.Id);
+        if(known&&c!=Primary&&c!=Secondary){EquipArt(c,true);return;}
         if(!known&&a.level<3&&!Demo){feedback=Word("三级免费试学","Free at level 3");return;}
         if(!known){a.ranks[c.Id]=1;SetSecondary(perk);return;}
         if(Points==0||Rank(c)>=Rules.SkillMax){feedback=Points==0?Word("升级角色可获得技能点","Level up to earn a point"):Word("等级已满","Max rank");return;}
@@ -34,57 +34,92 @@ public partial class Crossing
         if(!Demo)a.spent=Math.Max(0,a.spent-Rank(retired)+1);
         a.ranks[retired.Id]=1;
     }
-    void RestoreFireball(){
-        if(Swapped)SwapArts(false);
-        if(Innate==Natural)return;
-        RefundArt(Innate);a.mainArt="";skillIndex=0;queued=Intent.None;
-        Changed(Word("火球已归位 · 原主术退点","Fireball restored · main refunded"));
-    }
-    void SetSecondary(int perk){
-        if(config.Perks[perk].Skill==Primary.Id)return;
-        if(Active>=0){
-            RefundArt(Secondary);
-            if(Swapped){a.mainArt=Primary.Id;a.swapArts=false;}
-            a.perks[Active]=0;
+    void RestoreFireball()=>EquipArt(Natural,false);
+    void SetSecondary(int perk)=>EquipArt(config.Skills[config.Perks[perk].Skill],true);
+    void EquipArt(Cast next,bool second){
+        if(a.level<3&&!Demo)return;
+        var q=Primary;var e=Secondary;
+        var old=second?e:q;
+        if(next==old)return;
+        if(next!=null&&(next==q||next==e)){
+            if(e!=null)SwapArts();
+            return;
         }
-        a.perks[perk]=1;a.wind=Has(0)&&Has(6)&&(a.done[Site("shrine")]||Demo);
-        a.haste=0;queued=Intent.None;
-        Changed(Word("自动副技 · ","Auto · ")+Perks[perk]);
+        if(next==null&&!second)return;
+        a.requestAuto=false;
+        if(old!=null){
+            a.artLocks[old.Id]=Math.Max(0,second?a.e:a.q);
+            RefundArt(old);
+        }
+        if(second)e=next;else q=next;
+        // Natural has no perk ID. Encode it in the innate field even when bound to E.
+        if(Active>=0)a.perks[Active]=0;
+        a.swapArts=e==Natural;
+        var innate=a.swapArts?e:q;
+        var extra=a.swapArts?q:e;
+        a.mainArt=innate==Natural?"":innate.Id;
+        if(extra!=null)a.perks[config.Perks.First(p=>p.Skill==extra.Id).Index]=1;
+        if(next!=null)a.ranks.TryAdd(next.Id,1);
+        float remaining=next==null?0:a.artLocks.GetValueOrDefault(next.Id);
+        if(second){a.autoMode=2;a.e=Math.Max(a.e,remaining);}
+        else a.q=Math.Max(a.q,remaining);
+        timers.StartCooldown("Q",a.q);timers.StartCooldown("E",a.e);
+        a.wind=Has(0)&&ComboSlot("SwiftStep")&&(a.done[Site("shrine")]||Demo);
+        if(old?.Form=="speed")a.haste=0;
+        ClearCombo();queued=Intent.None;
+        Changed(KeyName(second?5:4)+" · "+(next==null?Word("空槽","Empty"):L(next.Data.SkillName)));
     }
     void Academy(){
-        LedgerPanel(39,71,208,200,Gold);
+        LedgerPanel(39,71,134,199,Gold);
+        LedgerPanel(177,71,70,199,Jade);
+        T(Word("已装配","Slots"),212,88,11,Gold,true);
+        Icon(Primary.Icon,new(212,111),32);
+        T(KeyName(4)+" "+L(Primary.Data.SkillName),212,139,Column(10,67),Paper,true);
+        if(Secondary!=null)Icon(Secondary.Icon,new(212,160),32);
+        T(Secondary==null?Word("待装配","Empty"):KeyName(5)+" "+L(Secondary.Data.SkillName),212,187,Column(10,67),Grey,true);
         LedgerPanel(251,70,348,224,Jade);
-        int[] list=new[]{-1}.Concat(config.Perks.Where(p=>!string.IsNullOrEmpty(p.Skill)&&p.Skill!=Innate.Id).Select(p=>p.Index)).ToArray();
-        Cast Get(int i)=>i<0?Innate:config.Skills[config.Perks[i].Skill];
+        int[] list=new[]{-1}.Concat(config.Perks.Where(p=>!string.IsNullOrEmpty(p.Skill)&&p.Skill!=Natural.Id).Select(p=>p.Index)).ToArray();
+        Cast Get(int i)=>i<0?Natural:config.Skills[config.Perks[i].Skill];
         skillIndex=Math.Clamp(skillIndex,0,list.Length-1);
         int start=skillIndex/8*8;
         if(list.Length>8)Btn(ButtonKind.Page,$"{start/8+1}/{(list.Length+7)/8} ▶",51,298,84,()=>skillIndex=start+8<list.Length?start+8:0);
         for(int i=start;i<Math.Min(list.Length,start+8);i++){
-            int j=i,id=list[i],y=73+(i-start)*26;
+            int j=i,id=list[i],y=73+(i-start)*24;
             var c=Get(id);
-            bool on=id<0||Has(id);
+            bool on=c==Primary||c==Secondary;
             string name=L(c.Data.SkillName);
-            if(skillIndex==i||cursor==buttons.Count)Rect(51,y,193,25,new Color(Jade,.15f));
-            if(skillIndex==i)Rect(46,y,3,24,Gold);
-            Icon(c.Icon,new V(65,y+12),22);
-            T(name,82,y+17,Fit(name,12,91),on?Jade:Paper);
-            if(PendingArt(c))T("◆",231,y+17,10,Gold);
-            string tag=on?SlotKey(c==Primary?2:3)+"  ": "";
-            T(on||a.ranks.ContainsKey(c.Id)?tag+"Lv."+Rank(c):Word("未学","New"),179,y+17,10,Gold);
-            buttons.Add((new Rect2(51,y,193,25),name,()=>{skillIndex=j;feedback="";}));
+            if(skillIndex==i||cursor==buttons.Count)Rect(42,y,129,23,new Color(Jade,.15f));
+            if(skillIndex==i)Rect(42,y,2,23,Gold);
+            Icon(c.Icon,new V(56,y+11),22);
+            T(name,69,y+16,Fit(name,11,61),on?Jade:Paper);
+            if(PendingArt(c))T("◆",126,y+17,10,Gold);
+            string tag=on?(c==Primary?KeyName(4):KeyName(5)):"";
+            T(on||a.ranks.ContainsKey(c.Id)?tag+Rank(c):Word("未学","New"),151,y+16,10,Gold,true);
+            buttons.Add((new Rect2(42,y,129,23),name,()=>{skillIndex=j;feedback="";}));
         }
         int perk=list[skillIndex];var cast=Get(perk);
-        bool equipped=perk<0||Has(perk);
+        bool equipped=cast==Primary||cast==Secondary;
         bool learned=equipped||a.ranks.ContainsKey(cast.Id);
         string nameplate=L(cast.Data.SkillName)+(learned?"   Lv."+Rank(cast)+" / "+Rules.SkillMax:Word("   未学","   New"));
         T(nameplate,258,89,Fit(nameplate,15,177),Gold);
+        DrawLine(new V(222,198),new V(222,253),new Color(Grey,.6f));
+        for(int n=0;n<3;n++){
+            int rank=n==0?1:n==1?Rules.BranchRank:Rules.AwakenRank;
+            int y=201+n*25;
+            bool met=learned&&Rank(cast)>=rank;
+            DrawCircle(new V(222,y),5,met?Jade:Grey);
+            T("Lv."+rank,199,y+4,Column(9,26),met?Jade:Grey,true);
+        }
         int step=170/Rules.SkillMax;
         for(int level=1;level<=Rules.SkillMax;level++){
             bool node=level==Rules.BranchRank||level==Rules.AwakenRank;
             Rect(258+(level-1)*step,96,step-2,node?5:3,learned&&level<=Rank(cast)?(node?Gold:Jade):new Color(Grey,.3f));
         }
-        string action=!learned&&(a.level>=3||Demo)?Word("免费试学","Try free"):!learned?Word("三级开放","Lv3 required"):!equipped?Word("切换自动副技","Equip auto"):Word("升级 · 1 点","Rank up · 1 SP");
-        if(!equipped||Rank(cast)<Rules.SkillMax)Btn(ButtonKind.Primary,action,441,71,144,()=>Study(cast,perk),equipped?Points>0:learned||a.level>=3||Demo);
+        if(equipped)Btn(ButtonKind.Primary,Rank(cast)>=Rules.SkillMax?Word("已满级","Max"):Word("研习 · 1 点","Study · 1 SP"),441,71,144,()=>Study(cast,perk),Points>0&&Rank(cast)<Rules.SkillMax);
+        else foreach(bool second in new[]{false,true}){
+            string label=a.level>=3||Demo?Word("装入 ","Equip ")+KeyName(second?5:4):Word("三级开放","Lv3");
+            Btn(ButtonKind.Primary,label,second?515:441,71,70,()=>EquipArt(cast,second),a.level>=3||Demo);
+        }
         string hint=CastHint(cast)+(cast.Form=="projectile"?" ×"+Shots(cast):"");
         var matches=Rules.Combos.Where(c=>c.First==cast.Id||c.Second==cast.Id).Select(c=>Word(c.Name,c.English)).ToArray();
         if(matches.Length>0)hint+=Word(" · 合招 "," · Combo ")+string.Join("/",matches);
@@ -113,15 +148,14 @@ public partial class Crossing
         T(reuse,510,131,Column(11,76),Gold);
         string next=Rank(cast)>=Rules.SkillMax?Word("已满级","Max rank"):Word("每级 +","Rank +")+(cast.Form=="speed"?Percent(Rules.RankHaste):Percent(Rules.RankPower))+Word("  ·  冷却 −","  ·  CD −")+Percent(Rules.RankCooldown);
         T(next,258,148,Fit(next,11,325),Grey);
-        ArtRow(cast,false,168,learned);ArtRow(cast,true,216,learned);
-        string note=Word("共享研习点 · 换副技返还升级点，保留冷却","Swap refunds upgrades, keeps cooldown");
+        ArtRow(cast,false,168,equipped);ArtRow(cast,true,216,equipped);
+        string note=Word("共享研习点 · 替换返还研习点，保留冷却","Swap refunds upgrades, keeps cooldown");
         if(cast==Secondary)note=AutoHint(cast);
-        if(!equipped&&Swapped){note=Word("保留当前主术 · 替换自动技并退点","Keeps main, refunds auto skill");}
-        else if(!equipped&&Active>=0){
-            note=Word("返还升级点 · 替换 ","Auto · replaces ")+Perks[Active];
-            var lost=config.Links.FirstOrDefault(r=>Linked(r)&&(r.First==Active||r.Second==Active));
-            if(lost!=null)note+=Word(" · 暂停联动 "," · lose ")+LinkName(lost);
-        }
+        if(cast.Id=="FireFan"&&equipped&&School(cast,true)==2)note=Word("命中两敌后，4 秒内下次普攻附带 50% 单弹范围火伤","Hit two foes · next attack within 4s adds 50% splash");
+        if(!equipped)note=Word("替换退点 ","Refund ")+KeyName(4)+" − "+(Rank(Primary)-1)+" / "+KeyName(5)+" − "+(Secondary==null?0:Rank(Secondary)-1)+Word(" · 副槽换装转手动"," · secondary resets to manual");
+        if(!equipped&&a.level<3&&!Demo)note=Word("角色三级开放双槽 · 可自由搭配两门不同术法","Equip two different spells at Lv3");
+        if(!equipped&&Has(1)&&ComboSlot(Natural.Id))note+=Word(" · 换下火球暂停折返"," · Recall needs Fireball");
+        if(!equipped&&Has(0)&&ComboSlot("FireFan"))note+=Word(" · 卸扇减弱踏焰"," · Fan boosts Firestep");
         if(PoisonArt(cast)){
             string poison=cast.Id=="WhirlSlash"?Word($"毒刃附加 {Percent(Rules.BladePoison)} 毒伤",$"Venom +{Percent(Rules.BladePoison)}")+" · "+PoisonSummary():
                 Word($"毒爆消耗余毒 · 本体 {Percent(Rules.PoisonMain)} · 邻近 {Rules.BlastTargets} 敌各 {Percent(Rules.PoisonSplash)}",$"Burst · {Percent(Rules.PoisonMain)} + {Rules.BlastTargets} nearby × {Percent(Rules.PoisonSplash)}");
@@ -134,7 +168,7 @@ public partial class Crossing
             T(label,x+w/2,286,Fit(label,10,w-4),Jade,true);
             buttons.Add((rect,label,click));
         }
-        if(Innate!=Natural)Option(149,97,Word("恢复火球","Fireball"),RestoreFireball);
+        if(Secondary!=null)Option(149,97,Word("卸下副术","Clear secondary"),()=>EquipArt(null,true));
         if(equipped&&Rank(cast)>1&&!Demo&&a.spent>0)
             Option(52,94,Word("退回一级 · 返还 1 点","Refund 1 SP"),()=>{
                 if(Rank(cast)<=1||a.spent<=0)return;
@@ -153,8 +187,8 @@ public partial class Crossing
                 _=>Word("扩大范围，追加跳跃","Area and jumps")
             });
         });
-        if(Learned?.Form is "rain" or "frost")Option(367,103,Word("主副互换","Swap slots"),SwapArts);
-        if(Secondary!=null)Option(474,108,a.autoMode switch{1=>Word("积极施放","Aggressive"),2=>Word("暂停副技","Paused"),_=>Word("预留灵力","Reserve")},()=>{a.autoMode=(a.autoMode+1)%3;Changed(a.autoMode==2?Word("已暂停自动施法","Auto paused"):AutoHint(Secondary));});
+        if(Secondary!=null)Option(367,103,Word("主副互换","Swap slots"),SwapArts);
+        if(CanAuto(Secondary))Option(474,108,a.autoMode switch{1=>Word("积极施放","Aggressive"),2=>Word("手动施放","Manual"),_=>Word("预留灵力","Reserve")},()=>{a.autoMode=(a.autoMode+1)%3;Changed(a.autoMode==2?Word("已暂停自动施法","Auto paused"):AutoHint(Secondary));});
     }
     void Glyph(int id,V p,float size){
         id=config.Weapons[id].Glyph;

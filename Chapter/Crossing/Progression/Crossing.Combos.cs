@@ -17,7 +17,7 @@ public partial class Crossing
               c.Window<=0||c.Cooldown<=0||c.Value<=0||WeaponPattern(c.Weapon)!="bow"&&c.Radius<=0||WeaponPattern(c.Weapon)!="blade"&&c.Power<=0||
               WeaponPattern(c.Weapon)=="rifle"&&(c.Value>8||c.Value!=(int)c.Value)))throw new InvalidOperationException("Invalid weapon combos");
     }
-    bool ComboSlot(string id)=>Primary.Id==id||Secondary?.Id==id&&a.autoMode!=2;
+    bool ComboSlot(string id)=>Primary.Id==id||Secondary?.Id==id;
     bool ComboGear(ComboRule c)=>GearSum(c.StatA)>0||GearSum(c.StatB)>0;
     void ClearCombo(){a.comboArt="";a.comboUntil=0;}
     void PrimeCombo(string id){
@@ -122,7 +122,7 @@ public partial class Crossing
         Rect(231,178,359,70,new Color(Gold,.055f));
         void Line(int y,string s,Color color,int size=12)=>T(s,234,y,Fit(s,size,346),color);
         string SkillName(string id)=>(ComboSlot(id)?"◆ ":"◇ ")+L(config.Skills[id].Data.SkillName);
-        string need=!current?Word("先换武器","Equip weapon"):!ready?Word("缺起手术法或副技已暂停","Equip opener or resume auto"):
+        string need=!current?Word("先换武器","Equip weapon"):!ready?Word("缺起手术法","Equip opener"):
             a.comboReady>a.time?Word("冷却中 ","Cooldown ")+$"{a.comboReady-a.time:0.0}s":
             a.comboUntil>a.time?Word("待接招 ","Primed ")+$"{a.comboUntil-a.time:0.0}s":Word("可以起手","Ready");
         string header=Word(c.Name,c.English)+"   ·   "+need;
@@ -131,9 +131,31 @@ public partial class Crossing
         T(duration,540,95,Fit(duration,11,90),Grey,true);
         Rect(230,106,2,60,ready&&current?Jade:Grey);
         Rect(230,178,2,70,gear?Gold:Grey);
-        Line(120,Word("① 施放 ","1 Cast ")+SkillName(c.First)+Word(" 或 "," or ")+SkillName(c.Second),ready?Jade:Paper);
-        Line(141,Word($"② {c.Window} 秒内  ",$"② Within {c.Window}s  ")+ComboAction(c),Paper);
-        Line(162,Word("基础  ","Base  ")+info.Basic,Jade);
+        void Node(int x,int icon,string label,bool met,Action go,bool arm=false){
+            var area=new Rect2(x,106,113,31);
+            var color=met?Jade:Grey;
+            DrawRect(area,new Color(color,cursor==buttons.Count?.28f:.1f));
+            DrawRect(area,color,false);
+            if(arm)Glyph(icon,new(x+15,121),25);else Icon(icon,new(x+15,121),24);
+            T(label,x+30,126,Fit(label,11,80),met?Jade:Paper);
+            buttons.Add((area,label,go));
+        }
+        void OpenArt(string id){
+            Page(2);skillIndex=0;
+            if(id==Natural.Id)return;
+            var skills=config.Perks.Where(p=>!string.IsNullOrEmpty(p.Skill)&&p.Skill!=Natural.Id).ToArray();
+            skillIndex=Math.Max(0,Array.FindIndex(skills,p=>p.Skill==id)+1);
+        }
+        Node(235,config.Skills[c.First].Icon,SkillName(c.First),ComboSlot(c.First),()=>OpenArt(c.First));
+        Node(359,config.Skills[c.Second].Icon,SkillName(c.Second),ComboSlot(c.Second),()=>OpenArt(c.Second));
+        Node(477,comboIndex,L(config.Weapons[comboIndex].Name).Split('/')[0],current,()=>{
+            int index=a.arsenal.FindIndex(r=>r.Weapon==comboIndex);
+            OpenArms(current?0:index+1);
+            if(!current&&index<0)feedback=Word("本趟尚未持有该兵型","Weapon unavailable this run");
+        },true);
+        T(Word("或","/"),353,125,9,Gold,true);
+        Line(150,Word($"起手 → {c.Window} 秒内  ",$"Cast → within {c.Window}s  ")+ComboAction(c),Paper,11);
+        Line(165,Word("基础  ","Base  ")+info.Basic,Jade);
         Rect(234,174,346,1,new Color(Gold,.35f));
         string StatNeed(string key)=>(GearSum(key)>0?"◆ ":"◇ ")+StatLabel(Rules.ById[key]);
         Line(194,Word("装备词缀  ·  ","Gear affix  ·  ")+StatNeed(c.StatA)+Word(" 或 "," or ")+StatNeed(c.StatB),gear?Jade:Gold);

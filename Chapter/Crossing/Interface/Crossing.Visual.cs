@@ -148,6 +148,12 @@ public partial class Crossing
             Stand(a.hero,player,46,a.immune>0?Red:Colors.White);
         }
         else Actor(a.hero, player, 40, look, walking, Math.Clamp(actionTime / .24f, 0, 1), a.immune > 0 ? new C(2, 1, 1) : Colors.White);
+        if(Primary.Form=="rain"||Secondary?.Form=="rain"){
+            var rain=Primary.Form=="rain"?Primary:Secondary;
+            if((rain==Primary?a.q:a.e)<=0&&a.mp>=SkillCost(rain)&&!OnSkills)
+                DrawArc(SkillPoint(rain,null).Value-cam,SkillArea(rain),0,Mathf.Tau,40,new Color(Jade,.6f),1);
+        }
+        if(a.emberUntil>a.time)DrawArc(player,26,0,Mathf.Tau*(a.emberUntil-a.time)/4,32,Gold,2);
         DrawArc(player, 20, a.aim.Angle() - .3f, a.aim.Angle() + .3f, 10, Jade, 2);
         if (Has(4)) for (int i = 0; i < 2; i++)
             {
@@ -155,13 +161,34 @@ public partial class Crossing
                 Frame(particles, 1, player + blade * 44, 29, false, Colors.White, blade.Angle());
             }
     }
+    void VillageRadar(){
+        var origin=new V(546,53);
+        const float scale=80f/1536;
+        Rect(543,50,86,66,new C("08171bd9"));
+        DrawRect(new Rect2(origin,new V(80,60)),new C(Grey,.6f),false);
+        V player=origin+a.p*scale;
+        for(int i=0;i<a.loc.Length;i++){
+            if(a.done[i]&&!config.IsRelay(i))continue;
+            V point=origin+a.loc[i]*scale;
+            DrawCircle(point,1.6f,config.IsRelay(i)?Jade:Gold);
+        }
+        if(HasRoute){
+            V target=origin+RouteTarget*scale;
+            DrawLine(player,target,new C(Gold,.8f));
+            DrawCircle(target,3,Gold,false,1);
+        }
+        DrawCircle(player,3,Ink);
+        DrawCircle(player,2,Colors.White);
+        Rect(544,111,85,13,new C(Ink,.93f));
+        T(KeyName(9)+L(" 区域图"),586,121,Column(10,80),Paper,true);
+    }
     void DrawPanel()
     {
         Wash(-9,-1,210,64); Orbit(new(30,32),19,Gold,a.charge/100);
         Sprite(a.hero, new(30, 32), 42);
         T($"Lv.{a.level}  {L(config.Actors[a.hero].Name)}", 54, 21, Column(11,85), Paper);
         T($"{Math.Max(0, (int)Math.Ceiling(a.hp))}/{a.max:0.#}", 141, 21, Column(11,51), Gold);
-        Bar(54, 26, 121, a.hp / a.max, Red);
+        Bar(54, 26, 121, a.hp / a.max, a.hp<a.max*.25f?Red.Lightened(.2f+.19f*MathF.Sin((float)clock*6)):Red);
         Bar(54, 34, 121, a.mp / 100, Jade);
         Bar(54, 42, 121, a.burst > 0 ? a.burst / 8 : a.charge / 100, Gold);
         Experience();
@@ -207,7 +234,38 @@ public partial class Crossing
                 }
             }
         }
-        if (!a.boss) T(KeyName(9) + L(" 区域图"), 540, 61, Column(11,95), Paper); Hotbar();
+        if(!a.boss&&!training)VillageRadar();
+        if(!training){
+            int y=109;
+            void Status(string name,float remaining,C tone){
+                if(remaining<=0)return;
+                Rect(12,y-11,86,15,new C(Ink,.74f));
+                T(name,16,y,Column(10,48),tone);
+                T($"{remaining:0.0}s",65,y,Column(10,32),Paper);
+                y+=16;
+            }
+            Status(Word("疾行","Haste"),a.haste,Jade);
+            Status(Word("爆发","Burst"),a.burst,Gold);
+            Status(Word("反击","Counter"),a.counter,Gold);
+        }
+        if(!training){
+            for(int i=0;i<pickupFeed.Count;i++){
+                var entry=pickupFeed[i];
+                if(entry.until<=clock)break;
+                int y=291-i*18;
+                float opacity=(float)Math.Min(1,(entry.until-clock)*2);
+                Rect(456,y-13,172,17,new C(Ink,opacity*.78f));
+                T(entry.label,461,y,Column(10,162),new C(Jade,opacity));
+            }
+            Wash(0,307,162,42);
+            Glyph(a.weapon,new(23,328),30);
+            T(ArmName(a.arm)+" +"+a.arm.Forge,43,326,Column(11,110),QualityColor(a.arm));
+            var combo=ComboFor(EquippedWeapon.Id);
+            bool primed=a.comboUntil>a.time&&ComboSlot(a.comboArt);
+            string label=Word(combo.Name,combo.English)+(primed?" "+(a.comboUntil-a.time).ToString("0.0")+"s":"");
+            T(label,43,340,Column(10,112),primed?Jade:Grey);
+        }
+        Hotbar();
     }
     // Rebuild the sketch only when opening Tab or changing the pin. Gameplay is paused here.
     Prize lootPin;

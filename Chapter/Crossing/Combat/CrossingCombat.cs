@@ -207,6 +207,7 @@ public partial class Crossing
                     float bonus=mod=="blade.1"&&finisher&&targets.Count==1?.3f:
                         mod=="pike.1"&&targets[0]!=m?.25f:punish&&a.punishTarget==m.id?.45f:0;
                     Hit(m, (1+EquippedValue("melee_bonus"))*WeaponPower*EquippedWeapon.Damage*tip*(finisher?Rules.Finisher:1f), true,bonus:bonus);
+                    if(!heavy)ReleaseEmber(m.p);
                     if ((finisher && EquippedWeapon.Pattern == "blade") || tip > 1)
                     {
                         ResolveCombo(m, EquippedWeapon.Id);
@@ -221,17 +222,19 @@ public partial class Crossing
                 }
             }
         }
-        AutoCast();
+        a.requestAuto=true;
     }
-    string AutoHint(Customization.CrossingCatalog.Cast c)=>a.autoMode==2?Word("副技已暂停","Auto paused"):c.Form=="heal"
+    // A pre-dual-slot save may keep its existing automatic cast until switched to manual or replaced.
+    bool CanAuto(Customization.CrossingCatalog.Cast c)=>c!=null&&(c.Form is "arc" or "area" or "heal"||c==Secondary&&a.autoMode is 0 or 1);
+    string AutoHint(Customization.CrossingCatalog.Cast c)=>!CanAuto(c)||a.autoMode==2?Word("手动施放 · ","Manual · ")+KeyName(5):c.Form=="heal"
         ?Word("攻击时生命不高于 ","On attack at HP ≤ ")+Percent(Rules.AutoHealAt)+Word(" 自动治疗"," · auto heal")
         :a.autoMode==1?Word("积极施放 · 不预留灵力","Aggressive · no MP reserve"):Word("攻击或施放主技时自动触发 · 预留主技灵力","Auto on attack or main cast · saves MP for main");
     void AutoCast(){
         var cast=Secondary;
-        if(a.autoMode==2||cast==null||a.e>0||a.hp<=0||a.mp<SkillCost(cast)+(a.autoMode==1?0:SkillCost(Primary)))return;
+        if(!CanAuto(cast)||queued==Intent.Secondary||a.autoMode==2||cast==null||a.e>0||a.hp<=0||a.mp<SkillCost(cast)+(a.autoMode==1?0:SkillCost(Primary)))return;
         var plan=Plan(cast);
         if(plan.Requires.Contains("hp_missing")){
-            if((!training||a.boss)&&a.hp>a.max*Rules.AutoHealAt)return;
+            if(a.hp>a.max*Rules.AutoHealAt)return;
             Skill(true,a.p);return;
         }
         float reach=plan.Reach switch{
@@ -267,16 +270,18 @@ public partial class Crossing
         Pop(3,a.p,66);a.mp-=cost;CastCue(cast.Id);Awaken(cast);BeginCast();
         timers.StartCooldown(second?"E":"Q",cooldown);
         if(second) a.e=cooldown; else a.q=cooldown;
-        RunSkillBlocks(cast,second,direction,autoTarget);
-        PrimeCombo(cast.Id);
-        if(!second)AutoCast();
+        RunSkillBlocks(cast,autoTarget.HasValue,direction,autoTarget);
+        if(!autoTarget.HasValue||a.comboUntil<=a.time)PrimeCombo(cast.Id);
+        if(!second)a.requestAuto=true;else if(!autoTarget.HasValue)a.requestAuto=false;
     }
     void PlayerTick(float dt)
     {
         float step = dt * (a.burst > 0 ? 1.5f : 1);
         if ((a.chargeWindow -= dt) <= 0) { a.chargeWindow = 1; a.killCharge = 0; }
         a.time += dt; a.hurt += dt; Sustain(dt); a.mp = Math.Min(100, a.mp + dt * Stat("mana_regen"));
-        a.attack -= dt; a.special -= dt; timers.Advance(step); a.q=timers.Remaining("Q"); a.e=timers.Remaining("E"); a.immune -= dt; a.haste -= dt; a.burst -= dt; a.dashTime -= dt;
+        a.attack -= dt; a.special -= dt; timers.Advance(step);
+        if(a.artLocks.Count>0)foreach(var id in a.artLocks.Keys.ToArray()){a.artLocks[id]-=step;if(a.artLocks[id]<=0)a.artLocks.Remove(id);}
+        a.q=timers.Remaining("Q"); a.e=timers.Remaining("E"); a.immune -= dt; a.haste -= dt; a.burst -= dt; a.dashTime -= dt;
         a.lightning -= dt; a.regen -= dt; a.trail -= dt;
         if (a.rolls < 2 && (a.roll -= dt) <= 0) { a.rolls++; a.roll = DodgeTime; }
         V dir = Movement();
@@ -293,6 +298,7 @@ public partial class Crossing
         EmitDashThrough();
         FlushIntent(dt);ResolveBuild(dt);
         if (!consumedLeft && !OnSkills && a.dashTime <= 0 && Input.IsMouseButtonPressed(MouseButton.Left) && !testing) Attack(false);
+        if(a.requestAuto){a.requestAuto=false;AutoCast();}
         if (a.wind && a.haste > 0 && a.trail <= 0 && a.zones.Any(z => z.kind == 1 && z.p.DistanceTo(a.p) < z.r))
         {
             a.trail = .32f; a.zones.Add(new() { kind = 1, t = 2, r = 24, p = a.p });
@@ -306,6 +312,12 @@ public partial class Crossing
             if (Has(7) && a.mobs.Count > 0) Shoot(a.p, a.p.DirectionTo(a.mobs.MinBy(m => m.p.DistanceTo(a.p)).p), 0, PowerOf(7));
         }
     }
+    void ReleaseEmber(V point){
+        if(a.emberUntil<=a.time)return;
+        a.emberUntil=0;
+        Flash(point,42,Gold);
+        telemetry.Via("skill",()=>Area(point,42,a.emberPower,false,false,Element.Ember));
+    }
     void SpellBlast(Shot s){
         telemetry.Via("skill",()=>{
             Flash(s.p,s.radius,Gold);
@@ -313,6 +325,14 @@ public partial class Crossing
                 if(m.hp<=0||m.p.DistanceTo(s.p)>=s.radius+(Boss(m)?25:6))continue;
                 bool repeat=s.volleyId>0&&m.lastBlast==s.volleyId;
                 m.lastBlast=s.volleyId;
+                if(s.gather){
+                    bool ready=s.firstTarget>=0&&s.firstTarget!=m.id;
+                    foreach(var sibling in a.shots.Where(x=>x.fan&&x.volleyId==s.volleyId)){
+                        sibling.firstTarget=m.id;
+                        if(ready)sibling.gather=false;
+                    }
+                    if(ready){a.emberUntil=a.time+4;a.emberPower=s.dmg*.5f;Flash(a.p,22,Gold,Word("聚焰","Ember"));}
+                }
                 FanHit(s,m,repeat);
             }
         });
@@ -320,7 +340,7 @@ public partial class Crossing
     void Recall(Shot s){
         Pop(2,s.p,105);SpellBlast(s);
         var r=config.Links[1];
-        if(Has(1)){Arc(s.p,Focused?1:r.Hits+(Wide?2:0),r.Radius,r.Damage*(Linked(r)?1:.55f)*(Focused?1.6f:1));Cue(5,1.42f,-3);}
+        if((!s.fan&&Has(1))){Arc(s.p,Focused?1:r.Hits+(Wide?2:0),r.Radius,r.Damage*(Linked(r)?1:.55f)*(Focused?1.6f:1));Cue(5,1.42f,-3);}
         s.life=.95f;s.back=true;s.v=s.p.DirectionTo(a.p)*240;
         Emit(ShotEvent("on_projectile_return",s));
     }
@@ -336,7 +356,7 @@ public partial class Crossing
                 V stop=map.Travel(s.p,end,2,out _);
                 if(s.kind!=2) BreakAt(stop,10);
                 Pop(1,stop,18);
-                if(s.kind==1 && Has(1) && !s.back){
+                if(s.kind==1 && (!s.fan&&Has(1)) && !s.back){
                     s.p=stop;Recall(s);continue;
                 }
                 FinishProjectile(s);a.shots.RemoveAt(i); continue;
@@ -353,15 +373,18 @@ public partial class Crossing
                     if(m.hp<=0)continue;
                     V impact=Closest(m.p);
                     if(m.p.DistanceTo(impact)>(Boss(m)?35:14))continue;
-                    if(s.kind==1&&(!Has(1)||s.back))s.p=impact;
+                    if(s.kind==1&&(!(!s.fan&&Has(1))||s.back))s.p=impact;
                     if (s.kind == 1)
                     {
-                        if(Has(1) && !s.back){
+                        if((!s.fan&&Has(1)) && !s.back){
                             if(s.struck.Add(m.id))telemetry.Via("skill",()=>FanHit(s,m,false));
                             continue;
                         }
                         Pop(2, s.p, s.radius*2); SpellBlast(s);
-                        if (Has(0)) a.zones.Add(new() { kind = 1, p = s.p, r = 45, t = PowerOf(0) + EquippedValue("fire_seconds") });
+                        if(Has(0)&&!s.trailMade){
+                            a.zones.Add(new() { kind = 1, p = s.p, r = 45, t = PowerOf(0) + EquippedValue("fire_seconds") });
+                            if(s.fan)foreach(var sibling in a.shots)if(sibling.fan&&sibling.volleyId==s.volleyId)sibling.trailMade=true;
+                        }
                     }
                     else
                     {
@@ -387,6 +410,7 @@ public partial class Crossing
                         if(!s.coated&&pattern=="bow"&&s.struck.Count>1)power*=1+Math.Min(3,s.struck.Count-1)*s.technique;
                         volleyFirst=Ranged&&s.volleyId!=0&&m.volleyHits==1?m:null;hitSource=s.breaker?"weapon_special":"weapon_basic";
                         Hit(m,power,pattern!="scatter"||m.volleyHits==1,element:s.breaker&&m.fracture>a.time?Element.Rift:Element.Plain,bonus:bonus,launch:s.launch);
+                        if(!s.breaker&&s.weaponId!=null)ReleaseEmber(m.p);
                         if(s.coated)ApplyPoison(m,power*Rules.BowPoison);
                         bool signature = pattern switch
                         {
@@ -402,7 +426,7 @@ public partial class Crossing
                     }
                     s.life = 0; break;
                 }
-                if (s.kind == 1 && Has(1) && !s.back && s.life <= 0)
+                if (s.kind == 1 && (!s.fan&&Has(1)) && !s.back && s.life <= 0)
                 {
                     Recall(s);
                 }

@@ -86,21 +86,35 @@ public partial class Crossing
         SwapBag(bagIndex,config.Items[a.bag[bagIndex].Item].Slot);
         buttons.Clear();
     }
-    void BagRow(int index,int y){
+    void BagCell(int index,int cell){
         var roll=a.bag[index];
-        var bounds=new Rect2(47,y,204,32);
-        Inspect(roll,bounds);
+        int x=44+cell%BagColumns*50,y=111+cell/BagColumns*53;
+        var bounds=new Rect2(x,y,47,50);
         bool selected=index==bagIndex;
         var color=QualityColor(roll);
-        if(selected||cursor==buttons.Count)Rect(47,y,204,32,new C(color,selected?.17f:.08f));
-        Rect(47,y+3,selected?3:1,26,color);
-        Rect(52,y+31,198,1,new C(Grey,.2f));
-        KitIcon(roll.Item,new V(68,y+15),27);
-        string label=(roll.Seal>0?"◆ "+SealName(roll.Seal)+" · ":"")+Gear[roll.Item];
-        T(label,90,y+14,Fit(label,12,139),roll.Seal>0?Gold:color);
-        string rarity=config.QualityOf(roll)?.Name;
-        T((rarity==null?Word("基础","Base"):L(rarity))+"   "+roll.Affixes.Length+Word(" 词缀"," mods"),90,y+27,10,Grey);
-        if(selected)T("◆",232,y+20,10,Gold);
-        buttons.Add((bounds,GearTitle(roll),()=>{feedback="";bagIndex=index;bagCompare=true;cursor=0;buttons.Clear();Cue(3,1.55f,-9);}));
+        Rect(x,y,47,50,new C(color,selected?.22f:.07f));
+        DrawRect(bounds,selected?Gold:cursor==buttons.Count?Jade:new C(color,.55f),false);
+        KitIcon(roll.Item,new V(x+23,y+17),32);
+        string name=Gear[roll.Item];
+        int space=name.IndexOf(' ');
+        if(space>0&&TextWidth(name,10)>45){
+            Rect(x+1,y+27,45,22,new C(Ink,.9f));
+            T(name[..space],x+23,y+37,Column(9,45),color,true);
+            T(name[(space+1)..],x+23,y+47,Column(9,45),color,true);
+        }else T(name,x+23,y+45,Fit(name,10,45),color,true);
+        if(roll==latestPickup)T(Word("新","New"),x+10,y+11,9,Jade,true);
+        if(roll.Seal>0)T("◆",x+40,y+11,9,Gold,true);
+        if(selected)Rect(x+8,y+49,31,2,Gold);
+        Inspect(roll,bounds);
+        RegisterItem(roll,bounds,()=>{
+            feedback="";bagIndex=index;cursor=FirstBagRow+cell;
+        },WearSelected,()=>{
+            OpenCraft(roll);
+        });
+        buttons.Add((bounds,GearTitle(roll),()=>{
+            feedback="";bagIndex=index;cursor=FirstBagRow+cell;
+            bagCompare=true;cursor=0;
+            Cue(3,1.55f,-9);
+        }));
     }
 }

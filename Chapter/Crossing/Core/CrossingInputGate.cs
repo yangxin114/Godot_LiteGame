@@ -75,7 +75,7 @@ public partial class Crossing
     {
         if (slot == 0) return L("左键");
         if (slot == 1) return L("右键");
-        if(slot==3)return Word("自动","Auto");
+        if(slot==3&&Secondary!=null&&CanAuto(Secondary)&&a.autoMode!=2)return KeyName(5)+Word("自","*");
         string name = KeyName(slot + 2);
         return opt.locale == "en" ? name : name switch
         {

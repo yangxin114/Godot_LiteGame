@@ -155,7 +155,7 @@ public partial class Crossing
         T(detail,325,38,Fit(detail,11,250),Grey,true);
         if(screen=="train"){
             PracticeControls();
-            string prompt=AtExit?L("离开"):Word("切换自动副技","Cycle auto");
+            string prompt=AtExit?L("离开"):Word("切换副术","Cycle secondary");
             Btn(ButtonKind.Primary,KeyName(8)+" · "+prompt,26,316,144,()=>{if(AtExit) LeaveTraining();else NextPracticeSkill();});
             Btn(ButtonKind.Secondary,Word("行装   ","Gear   ")+KeyName(12),476,316,136,OpenGear);
         }

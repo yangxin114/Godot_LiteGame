@@ -61,10 +61,63 @@ public partial class Crossing
         hoverGear=null;
         hoveredStats=null;
     }
+    readonly System.Collections.Generic.List<(Roll item,Rect2 area,System.Action select,System.Action equip,System.Action details)> itemTargets=new();
+    Roll pressedItem;
+    System.Action quickDetails;
+    System.Action quickEquip;
+    void RegisterItem(Roll item,Rect2 area,System.Action select,System.Action equip,System.Action details){
+        itemTargets.Add((item,area,select,equip,details));
+    }
+    void CloseQuick(){
+        quickDetails=quickEquip=null;cursor=0;buttons.Clear();
+    }
+    bool ItemPress(V mouse,InputEventMouseButton press){
+        var previous=pressedItem;
+        pressedItem=null;
+        if(buttons.Count==0)return true;
+        if(quickDetails!=null){
+            if(press.ButtonIndex!=MouseButton.Right)return false;
+            CloseQuick();return true;
+        }
+        foreach(var target in itemTargets){
+            if(!target.area.HasPoint(mouse))continue;
+            target.select();
+            buttons.Clear();
+            if(press.ButtonIndex==MouseButton.Left){
+                pressedItem=target.item;
+                if(press.DoubleClick&&previous==target.item)target.equip?.Invoke();
+            }else{
+                quickDetails=target.details;quickEquip=target.equip;cursor=0;
+            }
+            return true;
+        }
+        return press.ButtonIndex==MouseButton.Right;
+    }
+    void QuickMenu(){
+        buttons.Clear();hoverGear=null;hoveredStats=null;
+        Rect(0,0,640,360,new Color("030c11a6"));
+        LedgerPanel(207,111,226,139,Gold);
+        T(Word("物品操作","Item actions"),320,132,14,Gold,true);
+        void Run(System.Action action){CloseQuick();action();}
+        if(quickEquip!=null)Btn(ButtonKind.Primary,Word("装备","Equip"),222,140,196,()=>Run(quickEquip));
+        Btn(ButtonKind.Secondary,bagOpen?Word("灯炉加工","Rework"):Word("查看详情","Details"),222,174,196,()=>Run(quickDetails));
+        Btn(ButtonKind.Return,Word("返回","Back"),222,208,196,CloseQuick);
+    }
+    double ledgerGlowDuration,ledgerGlowUntil;
+    void LedgerGlow(double duration){
+        ledgerGlowDuration=duration;ledgerGlowUntil=clock+duration;
+    }
     void DrawGear(){
+        itemTargets.Clear();
         var last=hoverGear;var bounds=hoverBounds;
         BeginGearHover();
         DrawLedger();
+        if(quickDetails!=null){QuickMenu();return;}
+        if(clock<ledgerGlowUntil){
+            float glow=(float)((ledgerGlowUntil-clock)/ledgerGlowDuration);
+            Rect(35,66,570,1,new Color(Gold,glow*.74f));
+            Rect(35,69,570,222,new Color(Gold,glow*.055f));
+        }
         if(hoverGear==null)return;
         // Item details own the hover surface, including their stat rows.
         hoveredStats=null;
@@ -96,6 +149,8 @@ public partial class Crossing
         int x=hoverBounds.Position.X>=250?12:337,y=Math.Clamp((int)hoverBounds.GetCenter().Y-h/2,70,340-h);
         if(sheet==0&&!bagOpen){
             x=15;w=234;
+        }else if(bagOpen&&craftItem==null&&hoverBounds.End.X<=297){
+            x=300;w=298;y=93;
         }else if(hoverBounds.End.X<=252){
             x=258;
             y=bagOpen&&craftItem==null?Math.Max(10,196-h):75;

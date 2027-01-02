@@ -183,7 +183,7 @@ public partial class Crossing
             T(Word("壹 · 荒村","I · Crossing"),181,267,12,Gold,true);
         } else Resident(n,new(185,174),110);
         Copy(Who(n),248,111,262,TextRole.Heading);
-        string[] zh={profile.deaths>0?"灯还亮着。歇一会再走吧。":"醒了？往东走，看见青光，就到山门了。","炉火一起，废铁也能有第二条命。","每个回来的人，都在这里留下一页。","兵器趁手，路才走得远。","那不是月亮。它也在看你。","进入练功房，攻击木桩即可试用自动副技。","守住碑，便守住了名字。","我的纸人记得来时的路。","伤药救不了所有人。","有些裂隙，长在人心里。","","荒村 · 过闸   /   接通两路电源。"};
+        string[] zh={profile.deaths>0?"灯还亮着。歇一会再走吧。":"醒了？往东走，看见青光，就到山门了。","炉火一起，废铁也能有第二条命。","每个回来的人，都在这里留下一页。","兵器趁手，路才走得远。","那不是月亮。它也在看你。","进练功房，在行装里配好双术，再找木桩试招。","守住碑，便守住了名字。","我的纸人记得来时的路。","伤药救不了所有人。","有些裂隙，长在人心里。","","荒村 · 过闸   /   接通两路电源。"};
         string[] en={"Follow the lights east.","Feed the forge.","Every return leaves a page.","Pick your weapon.","It sees you.","Use the dummy to train and try skills.","Guard the names.","Paper remembers.","Herbs cannot save everyone.","A rift within.","","Crossing · Power two sites."};
         string line=n>=CampRoles?L(config.Heroes[n-CampRoles].Description):Word(zh[n],en[n]);
         if(n<6){

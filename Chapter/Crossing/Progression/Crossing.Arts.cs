@@ -18,16 +18,18 @@ public partial class Crossing
         (awakened?a.awakenings:a.branches)[c.Id]=choice;
         Changed(L(c.Data.SkillName)+" · "+ArtName(c,awakened,choice));
     }
-    int Shots(Cast c)=>c.Data.ProjectileCount+(School(c)==1?Rules.ShapeShots:0);
+    int Shots(Cast c)=>c.Data.ProjectileCount+(c.Id!="FireFan"&&School(c)==1?Rules.ShapeShots:0);
     int Waves(Cast c)=>c.Waves+(School(c)==1?Rules.ShapeWaves:0);
     int ArcCount(Cast c)=>c.Targets+(School(c)==1?Rules.ShapeTargets:0);
     float ShapeTime(Cast c)=>School(c)==1?Rules.ShapeDuration:0;
     float StepTime(Cast c)=>c.Data.Effects[0].Duration+ShapeTime(c);
     void Awaken(Cast c){
         if(School(c,true)==1)Charge(Rules.AwakenCharge);
-        if(School(c,true)==2&&c.Form=="projectile"&&a.rolls<2)a.roll=Math.Max(0,a.roll-Rules.AwakenRoll);
+        if(School(c,true)==2&&c.Id!="FireFan"&&c.Form=="projectile"&&a.rolls<2)a.roll=Math.Max(0,a.roll-Rules.AwakenRoll);
     }
     string ArtName(Cast c,bool awakened,int choice){
+        if(c.Id=="FireFan"&&awakened&&choice==2)return Word("聚焰 · 命中两敌强化普攻","Ember · hit two");
+        if(c.Id=="FireFan"&&!awakened&&choice==1)return Word("扇开 · 角度 +30%","Arc +30%");
         if(awakened)return choice==1?Word("引潮 · 源质 +","Essence +")+Rules.AwakenCharge:
             c.Form switch{
                 "arc"=>Word("孤鸣 · 单敌追加半伤","Solo · extra half hit"),
@@ -65,7 +67,10 @@ public partial class Crossing
             var label=ArtName(c,awake,i);
             if(count==3&&i==2)label=Word("澄心 · 省灵减冷","Flow · MP/CD");
             var tint=on?Jade:unlocked?Gold:Grey;
-            PanelStrip(x,y+5,width,25,tint);
+            float center=x+width/2;
+            DrawLine(new Godot.Vector2(424,y+2),new Godot.Vector2(center,y+2),tint);
+            DrawLine(new Godot.Vector2(center,y+2),new Godot.Vector2(center,y+6),tint);
+            PanelStrip(x,y+6,width,24,tint);
             string text=(on?"◆ ":"")+label;
             T(text,x+6,y+21,Fit(text,11,width-8),tint);
             if(unlocked&&!on&&cursor==buttons.Count)Rect(x,y+5,width,25,new Godot.Color(Gold,.18f));

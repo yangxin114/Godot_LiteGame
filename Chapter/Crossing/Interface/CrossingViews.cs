@@ -241,6 +241,7 @@ public partial class Crossing
                     V delta = s - Center;
                     V mark = Center + delta / Math.Max(1, Math.Max(Math.Abs(delta.X) / 287, Math.Abs(delta.Y) / 99));
                     if (mark.X < 40 || mark.X > 600) mark.Y = 92 + i * 52;
+                    if(mark.X>526&&mark.Y<145)mark.Y=145+(i%3)*26;
                     DrawLine(mark, mark + mark.DirectionTo(s) * 10, Gold, 2); DrawCircle(mark, 4, Gold); WorldCaption(Sites[i],mark.X,mark.Y-9,Gold);
                 }
                 if (s.DistanceTo(Center) > 404) continue;

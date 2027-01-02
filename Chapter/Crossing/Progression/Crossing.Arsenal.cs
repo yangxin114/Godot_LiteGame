@@ -46,12 +46,14 @@ public partial class Crossing
         ScatterGear(at,seed,drop);
     }
     void Page(int n){
-        bagSlot=-1;bagCompare=false;armDetail=0;showBuild=false;
-        if(n==5)comboIndex=a.weapon;
-        ResetCraft();draft.Clear();statPage=pathPage=0;sheet=n;armIndex=skillIndex=cursor=0;material=donorChoice=null;feedback="";
+        pressedItem=null;LedgerGlow(.15);
+        bagCompare=false;showBuild=false;bagFromOverview=false;
+        ResetCraft();draft.Clear();sheet=n;cursor=0;
+        armIndex=Math.Clamp(armIndex,0,a.arsenal.Count);material=donorChoice=null;feedback="";
         bagOpen=false;buttons.Clear();
     }
     void Changed(string msg){
+        if(screen=="gear")LedgerGlow(.35);
         feedback=msg;buttons.Clear();Cue(1,1.2f,-3);
         if(!Demo)Save();
     }
@@ -150,6 +152,7 @@ public partial class Crossing
         a.arsenal.Remove(material);a.arsenal.Remove(donorChoice);a.arsenal.Insert(0,result);
         a.fusions++;keepTrait=keepImprint=false;CheckMilestones();a.coin-=FusionPrice;if(LegacyReady("scout",true))SpendLegacy();armIndex=1;material=donorChoice=null;cursor=0;
         Changed(Word("合成成功 · ","Fused · ")+ArmTitle(result));
+        LedgerGlow(.5);
     }
     void FusionView(){
         T(pickingBase?Word("选择主材","Pick base"):Word("选择副材","Pick donor"),49,87,12,Gold);
@@ -292,29 +295,53 @@ public partial class Crossing
             T(imprint,261,191,Fit(imprint,11,325),Gold);
         }
     }
+    int armOrder;
+    int[] ArmRows(){
+        var indices=Enumerable.Range(1,a.arsenal.Count);
+        return armOrder switch{
+            1=>indices.OrderByDescending(i=>QualityRank(a.arsenal[i-1])).ToArray(),
+            2=>indices.OrderByDescending(i=>a.arsenal[i-1].Forge).ToArray(),
+            3=>indices.OrderBy(i=>a.arsenal[i-1].Weapon).ToArray(),
+            _=>indices.ToArray()
+        };
+    }
     void Arsenal(){
-        LedgerPanel(39,73,208,211,Gold);
-        int page=armIndex/5;
+        LedgerPanel(39,73,130,175,Gold);
+        LedgerPanel(172,73,75,175,Jade);
+        var rows=ArmRows();
+        int page=Math.Max(0,Array.IndexOf(rows,armIndex))/4;
         for(int j=0;j<5;j++){
-            int i=page*5+j;if(i>a.arsenal.Count)break;
+            int pos=page*4+j-1;
+            if(pos>=rows.Length)break;
+            int i=j==0?0:rows[pos];
             Roll r=i==0?a.arm:a.arsenal[i-1];
-            int y=80+j*34;
-            if(i==armIndex||buttons.Count==cursor)Rect(51,y,190,31,new Color(Gold,.16f));
-            Inspect(r,new Rect2(51,y,190,31));
-            Glyph(r.Weapon,new V(68,y+15),25);
-            string label=(r==material?"◆ ":i==0?Word("佩戴 ","On "):"")+ArmTitle(r);
-            T(label,85,y+13,Fit(label,12,150),r==a.arm?Jade:QualityColor(r));
-            string tag=CanOpen(r)?Word("可免费开锋","Free honing"):SignatureText(r).Split('·')[0];
-            if(tag=="")tag=ArmKeys(r).Length==0?Word("暂无词缀","No traits"):StatLabel(Rules.ById[ArmKeys(r)[0]]);
-            T(tag,85,y+27,Fit(tag,10,92),CanOpen(r)?Gold:Grey);
-            for(int rank=1;rank<=Rules.ForgeCosts.Length;rank++)
-                Rect(179+6*(rank-1),y+22,4,rank%3==0?6:4,rank<=r.Forge?Gold:new Color(Grey,.28f));
-            buttons.Add((new Rect2(51,y,190,31),label,()=>{armIndex=i;feedback="";}));
+            int y=77+j*34;
+            var area=new Rect2(42,y,125,31);
+            if(i==armIndex||buttons.Count==cursor)Rect(42,y,125,31,new Color(Gold,.16f));
+            Inspect(r,area);
+            Glyph(r.Weapon,new V(56,y+15),24);
+            string label=ArmName(r)+" +"+r.Forge;
+            T(label,71,y+13,Fit(label,11,94),r==a.arm?Jade:QualityColor(r));
+            string tag=r==latestPickup?Word("新获得","New"):CanOpen(r)?Word("免费开锋","Free honing"):i==0?Word("持用","Equipped"):L(config.QualityOf(r)?.Name??"");
+            T(tag,71,y+26,Fit(tag,10,91),CanOpen(r)?Gold:Grey);
+            void SelectArm(){armIndex=i;feedback="";}
+            RegisterItem(r,area,SelectArm,i==0?null:EquipArm,()=>armDetail=1);
+            buttons.Add((area,label,SelectArm));
         }
-        if(a.arsenal.Count==0){
-            T(Word("备用栏为空","No spares"),143,149,13,Gold,true);
-            T(Word("第一潮后获得两把备用","Two spares after wave one"),143,171,11,Paper,true);
-            T(Word("击败精英也有机会掉落","Elites can also drop arms"),143,190,11,Grey,true);
+        var selected=CurrentArm;
+        T(Word("锻级","Forge")+" +"+selected.Forge,209,93,11,Gold,true);
+        DrawCircle(new(209,133),31,new Color(Jade,.08f));
+        Glyph(selected.Weapon,new(209,133),60);
+        for(int rank=1;rank<=Rules.ForgeCosts.Length;rank++)
+            Rect(179+7*(rank-1),172,5,rank%3==0?9:5,rank<=selected.Forge?Gold:new Color(Grey,.28f));
+        T(Word("下一阶段","Next"),209,198,10,Grey,true);
+        string stage=selected.Forge<3?Word("+3 进化","+3 Evolve"):selected.Forge<6?Word("+6 精通","+6 Master"):Word("+9 觉醒","+9 Awaken");
+        T(stage,209,215,Fit(stage,11,71),Gold,true);
+        string[] order={Word("排序 · 原序","Default"),Word("按品质","Quality"),Word("按锻级","Rank"),Word("按兵型","Type")};
+        Btn(ButtonKind.Quiet,order[armOrder],175,220,69,()=>armOrder=(armOrder+1)%order.Length);
+        if(rows.Length==0){
+            T(Word("暂无备用兵器","No spare arms"),104,149,12,Gold,true);
+            T(Word("首潮后获得备用","After wave one"),104,171,11,Paper,true);
         }
         if(Demo){
             Btn(ButtonKind.Secondary,Word("试配词缀","Traits"),110,251,71,()=>{
@@ -326,9 +353,8 @@ public partial class Crossing
                 ResetArmStreak();Changed(Word("练功房 · 传世两种专属 / 粗制对照","Practice · both legendary options / rough"));
             });
         }
-        if(page>0)Btn(ButtonKind.Page,"◀",52,251,55,()=>armIndex=page*5-1);
-        if(a.arsenal.Count>=page*5+5)Btn(ButtonKind.Page,"▶",182,251,55,()=>armIndex=page*5+5);
-        Roll selected=CurrentArm;
+        if(page>0)Btn(ButtonKind.Page,"◀",52,251,55,()=>armIndex=rows[(page-1)*4]);
+        if(rows.Length>(page+1)*4)Btn(ButtonKind.Page,"▶",182,251,55,()=>armIndex=rows[(page+1)*4]);
         LedgerPanel(251,73,349,131,Jade);
         ArmDetailTabs(selected);
         if(armDetail==0){
@@ -376,7 +402,7 @@ public partial class Crossing
         Ledger(sheet);
         if(sheet==1&&material!=null){FusionView();return;}
         if(sheet==1){if(forging)ForgeView();else Arsenal();}else Academy();
-        string msg=feedback!=""?feedback:Demo?Word("练功房试用 · 不影响远征","Practice only · progress unaffected"):forging?Word("升锻可换路线 · 仅改铸保留当前等级","Forge can change paths · retune keeps rank"):sheet==1?Word("兵器仅本趟有效 · 选中备用后点击装备","Run only · Select a spare, then Equip"):Word($"共享 {Rules.StudyCap} 点 · 三级免费试学 · 换副技退升级点",$"{Rules.StudyCap} SP · free trials at Lv3 · upgrades refunded");
+        string msg=feedback!=""?feedback:Demo?Word("练功房试用 · 不影响远征","Practice only · progress unaffected"):forging?Word("升锻可换路线 · 仅改铸保留当前等级","Forge can change paths · retune keeps rank"):sheet==1?Word("兵器仅本趟有效 · 选中备用后点击装备","Run only · Select a spare, then Equip"):Word($"共享 {Rules.StudyCap} 点 · 三级开放双槽 · 替换返还研习点",$"{Rules.StudyCap} SP · free trials at Lv3 · upgrades refunded");
         int left=sheet==2&&config.Perks.Count(p=>!string.IsNullOrEmpty(p.Skill))>=8?144:51;
         if(sheet==1&&!forging&&a.arsenal.Any(CanOpen))msg=Word("选中备用栏里的出发武器，可免费开锋","Select your starting weapon to hone");
         T(msg,left,forging?325:sheet==1?323:316,Fit(msg,11,446-left),Jade);

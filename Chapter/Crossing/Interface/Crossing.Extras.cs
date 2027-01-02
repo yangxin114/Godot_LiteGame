@@ -10,7 +10,7 @@ public partial class Crossing
     bool settings, quitAsk;
     int settingsPage;
     int rebind = -1;
-    readonly Key[] defaults = { Key.W, Key.S, Key.A, Key.D, Key.Q, Key.None, Key.Space, Key.R, Key.F, Key.Tab, Key.M, Key.B, Key.I };
+    readonly Key[] defaults = { Key.W, Key.S, Key.A, Key.D, Key.Q, Key.E, Key.Space, Key.R, Key.F, Key.Tab, Key.M, Key.B, Key.I };
     string[] controls;
     readonly Vector2I[] sizes = { new(1280, 720), new(1600, 900), new(1920, 1080), new(2560, 1440) };
     class Options
@@ -42,7 +42,7 @@ public partial class Crossing
             return (Key[])defaults.Clone();
         // Preserve saved binding indices. Slot 5 formerly held the secondary spell.
         var keys=saved.ToList();
-        keys[5]=Key.None;
+        if(keys[5]==Key.None)keys[5]=keys.Contains(Key.E)?defaults.First(k=>!keys.Contains(k)):Key.E;
         while(keys.Count<defaults.Length){
             var preferred=defaults[keys.Count];
             keys.Add(keys.Contains(preferred)?defaults.First(k=>!keys.Contains(k) && k is not (Key.B or Key.I)):preferred);
@@ -126,9 +126,9 @@ public partial class Crossing
                     Word("静音快捷键  ","Mute key   ")+KeyName(10),Word("音乐与音效可独立调节","Independent music and effect levels"));
                 break;
             case 2:
-                for(int j=0;j<defaults.Length-1;j++){
-                    int i=j<5?j:j+1;
-                    Btn(ButtonKind.Binding,controls[i],54+j%2*270,98+j/2*31,255,()=>rebind=i,keycap:rebind==i?L("按新键"):KeyName(i));
+                for(int j=0;j<defaults.Length;j++){
+                    int i=j;
+                    Btn(ButtonKind.Binding,controls[i],54+j%2*270,94+j/2*28,255,()=>rebind=i,keycap:rebind==i?L("按新键"):KeyName(i));
                 }
                 Btn(ButtonKind.Quiet,L("恢复默认按键"),52,297,149,()=>{opt.keys=(Key[])defaults.Clone();ApplyOptions();});
                 break;
@@ -175,6 +175,11 @@ public partial class Crossing
                 if(f>=.999f) DrawCircle(p,15,new C("040911ca"));
                 else if(f>.002f) DrawColoredPolygon(fan,new C("040911ca"));
             }
+            if(i>=1&&i<=4&&cooldown>.05f&&(i!=4||a.rolls==0)&&(i!=3||Secondary!=null)){
+                string seconds=cooldown<1?cooldown.ToString("0.0"):Math.Ceiling(cooldown).ToString();
+                DrawCircle(p,10,new C("041014e8"));
+                T(seconds,p.X,p.Y+4,12,Paper,true);
+            }
             bool hover=r.HasPoint(mouse) && (screen=="play" || training) && a.pending=="";
             Orbit(p,16,hover?Jade:i==5?Gold:Paper.Darkened(.25f),1-f);
             if(i==5) {
@@ -190,7 +195,10 @@ public partial class Crossing
                     Rect(p.X-16,p.Y-19,32*Math.Clamp((a.comboUntil-a.time)/c.Window,0,1),2,Jade);
                 }
             }
-            var size = Fit(key,10,34); T(key, p.X, 350, size, Grey, true);
+            var spell=i==2?Primary:i==3?Secondary:null;
+            bool low=spell!=null&&a.mp<SkillCost(spell);
+            if(low)DrawLine(p+new V(-11,15),p+new V(11,15),new C("ec936e"),2);
+            var size = Fit(key,10,34); T(key, p.X, 350, size, low?new C("ec936e"):Grey, true);
             if (!hover) return;
             SkillNote(i,p.X,label,key,cooldown,total,desc);
         }
@@ -200,8 +208,8 @@ public partial class Crossing
         Slot(2,Primary.Icon,a.q,Primary.Data.Cooldown,SlotKey(2),L(Primary.Data.SkillName)+" Lv."+Rank(Primary),
             L("{0} 灵力 · {1}", SkillCost(Primary).ToString("0.#"), L(Primary.Data.Description)));
         var secondary=Secondary;
-        Slot(3,secondary?.Icon??11,a.e,secondary?.Data.Cooldown??1,secondary==null?"—":SlotKey(3),
-            secondary==null?L("未习得"):L(secondary.Data.SkillName)+" Lv."+Rank(secondary),secondary==null?Word("三级免费试学副技","Free trial at Lv3"):L("{0} 灵力 · {1}", SkillCost(secondary).ToString("0.#"),AutoHint(secondary)));
+        Slot(3,secondary?.Icon??11,a.e,secondary?.Data.Cooldown??1,secondary==null?(a.level<3&&!Demo?"Lv3":KeyName(5)):SlotKey(3),
+            secondary==null?L("未习得"):L(secondary.Data.SkillName)+" Lv."+Rank(secondary),secondary==null?Word("三级开放副术","Free trial at Lv3"):L("{0} 灵力 · {1}", SkillCost(secondary).ToString("0.#"),AutoHint(secondary)));
         Slot(4, 7, a.rolls == 2 ? 0 : a.roll * (a.rolls == 1 ? .5f : 1), DodgeTime, SlotKey(4), L("闪避"), L("短暂无敌 · 可用 ") + a.rolls + " / 2");
         Slot(5, 8, a.burst > 0 ? 0 : 100 - a.charge, 100, SlotKey(5), L("源质爆发"), L("持续 8 秒 · 提升攻速、移速和施法效率"));
 

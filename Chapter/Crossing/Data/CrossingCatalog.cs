@@ -232,7 +232,7 @@ public sealed class CrossingCatalog
     }
     public Actor[] Actors { get; } = Indexed<Actor>("actors");
     /// <summary>学会后能与主技互换位置的术法形态。运行时与存档校验都以此为准。</summary>
-    public static bool Swappable(Cast cast)=>cast!=null&&(cast.Form is "rain" or "frost");
+    public static bool Swappable(Cast cast)=>cast!=null;
     /// <summary>可玩角色，按表内顺序。数量不限，与敌人共用编号空间但由 Kind 区分。</summary>
     public Actor[] Heroes { get; }
     public Dictionary<string,Actor> ActorById { get; }

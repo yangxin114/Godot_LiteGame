@@ -12,7 +12,7 @@ public partial class Crossing
             a.aim=V.Up;m.p=a.p+a.aim*(id=="pike"?Reach*.85f:28);
             var opener=ComboSlot(c.First)?c.First:c.Second;
             bool secondary=Primary.Id!=opener;
-            if(secondary){a.autoMode=2;PrimeCombo(opener);if(a.comboUntil>0)throw new Exception("paused opener");a.autoMode=0;}
+            if(secondary){a.autoMode=2;PrimeCombo(opener);if(a.comboUntil<=0)throw new Exception("manual secondary opener");ClearCombo();a.autoMode=0;}
             if(id=="bow"){Skill(true,m.p);if(a.comboUntil>0)throw new Exception("denied heal primed");a.hp=a.max*.25f;}
             Skill(secondary,m.p);
             if(a.comboUntil<=0)throw new Exception("cast not primed "+id);
@@ -116,7 +116,7 @@ public partial class Crossing
         foreach(var r in config.Links){
             Array.Clear(a.perks);
             a.level=3;a.perks[r.First]=1;
-            if(!RollChoices(false).Contains(r.Second))throw new Exception("missing link option");
+            if(string.IsNullOrEmpty(config.Perks[r.Second].Skill)&&!RollChoices(false).Contains(r.Second))throw new Exception("missing link option");
             a.perks[r.Second]=1;
             ClearEnemies();Spawn(2,a.p+V.Right*32);var enemy=a.mobs[0];enemy.hp=1000;
             if(r.Index==0){

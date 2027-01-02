@@ -138,7 +138,8 @@ public partial class Crossing
         Ledger(3);
         LedgerPanel(36,70,224,206,Gold);
         LedgerPanel(265,69,341,226,Jade);
-        T(Word("修行","Paths")+"   "+(TrainingPoints-draft.Values.Sum())+Word(" 点可用"," free"),47,88,12,Gold);
+        Stand(a.hero,new(55,85),30,Colors.White);
+        T(Word("修行","Paths")+"   "+(TrainingPoints-draft.Values.Sum())+Word(" 点可用"," free"),76,89,12,Gold);
         for(int i=0;i<Rules.StatGroups.Length;i++){
             var group=Rules.StatGroups[i];int ix=i,x=271+i*41;
             string label=Word(group.Name=="招式减伤"?"减伤":group.Name,group.English);
@@ -154,14 +155,18 @@ public partial class Crossing
             int pending=draft.GetValueOrDefault(p.Id),n=a.paths.GetValueOrDefault(p.Id)+pending;
             var text=Word(p.Name,p.English)+$"   {n}/{Rules.PathCap}";
             Explain(new Rect2(45,y-2,164,29),p.Bonus.Keys.ToArray());
-            T(text,47,y+10,Fit(text,12,96),pending>0?Jade:Paper);
-            int stepWidth=62/Rules.PathCap;
+            T(text,47,y+10,Fit(text,12,89),pending>0?Jade:Paper);
+            int stepWidth=40/Rules.PathCap;
             for(int rank=0;rank<Rules.PathCap;rank++)
-                Rect(146+rank*stepWidth,y+5,Math.Max(1,stepWidth-1),4,
+                Rect(139+rank*stepWidth,y+5,Math.Max(1,stepWidth-1),4,
                     rank<n-pending?Gold:rank<n?Jade:new Color(Grey,.24f));
-            string bonus=string.Join("  ",p.Bonus.Select(b=>PathLabel(Rules.ById[b.Key])+"+"+StatValue(Rules.ById[b.Key],b.Value)));
-            T(bonus,47,y+24,Fit(bonus,10,165),Grey);
-            Btn(ButtonKind.Step,"+",213,y,39,()=>Allocate(p.Id),n<Rules.PathCap&&TrainingPoints>draft.Values.Sum());
+            string bonus=string.Join(" ",p.Bonus.Select(b=>PathLabel(Rules.ById[b.Key])+"+"+StatValue(Rules.ById[b.Key],b.Value)));
+            T(bonus,47,y+24,Fit(bonus,10,155),Grey);
+            Btn(ButtonKind.Step,"−",202,y,25,()=>{
+                if(pending==1)draft.Remove(p.Id);
+                else if(pending>1)draft[p.Id]=pending-1;
+            },pending>0);
+            Btn(ButtonKind.Step,"+",229,y,25,()=>Allocate(p.Id),n<Rules.PathCap&&TrainingPoints>draft.Values.Sum());
         }
         T(Word("属性","Stat"),277,106,10,Grey);
         string[] headers={Word("基础","Base"),Word("修行","Path"),Word("装备","Gear"),Word("其他","Other"),Word("生效","Total")};
@@ -173,7 +178,11 @@ public partial class Crossing
             if(over)focus=d;
             float result=Stat(d.Id,true);
             Rect(272,y,330,16,new Color(Jade,over?.18f:j%2==0?.06f:.02f));
-            if(result!=Stat(d.Id))Rect(552,y,49,16,new Color(Gold,.18f));
+            float before=Stat(d.Id);
+            if(result!=before){
+                Rect(552,y,49,16,new Color(Gold,.18f));
+                T(result>before?"↑":"↓",548,y+13,10,result>before?Jade:Red,true);
+            }
             if(over)Rect(272,y,2,16,Gold);
             T(StatLabel(d),278,y+14,Fit(StatLabel(d),11,76),TypeInk(AttributeType(d.Id)));
             float[] values={d.Base,Cultivation(d.Id,true),GearSum(d.Id),Other(d.Id),result};

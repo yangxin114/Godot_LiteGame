@@ -7,15 +7,16 @@ public partial class Crossing
     void CheckGuide(){
         var oldKeys=opt.keys;
         var legacy=(Key[])defaults.Clone();
-        legacy[4]=Key.G;legacy[5]=Key.E;
+        legacy[4]=Key.G;legacy[5]=Key.None;
         opt.keys=NormalizeKeys(legacy);
-        if(opt.keys[4]!=Key.G||opt.keys[5]!=Key.None||!HintText("attack").Contains("G"))
+        if(opt.keys[4]!=Key.G||opt.keys[5]!=Key.E||!HintText("attack").Contains("G"))
             throw new Exception("legacy manual binding");
         Begin();ClearEnemies();notice=0;fade=after=passage=0;settings=mapOpen=quitAsk=false;
         a.perks[10]=1;a.mp=100;
         HandleInput(new InputEventKey{Keycode=Key.E,Pressed=true});
-        if(a.e!=0||a.q!=0||a.mp!=100)throw new Exception("retired spell binding");
+        if(a.e<=0||a.q!=0||a.mp>=100)throw new Exception("manual secondary");
         HandleInput(new InputEventKey{Keycode=Key.E,Pressed=false});
+        Begin();ClearEnemies();a.perks[12]=1;a.autoMode=0;
         AutoCast();
         if(a.e>0)throw new Exception("auto without target");
         Spawn(2,a.p+Vector2.Right*20);
@@ -27,12 +28,12 @@ public partial class Crossing
             throw new Exception("auto aim or cost");
         int shots=a.shots.Count;
         AutoCast();
-        if(shots==0||a.shots.Count!=shots)throw new Exception("auto cooldown");
+        if(a.e<=0||a.shots.Count!=shots)throw new Exception("auto cooldown");
         HandleInput(new InputEventKey{Keycode=Key.G,Pressed=true});
         HandleInput(new InputEventKey{Keycode=Key.G,Pressed=false});
         if(a.q<=0)throw new Exception("manual remap");
         opt.keys=oldKeys;
-        Begin();ClearEnemies();a.perks[11]=1;a.hp=a.max;AutoCast();
+        Begin();ClearEnemies();a.perks[11]=1;a.autoMode=0;a.hp=a.max;AutoCast();
         if(a.e>0)throw new Exception("wasted heal");
         a.hp=a.max*.5f;float before=a.hp;AutoCast();
         if(a.e<=0||a.hp<=before)throw new Exception("missing heal");

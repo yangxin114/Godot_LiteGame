@@ -35,15 +35,16 @@ public partial class Crossing
     bool Focused=>Proven&&a.specialty==1;
     bool Wide=>Proven&&a.specialty==0;
     bool Proven=>Demo||a.proven;
-    bool Linked(Link r)=>Has(r.First)&&Has(r.Second);
-    bool Completes(Link r,int id)=>!Linked(r) && (id==r.First&&Has(r.Second)||id==r.Second&&Has(r.First));
+    bool EquippedPerk(int id)=>string.IsNullOrEmpty(config.Perks[id].Skill)?Has(id):ComboSlot(config.Perks[id].Skill);
+    bool Linked(Link r)=>EquippedPerk(r.First)&&EquippedPerk(r.Second);
+    bool Completes(Link r,int id)=>!Linked(r) && (id==r.First&&EquippedPerk(r.Second)||id==r.Second&&EquippedPerk(r.First));
     string LinkName(Link r)=>Word(r.Name,r.English);
     string LinkHint(Link r)=>Word(r.Description,r.Hint).Replace("{hits}",r.Hits.ToString())+(r.Index==2?Word(" · 近战返刃增伤，命中回盾"," · melee counter hits restore ward"):"");
     string LinkPreview(int id){
         var r=config.Links.FirstOrDefault(l=>Completes(l,id)) ??
               config.Links.FirstOrDefault(l=>l.First==id||l.Second==id);
         if(r==null || Linked(r))return "";
-        if(Active>=0 && !string.IsNullOrEmpty(config.Perks[r.Second].Skill) && Active!=r.Second)return "";
+
 
         string need=Completes(r,id)?Word("激活 ","Unlock "):"+ "+Perks[r.First==id?r.Second:r.First]+" → ";
         string verb=r.Index switch{

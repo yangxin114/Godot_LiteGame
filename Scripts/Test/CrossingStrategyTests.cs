@@ -7,6 +7,28 @@ public partial class Crossing
     void CheckStrategy(){
         profile=new Profile{lamps=12};
         chosenTide=0;Begin();ClearEnemies();a.level=8;
+        foreach(var q in config.Skills.Values)foreach(var e in config.Skills.Values){
+            if(q==e)continue;
+            EquipArt(q,false);EquipArt(e,true);
+            if(Primary!=q||Secondary!=e||a.autoMode!=2)throw new Exception("slot pair "+q.Id+"/"+e.Id);
+            SwapArts();
+            if(Primary!=e||Secondary!=q)throw new Exception("reverse pair");
+        }
+        a.e=4;
+        var locked=Secondary;
+        EquipArt(null,true);EquipArt(locked,false);
+        if(a.q<4||Secondary!=null)throw new Exception("cooldown bypass");
+        Begin();ClearEnemies();a.level=8;
+        EquipArt(config.Skills["FireFan"],true);
+        a.ranks["FireFan"]=4;a.awakenings["FireFan"]=2;
+        a.mp=100;Skill(true);
+        var fan=a.shots.First(s=>s.fan);
+        Spawn(2,fan.p);Spawn(2,fan.p+Vector2.Right*5);
+        SpellBlast(fan);
+        if(a.emberUntil<=a.time||a.emberPower!=fan.dmg*.5f)throw new Exception("fan two targets");
+        ReleaseEmber(fan.p);
+        if(a.emberUntil!=0)throw new Exception("fan spent");
+        Begin();ClearEnemies();a.level=8;
         Study(config.Skills["FrostNova"],16);
         Study(Primary,-1);Study(Primary,-1);Study(Primary,-1);
         Study(Secondary,16);Study(Secondary,16);Study(Secondary,16);

@@ -60,6 +60,10 @@ public partial class Crossing
         random.Seed(7);
         int[] forge=UpgradeRoll.Choose(config,perks,-1,true,true,6,1,Array.Empty<int>(),random,false);
         if(forge.Length!=3||forge.Distinct().Count()!=3)throw new Exception("unlocked offer");
+        for(int level=2;level<=12;level++)foreach(bool reroll in new[]{false,true}){
+            var offers=UpgradeRoll.Choose(config,perks,-1,false,false,level,1,early,random,reroll);
+            if(offers.Distinct().Count()!=3||offers.Any(i=>!string.IsNullOrEmpty(config.Perks[i].Skill)))throw new Exception("spell in resonance pool");
+        }
         // The scene path delegates with the same random stream.
         profile=new Profile();Begin();ClearEnemies();Array.Clear(a.perks);a.level=6;a.hp=a.max;
         RandomSource.Seed(11);var viaScene=RollChoices(false);Array.Clear(a.perks);

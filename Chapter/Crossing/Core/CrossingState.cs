@@ -74,7 +74,7 @@ class Shot
     public bool firstImpact;
     public string evolution, imprint;
     public int forgeStage;
-    public bool coated,detonate; public Element element; public bool automatic; public int volleyId; public int castId; public string weaponId; public float technique; public HashSet<int> struck = new(); public V p, v; public int kind; public float life, dmg, radius=54; public float slow; public bool back, breaker,bone;
+    public bool fan,gather,trailMade; public int firstTarget=-1; public bool coated,detonate; public Element element; public bool automatic; public int volleyId; public int castId; public string weaponId; public float technique; public HashSet<int> struck = new(); public V p, v; public int kind; public float life, dmg, radius=54; public float slow; public bool back, breaker,bone;
 }
 class Zone { public Element element; public bool poisonBlade; public bool comboBlast,fresh,followHero,automatic,relayGate; public float power; public V p; public float t, r; public int kind; }
 record Fx(V p, V end, float radius, C color, double until, string text, float duration=.23f);
@@ -88,7 +88,7 @@ class Run : ActorState
     public int armEpoch, streakTarget, streakCount, punishTarget;
     public float lastRound, punishUntil;
     public Dictionary<int,HashSet<int>> scatterHits=new();
-    public int volleyId; public int vow=-1; public bool vowDone; public float weaponTotal,spellTotal,terrainTotal,restored,shielded,overflow; public int reactions; public float lastRaw,lastShield; public float standing; public float parryUntil,rootAt; public int sealChoice,retried,retryPending; public string mainArt=""; public bool stagedPaths; public bool swapArts; public int autoMode; public float huntUntil; public int specialty; public int lantern, chain, beat, bestChain, hitsTaken, dodges; public float lastDamage;
+    public int volleyId; public int vow=-1; public bool vowDone; public float weaponTotal,spellTotal,terrainTotal,restored,shielded,overflow; public int reactions; public float lastRaw,lastShield; public float standing; public float parryUntil,rootAt; public int sealChoice,retried,retryPending; public string mainArt=""; public bool stagedPaths; public bool swapArts; [System.Text.Json.Serialization.JsonIgnore] public bool requestAuto; public int autoMode=2; public float emberUntil,emberPower; public Dictionary<string,float> artLocks=new(); public float huntUntil; public int specialty; public int lantern, chain, beat, bestChain, hitsTaken, dodges; public float lastDamage;
     public Danger lastDanger, priorDanger, earlierDanger;
     public float priorLoss,earlierLoss;
     public float chainTime, cadence, counter;

@@ -51,9 +51,15 @@ public partial class Crossing
             a.arsenal.Add(NewArm(1,1,1));
             foreach(string locale in new[]{"zh","en"}){
                 SetLanguage(locale);
-                for(int i=0;i<17;i++){
+                for(int i=0;i<20;i++){
+                    selectedSlot=i==17?0:-1;armDetail=0;
                     Page(i switch{1 or 8 or 9 or 12 or 13 or 16=>1,14=>3,2=>2,3=>3,5=>5,_=>0});
-                    bagOpen=i is 4 or 7 or 10;
+                    bagOpen=i is 4 or 7 or 10 or 18;
+                    if(i==18){
+                        for(int n=a.bag.Count;n<20;n++)a.bag.Add(Fixed(n%config.Items.Length,"fine",("vital",12)));
+                        bagIndex=16;
+                    }
+                    if(i==19){bagIndex=0;selectedSlot=4;}
                     if(i==7)bagCompare=true;
                     if(i==8)armIndex=1;
                     if(i is 12 or 13){
@@ -68,10 +74,16 @@ public partial class Crossing
                     }
                     if(i==9)OpenForge();
                     if(i==10)OpenCraft(a.bag[0]);
-                    previewPointer=i==6?new V(374,132):i==11?new V(382,90):V.Zero;
+                    previewPointer=i==6?new V(218,154):i==11?new V(220,96):V.Zero;
                     buttons.Clear();QueueRedraw();
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                    if(locale=="zh"&&OS.GetCmdlineUserArgs().Contains("ledger-shots")){
+                        await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                        using var shot=GetViewport().GetTexture().GetImage();
+                        shot.Resize(1280,720);
+                        shot.SavePng($"res://.gpt-test/ledger-{i}.png");
+                    }
                     if(buttons.Count==0||i==6&&hoverGear!=EquippedRoll(0)||i==11&&hoverGear!=a.arm)
                         throw new Exception($"Ledger draw failed {locale} {i}");
                     for(int j=0;j<buttons.Count;j++)
@@ -80,7 +92,36 @@ public partial class Crossing
                                 throw new Exception($"Overlapping actions {i}: {buttons[j].rect} {buttons[k].rect}");
                     foreach(var b in buttons)
                         if(!new Rect2(0,0,640,360).Encloses(b.rect))throw new Exception($"Outside ledger {i} {b.rect}");
+                    if(i==18){
+                        var target=a.bag[16];
+                        var point=new V(115,133);
+                        using var right=new InputEventMouseButton{ButtonIndex=MouseButton.Right,Pressed=true};
+                        if(!ItemPress(point,right)||quickDetails==null||bagIndex!=16||!a.bag.Contains(target))
+                            throw new Exception("Grid context selected wrong item");
+                        CloseQuick();
+                        QueueRedraw();
+                        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        using var left=new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=true};
+                        ItemPress(point,left);
+                        if(!a.bag.Contains(target)||bagCompare)throw new Exception("Single click should only preview");
+                        QueueRedraw();
+                        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        left.DoubleClick=true;ItemPress(point,left);
+                        if(EquippedRoll(config.Items[target.Item].Slot)!=target)throw new Exception("Double click did not equip grid item");
+                        SwapBag(16,config.Items[target.Item].Slot);
+                    }
                 }
+            }
+            if(OS.GetCmdlineUserArgs().Contains("ledger-shots")){
+                SetLanguage("zh");Begin();ClearEnemies();Camera();notice=fade=0;
+                previewWorld=true;a.q=2.5f;previewPointer=null;
+                QueueRedraw();
+                await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                using var hud=GetViewport().GetTexture().GetImage();
+                hud.Resize(1280,720);
+                hud.SavePng("res://.gpt-test/ledger-hud.png");
             }
             if(longLines.Count>0)throw new Exception($"Ledger font compression: {longLines.Count} lines");
             GD.Print("LEDGER AUDIT PASS");GetTree().Quit();
@@ -109,7 +150,7 @@ public partial class Crossing
             if(i==60){screen="confirm";}
             if(i==61){OpenGear();bagOpen=true;a.bag.Add(Fixed(0,"fine",("vital",14),("keen",.08f)));OpenCraft(a.bag[0]);Melt();}
             if(i==63){Page(1);OpenForge();}
-            if(i==65){Page(0);Equip(0,Fixed(0,"rare",("vital",18),("attuned",.12f),("keen",.1f)));previewPointer=new V(371,131);}
+            if(i==65){Page(0);Equip(0,Fixed(0,"rare",("vital",18),("attuned",.12f),("keen",.1f)));previewPointer=new V(218,154);}
             if(i==66){bagOpen=true;previewPointer=new V(130,125);}
             if(i==67){previewPointer=null;OpenCraft(EquippedRoll(0));modIndex=1;a.coin=90;}
             if(i==68){ShowRecipes(true);recipe=2;}
@@ -439,7 +480,8 @@ public partial class Crossing
             for(int i=0;i<4;i++){
                 KeyPress(Key.F);
                 a.mp=100; a.attack=0; Attack(false);
-                if(a.e<=0)throw new Exception("practice auto");
+                if(a.e>0)throw new Exception("unexpected practice auto");
+                KeyPress(Key.E);if(a.e<=0)throw new Exception("practice manual E "+Secondary?.Id);
                 for(int frame=0;frame<500 && a.e>0;frame++) TrainingTick(.04f);
             }
             KeyPress(Key.I); if(screen!="gear")throw new Exception("training gear");

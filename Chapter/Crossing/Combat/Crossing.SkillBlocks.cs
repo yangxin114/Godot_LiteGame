@@ -34,6 +34,7 @@ public partial class Crossing
         return testing?a.p+a.aim*130:a.p+(GetLocalMousePosition()+cam-a.p).LimitLength(cast.Range);
     }
     // Runs a plan's blocks in order. The game layer owns every action; the plan only says which ones and with what values.
+    float SpreadScale(Cast cast)=>cast.Id=="FireFan"&&School(cast)==1?1.3f:1f;
     void RunSkillBlocks(Cast cast,bool second,V direction,V? autoTarget){
         var plan=Plan(cast);
         V? point=plan.Targeting=="point"?SkillPoint(cast,autoTarget):null;
@@ -45,7 +46,8 @@ public partial class Crossing
                 case "fan":
                     int castId=++a.volleyId;
                     for(int i=0;i<Arg(block.Count,cast);i++){
-                        Shoot(a.p,direction.Rotated(Arg(block.Spread,cast)*(i-(Arg(block.Count,cast)-1)*.5f)),1,Power(),Arg(block.Speed,cast));
+                        Shoot(a.p,direction.Rotated(Arg(block.Spread,cast)*SpreadScale(cast)*(i-(Arg(block.Count,cast)-1)*.5f)),1,Power(),Arg(block.Speed,cast));
+                        a.shots[^1].fan=cast.Id=="FireFan";a.shots[^1].gather=a.shots[^1].fan&&School(cast,true)==2;
                         a.shots[^1].element=SpellType(cast);a.shots[^1].detonate=Holds(block.Detonate,cast,second);a.shots[^1].volleyId=castId;a.shots[^1].radius=Radius();a.shots[^1].automatic=second;
                     }
                     break;

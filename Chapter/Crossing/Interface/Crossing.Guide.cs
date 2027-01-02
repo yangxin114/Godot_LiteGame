@@ -28,8 +28,8 @@ public partial class Crossing
     string HintText(string id)=>id switch{
         "camp"=>Word($"{MoveKeys()} 移动 · 靠近按 {KeyName(8)} 交谈 · 点「前往山门」开始远征",
             $"{MoveKeys()} move · {KeyName(8)} talk · select To gate to begin"),
-        "practice"=>Word($"左键攻击木桩 · {SlotKey(2)} 主技 · {KeyName(8)} 更换自动副技",
-            $"Attack a dummy · {SlotKey(2)} main skill · {KeyName(8)} cycle auto skill"),
+        "practice"=>Word($"左键攻击木桩 · {SlotKey(2)} 主技 · {KeyName(8)} 更换副术",
+            $"Attack a dummy · {SlotKey(2)} main skill · {KeyName(8)} cycle secondary"),
         "attack"=>Word($"按住左键连续攻击 · 右键打断蓄力 · {SlotKey(2)} 施放主技",
             $"Hold LMB to attack · RMB interrupts a charge · {SlotKey(2)} casts your main skill"),
         "map"=>Word($"{KeyName(9)} 打开地图，点选电源追踪 · 三处任选两处，守过两波隙潮",
@@ -40,8 +40,8 @@ public partial class Crossing
             $"Near loot press {KeyName(8)} or click · {KeyName(11)} bag · {KeyName(12)} weapons"),
         "level"=>Word($"{KeyName(12)} 打开行装 · 在术法与修行分别加点，两者互不消耗",
             $"{KeyName(12)} opens gear · Skills and Paths spend separate points"),
-        "auto"=>Word($"副技随攻击自动施放 · 会为 {SlotKey(2)} 预留一次主技的灵力",
-            $"Your auto skill fires on attack and reserves MP for {SlotKey(2)}"),
+        "auto"=>Word($"按 {KeyName(5)} 施放副术 · 部分术法可开启自动",
+            $"Press {KeyName(5)} for secondary · optional auto"),
         "branch"=>Word($"{KeyName(12)} → 术法 · 金色菱形表示有免费分支可选",
             $"{KeyName(12)} → Skills · a gold diamond means a free choice is ready"),
         "burst"=>Word($"源质已满 · 按 {SlotKey(5)} 爆发，提升攻速、移速和施法效率",
@@ -127,12 +127,12 @@ public partial class Crossing
             case 1:
                 Entry(Word("兵刃与主技","Attacks"),HintText("attack"));
                 Entry(Word("完美闪避","Perfect dodge"),HintText("dodge"));
-                Entry(Word("自动副技","Automatic skill"),Word($"默认预留主技灵力，可改为积极或暂停。治疗要求生命不超过 {Percent(Rules.AutoHealAt)}。",$"Auto reserves MP by default. Switch to aggressive or pause. Heal at ≤ {Percent(Rules.AutoHealAt)} HP."));
+                Entry(Word("自动副技","Automatic skill"),Word($"奔雷、旋风斩、治疗可选自动，预留或积极。治疗要求生命不超过 {Percent(Rules.AutoHealAt)}。",$"Bolt, Whirl and Heal support reserve or aggressive auto. Heal at ≤ {Percent(Rules.AutoHealAt)} HP."));
                 Entry(Word("源质爆发","Burst"),Word($"积攒源质，满时按 {SlotKey(5)} 爆发。悬停技能图标查看效果和冷却。",$"Build essence, then press {SlotKey(5)}. Hover skill icons for effects and cooldown."));
                 break;
             case 2:
                 Entry(Word("升级","Level up"),HintText("level"));
-                Entry(Word("术法","Skills"),Word($"共享 {Rules.StudyCap} 点，三级免费试学。换副技返还升级点，保留冷却。霜环与星陨可切手动。",$"{Rules.StudyCap} shared SP. Free trials at Lv3. Swaps refund upgrades. Frost and Rain can be manual."));
+                Entry(Word("术法","Skills"),Word($"共享 {Rules.StudyCap} 点，三级开放双槽，默认手动。替换退点，保留冷却。",$"{Rules.StudyCap} shared SP. Two manual slots at Lv3. Replacing refunds points and keeps cooldowns."));
                 Entry(Word("分支","Branches"),Word($"术法达到 {Rules.BranchRank} 级和 {Rules.AwakenRank} 级各选一项。猎灯、诱闸或胜精英可解锁专精。",$"Choose at ranks {Rules.BranchRank} and {Rules.AwakenRank}. Hunt, trap or defeat an elite to specialize."));
                 Entry(Word("修行","Paths"),Word("加点时先看右侧属性变化，再确认。铁衣防近战，护心防飞射，镇隙防裂地。","Preview before applying. Armor guards melee, ward blocks shots, rift resists ruptures."));
                 break;

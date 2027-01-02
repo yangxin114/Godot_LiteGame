@@ -62,6 +62,7 @@ public partial class Crossing
             if(!PendingArt(spell))throw new Exception("missing art hint");
             BindArt(spell,false,1);BindArt(spell,true,2);
             bool shaped=spell.Form switch {
+                "projectile" when spell.Id=="FireFan"=>Shots(spell)==spell.Data.ProjectileCount&&SpreadScale(spell)==1.3f,
                 "projectile"=>Shots(spell)>spell.Data.ProjectileCount,
                 "arc"=>ArcCount(spell)>spell.Targets,
                 "rain"=>Waves(spell)>spell.Waves,

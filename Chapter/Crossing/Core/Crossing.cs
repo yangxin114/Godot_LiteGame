@@ -83,6 +83,7 @@ public partial class Crossing : Node2D
     void Say(string s) { message = s; notice = clock + 3; }
     void Begin(bool resume = false)
     {
+        pickupFeed.Clear();latestPickup=null;
         saveSealDrop=false;retired=false;unlockedTide=false;xpTime=rankTime=lastKill=-10;xpFrom=xpGain=0;
         map.SetActive(true); routePin=-2; pursuit.Reset();
         DetachActors();
@@ -161,7 +162,7 @@ public partial class Crossing : Node2D
         a.perks[id]++;
         if (id == 2) { a.max += PowerOf(2); Heal(30); }
         if (Has(0) && Has(6) && a.done[Site("shrine")]) a.wind = true;
-        rankTime=clock; a.pending = ""; Save(); Say((link==null?Perks[id]:LinkName(link))+"   "+Word($"研习余 {Points}  修行余 {TrainingPoints}",$"SP {Points}  Paths {TrainingPoints}")+"  ["+KeyName(12)+"]");
+        rankTime=clock; a.pending = ""; Save(); Say((a.level==3&&Secondary==null?KeyName(5)+Word(" 槽已开放 · 选术法 "," unlocked · Equip "):"")+(link==null?Perks[id]:LinkName(link))+"   "+Word($"研习余 {Points}  修行余 {TrainingPoints}",$"SP {Points}  Paths {TrainingPoints}")+"  ["+KeyName(12)+"]");
     }
     void Heal(float n){
         if(a.hp<=0||n<=0||!float.IsFinite(n))return;

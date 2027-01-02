@@ -4,12 +4,13 @@ using System;
 public partial class Crossing
 {
     // One deliberate press, at most 120 ms early. Never replay input across menus.
-    enum Intent { None, Primary, Heavy, Dodge }
+    enum Intent { None, Primary, Secondary, Heavy, Dodge }
     Intent queued;
     const float InputGrace=.12f;
     float intentLeft;
 
     float WaitFor(Intent action)=>action switch {
+        Intent.Secondary=>a.e/(a.burst>0?1.5f:1),
         Intent.Primary=>a.q/(a.burst>0?1.5f:1),
         Intent.Heavy=>a.special,
         Intent.Dodge=>Math.Max(a.dashTime,a.rolls==0?a.roll:0),
@@ -25,6 +26,7 @@ public partial class Crossing
             return;
         }
         switch(action){
+            case Intent.Secondary:Skill(true);break;
             case Intent.Primary:Skill(false);break;
             case Intent.Heavy:if(!testing)AimNow();Attack(true);break;
             case Intent.Dodge:

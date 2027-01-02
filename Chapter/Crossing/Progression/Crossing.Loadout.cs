@@ -47,7 +47,7 @@ public partial class Crossing
         if(Swapped)SwapArts();
         int next=(Array.IndexOf(choices,Active)+1)%choices.Length;
         foreach(int id in choices)a.perks[id]=0;
-        a.perks[choices[next]]=1;
+        a.perks[choices[next]]=1;a.autoMode=2;
         a.haste=0;
         a.wind=Has(0)&&Has(6);
         if(training){
@@ -62,11 +62,13 @@ public partial class Crossing
             }
             ResetPractice();
         }
-        Say(Word("攻击时自动施放 · ","Auto on attack · ")+Perks[Active]);
+        Say(Word("副术 ","Secondary ")+KeyName(5)+" · "+Perks[Active]);
     }
 
     string gearReturn;
     void OpenGear(){
+        CloseQuick();pressedItem=null;bagFromOverview=false;bagQuality=-1;
+        selectedSlot=-1;bagSlot=-1;armDetail=armIndex=skillIndex=pathPage=statPage=0;comboIndex=a.weapon;
         Page(0);queued=Intent.None;bagOpen=false;bagIndex=0;gearReturn=screen; screen="gear"; buttons.Clear();
     }
     void LedgerPanel(int x,int y,int width,int height,Color tone){
@@ -80,11 +82,11 @@ public partial class Crossing
         Box(17,11,606,338,Gold);
         Rect(26,18,588,323,new Color("091617e8"));
         string[] guides={
-            Word("查看穿戴与合招 · 悬停读属性，点部位换装","Hover for details · Choose a slot to compare"),
+            Word("选择兵器或装备 · 右侧查看详情与操作","Hover for details · Choose a slot to compare"),
             Word("本趟兵器 · 选备用看差异，两把备用可合成","Run weapons · Select a spare to compare"),
-            Word("主技手动释放，副技自动施放","Manual primary · Automatic secondary"),
+            Word("双槽手动施放 · 部分副术可自动","Manual slots · optional auto"),
             Word("左侧试加点，右侧查看实际生效值","Allocate on the left · Preview totals on the right"),
-            Word("五部位永久保留 · 点物品比较，再决定是否穿戴","Gear persists · Select an item to compare"),
+            Word("五部位永久保留 · 单击预览，双击穿戴，右键加工","Gear persists · Select an item to compare"),
             Word("先放术法，再用指定攻击接招","Open with a spell, then follow with a weapon hit")
         };
         string guide=forging?Word("九级锻造 · 预览淬火与进化","Forge · Preview temper and evolution"):
@@ -109,87 +111,160 @@ public partial class Crossing
 
     }
     bool showBuild;
+    int selectedSlot=-1;
+    string SlotName(int slot)=>slot switch{
+        0=>Word("衣甲","Armor"),1=>Word("足具","Boots"),2=>Word("戒指","Ring"),
+        3=>Word("项链","Pendant"),_=>Word("护手","Gloves")
+    };
+    bool bagFromOverview;
+    void ReturnBag(){
+        if(bagFromOverview)Page(0);else screen=gearReturn;
+        buttons.Clear();
+    }
+    void OpenSlot(int slot){
+        Page(0);bagFromOverview=true;bagOpen=true;FilterBag(slot);
+    }
+    void OpenArms(int index=0){
+        Page(1);armIndex=index;armDetail=0;
+    }
+    void OverviewDetails(){
+        var item=selectedSlot<0?a.arm:Worn(selectedSlot);
+        bool weapon=selectedSlot<0;
+        string heading=weapon?Word("本趟兵器","Run weapon"):SlotName(selectedSlot)+Word(" · 保留"," · Kept");
+        T(heading,376,94,12,Grey);
+        if(item==null){
+            var choices=a.bag.Where(r=>config.Items[r.Item].Slot==selectedSlot).ToArray();
+            T(Word("尚未穿戴","Empty slot"),376,121,16,Gold);
+            if(choices.Length==0)T(Word("行囊暂无此部位装备","No matching gear"),376,152,12,Grey);
+            for(int i=0;i<Math.Min(3,choices.Length);i++){
+                var candidate=choices[i];
+                int y=132+i*32;
+                KitIcon(candidate.Item,new(389,y+13),25);
+                Btn(ButtonKind.Secondary,GearTitle(candidate),408,y,177,()=>{
+                    OpenSlot(selectedSlot);bagIndex=a.bag.IndexOf(candidate);bagCompare=true;cursor=0;
+                });
+            }
+            Btn(ButtonKind.Primary,Word("查看行囊","Browse bag"),376,254,209,()=>OpenSlot(selectedSlot));
+            return;
+        }
+        if(weapon)Glyph(a.weapon,new(399,125),48);
+        else KitIcon(item.Item,new(399,125),45);
+        string title=weapon?ArmTitle(item):GearTitle(item);
+        T(title,426,121,Fit(title,14,167),QualityColor(item));
+        string effect=weapon?Word("普攻 ","Hit ")+$"{EquippedWeapon.Damage*WeaponPower*HitPower:0.#} / {AttackInterval():0.00}s":ItemEffect(item.Item);
+        T(effect,426,140,Fit(effect,11,165),Paper);
+        Rect(376,151,212,1,new Color(Gold,.33f));
+        if(weapon){
+            var keys=ArmKeys(item);
+            string desc=CanOpen(item)?Word("首潮奖励 · 可免费开锋","Free honing available"):keys.Length==0?NoTraitHint(item):string.Join("  ",keys.Select(k=>TraitLine(item,k)));
+            T(desc,376,171,Fit(desc,11,214),Jade);
+            string signature=SignatureText(item);
+            if(signature=="")signature=Word("武器技 ","Special ")+$"{EquippedWeapon.SpecialDamage*WeaponPower*HitPower:0.#} / {EquippedWeapon.SpecialCooldown:0.#}s";
+            T(signature,376,192,Fit(signature,11,214),Paper);
+            T(Word("锻造 ","Forge ")+item.Forge+" / "+Rules.ForgeCosts.Length+"   "+TemperName(item),376,214,Column(11,213),Gold);
+            Btn(ButtonKind.Primary,Word("更换","Switch"),375,226,102,()=>OpenArms());
+            Btn(ButtonKind.Craft,CanOpen(item)?Word("免费开锋","Hone"):Word("锻造","Forge"),482,226,106,()=>{
+                OpenArms();if(CanOpen(item))armDetail=1;else OpenForge();
+            });
+            Btn(ButtonKind.Secondary,Word("合成","Fuse"),375,257,102,()=>{OpenArms();BeginFusion();});
+            Btn(ButtonKind.Secondary,Word("成长详情","Growth"),482,257,106,()=>{OpenArms();armDetail=2;});
+        }else{
+            for(int i=0;i<Math.Min(item.Affixes.Length,item.Values.Length);i++)
+                if(config.AffixById.TryGetValue(item.Affixes[i],out var mod))
+                    ModRow(mod,item.Values[i],376,168+i*17,211);
+            if(item.Affixes.Length==0)T(Word("暂无词缀 · 可换纹","No traits · Etch available"),376,174,11,Grey);
+            if(item.Seal>0)T(SealName(item.Seal),585,94,10,Gold,true);
+            void ReworkSlot(bool etch){
+                if(EquippedRoll(selectedSlot)==null){
+                    if(a.gearRolls==null||a.gearRolls.Length<a.gear.Length)Array.Resize(ref a.gearRolls,a.gear.Length);
+                    a.gearRolls[selectedSlot]=item;
+                }
+                OpenSlot(selectedSlot);OpenCraft(item);
+                if(etch&&Recipes(item).Length>0)ShowRecipes(true);
+            }
+            Btn(ButtonKind.Primary,Word("更换","Switch"),375,226,102,()=>OpenSlot(selectedSlot));
+            Btn(ButtonKind.Secondary,Word("卸下","Remove"),482,226,106,()=>SwapBag(-1,selectedSlot));
+            Btn(ButtonKind.Craft,Word("磨砺","Polish"),375,257,102,()=>ReworkSlot(false));
+            Btn(ButtonKind.Craft,Word("换纹","Etch"),482,257,106,()=>ReworkSlot(true));
+        }
+    }
     void DrawLedger(){
         if(sheet==5){ComboView();return;}
         if(sheet==3){StatsView();return;}
         if(sheet!=0){Workshop();return;}
         if(bagOpen){Bag();return;}
         Ledger(0);
-        LedgerPanel(35,73,205,219,Jade);
-        LedgerPanel(248,73,356,219,Gold);
-        string hero=L(config.Actors[a.hero].Name)+"   Lv."+a.level;
-        T(hero,137,95,Fit(hero,16,187),Gold,true);
-        Orbit(new(137,142),39,new Color(Gold,.25f));
-        Orbit(new(137,142),41,new Color(Jade,.8f),a.hp/a.max);
-        Stand(a.hero,new(137,142),90,Colors.White);
-        void Meter(int y,string title,float n,float max,Color c){
-            T(title,46,y,11,c);
-            Bar(79,y-7,82,Math.Clamp(n/max,0,1),c);
-            string value=$"{n:0}/{max:0}";
-            T(value,169,y,Fit(value,11,65),Paper);
+        LedgerPanel(35,73,150,219,Jade);
+        LedgerPanel(190,73,168,219,Gold);
+        LedgerPanel(363,73,241,219,Jade);
+        string hero=L(config.Actors[a.hero].Name)+"  Lv."+a.level;
+        T(hero,110,93,Fit(hero,15,139),Gold,true);
+        DrawCircle(new(110,143),46,new Color(Jade,.045f));
+        Stand(a.hero,new(110,140),101,Colors.White);
+        void Meter(int y,string label,float n,float max,Color tone){
+            T(label,44,y,10,tone);
+            Bar(70,y-7,55,Math.Clamp(n/max,0,1),tone);
+            T($"{n:0}/{max:0}",130,y,Column(10,52),Paper);
         }
-        Meter(199,Word("生命","HP"),a.hp,a.max,Red);
-        Meter(218,Word("灵力","MP"),a.mp,100,Jade);
-        Meter(237,Word("经验","XP"),a.level>=8?100:a.xp,100,Gold);
-        Rect(46,247,181,1,new Color(Gold,.26f));
-        string skills=L(Primary.Data.SkillName)+"  /  "+(Secondary==null?Word("待选副技","No auto"):L(Secondary.Data.SkillName));
-        T(skills,137,265,Fit(skills,12,187),Paper,true);
-        string tally=Word("击杀 ","Kills ")+a.kills+Word("   闪避 ","   Dodge ")+a.dodges+Word("   受击 ","   Hit ")+a.hitsTaken;
-        T(tally,137,283,Fit(tally,11,185),Grey,true);
-        var weaponArea=new Rect2(252,76,348,42);
-        if(cursor==buttons.Count||weaponArea.HasPoint(InspectPointer))Rect(252,76,348,42,new Color(Gold,.12f));
-        Glyph(a.weapon,new(274,96),32);
-        string weaponName=ArmTitle(a.arm);
-        T(weaponName,299,93,Fit(weaponName,15,218),Gold);
-        T(Word("本趟  ›","Run  ›"),566,92,11,Gold,true);
-        int traits=ArmKeys(a.arm).Length+(SignatureText(a.arm)==""?0:1);
-        string summary=CanOpen(a.arm)?Word("首潮已过 · 免费开锋，保留两把备用","Free honing · Keep both spares"):
-            traits==0?NoTraitHint(a.arm):Word("词缀 ","Traits ")+traits+"/"+QualityRank(a.arm)+"   "+SignatureText(a.arm).Split('·')[0]+
-            Word("   普攻 ","   Hit ")+$"{EquippedWeapon.Damage*WeaponPower*HitPower:0.#} / {AttackInterval():0.00}s";
-        T(summary,299,111,Fit(summary,11,293),Paper);
-        buttons.Add((weaponArea,weaponName,()=>Page(1)));
-        Inspect(a.arm,weaponArea);
-        string[] slots={Word("衣甲","Armor"),Word("足具","Boots"),Word("戒指","Ring"),Word("项链","Pendant"),Word("护手","Gloves")};
-        for(int i=0;i<SlotOrder.Length;i++){
-            int slot=SlotOrder[i],y=119+27*i;
-            var item=Worn(slot);
-            int count=a.bag.Count(r=>config.Items[r.Item].Slot==slot);
-            var area=new Rect2(252,y,348,27);
-            bool focus=cursor==buttons.Count||area.HasPoint(InspectPointer);
-            Rect(252,y,348,26,new Color(Jade,focus?.17f:i%2==0?.06f:.025f));
-            if(focus)Rect(252,y,2,26,Gold);
-            if(item!=null)KitIcon(item.Item,new(269,y+13),23);
-            else T("＋",269,y+18,15,Grey,true);
-            T(slots[slot],286,y+17,Fit(slots[slot],11,47),Grey);
-            string name=item==null?Word("空位","Empty"):GearTitle(item);
-            T(name,335,y+18,Fit(name,12,109),item==null?Grey:QualityColor(item));
-            string effect=item==null?(count>0?Word("可穿戴","Available"):Word("暂无备用","No spare")):ItemEffect(item.Item);
-            if(item!=null&&TextWidth(effect,10)>116)
-                effect=Word($"词缀 {item.Affixes.Length} 条 · 详情",$"{item.Affixes.Length} mods · Details");
-            T(effect,448,y+17,Fit(effect,11,116),Paper);
-            T(count>0?$"{count} ›":"›",581,y+17,11,count>0?Gold:Grey,true);
-            buttons.Add((area,slots[slot]+" "+name,()=>{Page(0);bagOpen=true;FilterBag(slot);}));
-            Inspect(item,area);
+        Meter(202,Word("生命","HP"),a.hp,a.max,Red);
+        Meter(219,Word("灵力","MP"),a.mp,100,Jade);
+        Meter(236,Word("经验","XP"),a.level>=8?100:a.xp,100,Gold);
+        Rect(44,244,132,1,new Color(Gold,.3f));
+        T(Word("普攻 ","Hit ")+$"{EquippedWeapon.Damage*WeaponPower*HitPower:0.#}",44,263,Column(11,64),Paper);
+        T(Word("减伤 ","Guard ")+$"{IncomingGuard(Danger.Strike):0%}",111,263,Column(11,68),Paper);
+        T(Word("会心 ","Crit ")+$"{CritChance:0%}",44,282,Column(11,64),Paper);
+        T(Word("移速 ","Move ")+$"{1+Stat("move"):0%}",111,282,Column(11,68),Paper);
+        for(int i=-1;i<SlotOrder.Length;i++){
+            int slot=i<0?-1:SlotOrder[i];
+            bool weapon=slot<0;
+            var item=weapon?a.arm:Worn(slot);
+            int x=weapon?198:198+i%3*52,y=weapon?81:133+i/3*49;
+            int width=weapon?152:48;
+            var bounds=new Rect2(x,y,width,45);
+            bool active=selectedSlot==slot;
+            var tone=item==null?Grey:QualityColor(item);
+            Rect(x,y,width,45,new Color(active?Gold:tone,active?.16f:.06f));
+            DrawRect(bounds,active?Gold:cursor==buttons.Count?Jade:new Color(tone,.46f),false);
+            if(weapon){
+                Glyph(a.weapon,new(x+21,y+22),36);
+                T(CanOpen(item)?Word("免费开锋","Free hone"):Word("持用兵器","Weapon"),x+43,y+16,11,Jade);
+                T(ArmName(item)+" +"+item.Forge,x+43,y+34,Column(12,105),Gold);
+            }else{
+                if(item!=null)KitIcon(item.Item,new(x+24,y+15),28);
+                else T("＋",x+24,y+21,17,Grey,true);
+                T(SlotName(slot),x+24,y+40,11,active?Gold:Paper,true);
+                if(a.bag.Any(r=>config.Items[r.Item].Slot==slot))T("◆",x+41,y+11,8,Jade,true);
+            }
+            buttons.Add((bounds,weapon?ArmTitle(item):SlotName(slot),()=>{selectedSlot=slot;LedgerGlow(.1);}));
+            RegisterItem(item,bounds,()=>{selectedSlot=slot;LedgerGlow(.1);},null,()=>{
+                if(weapon)OpenArms();else OpenSlot(slot);
+            });
+            Inspect(item,bounds);
         }
+        T(Word("穿戴","Gear"),326,201,11,Grey,true);
+        T($"{a.gear.Count(id=>id>=0)} / 5",326,218,11,Jade,true);
+        Icon(Primary.Icon,new(211,245),22);
+        if(Secondary!=null)Icon(Secondary.Icon,new(235,245),22);
+        Btn(ButtonKind.Quiet,Word("术法","Skills")+"  ›",249,231,100,()=>Page(2));
+        buttons.Add((new Rect2(198,232,49,26),Word("术法","Skills"),()=>Page(2)));
         var combo=ComboFor(EquippedWeapon.Id);
-        string state=!ComboSlot(combo.First)&&!ComboSlot(combo.Second)?Word("缺起手术法","Missing opener"):
-            !ComboGear(combo)?Word("基础招 · 缺强化属性","Basic · Needs gear"):a.conserve?Word("自动强化已关","Boost off"):
-            a.mp<Rules.ComboCost?Word("灵力不足","Low MP"):Word("强化条件齐备","Boost available");
-        Btn(ButtonKind.Secondary,Word("合招  ","Combo  ")+Word(combo.Name,combo.English)+"   ·   "+state+"  ›",256,258,340,()=>Page(5));
-        string links=string.Join(" / ",config.Links.Where(Linked).Select(LinkName));
+        string state=!ComboSlot(combo.First)&&!ComboSlot(combo.Second)?Word("缺起手","No opener"):
+            !ComboGear(combo)||a.conserve||a.mp<Rules.ComboCost?Word("基础","Basic"):Word("强化","Boost");
+        Btn(ButtonKind.Secondary,Word(combo.Name,combo.English)+" · "+state,198,260,153,()=>{Page(5);comboIndex=a.weapon;});
+        OverviewDetails();
         string hint=a.gaze>=0?GazeName(a.gaze)+" "+a.gazeRank+" · "+GazeText(a.gaze,a.gazeRank):
-            links!=""?Word("联动  ","Links  ")+links:Word("装备永久保留 · 右侧数字为可替换件数","Gear persists · Counts show spares");
+            Word($"击杀 {a.kills} · 闪避 {a.dodges} · 受击 {a.hitsTaken}",$"Kills {a.kills} · Dodge {a.dodges} · Hit {a.hitsTaken}");
         if(showBuild){
             var perks=Enumerable.Range(0,config.Perks.Length).Where(Has).ToArray();
-            Rect(36,75,203,215,new Color("0b191b"));
+            Rect(36,75,148,215,new Color("0b191b"));
             T(Word("本趟强化","Run upgrades")+"  "+perks.Length,47,96,14,Gold);
             if(perks.Length==0)T(Word("升级后选择强化","Choose upgrades on level up"),47,134,12,Grey);
             int rows=Math.Max(1,(perks.Length+1)/2);
             int spacing=Math.Min(24,178/rows);
             for(int i=0;i<perks.Length;i++){
-                int id=perks[i],x=45+i%2*95,y=117+i/2*spacing;
+                int id=perks[i],x=45+i%2*70,y=117+i/2*spacing;
                 string perk=Perks[id]+(a.perks[id]>1?" ×"+a.perks[id]:"");
-                T(perk,x,y,Fit(perk,11,91),Jade);
+                T(perk,x,y,Fit(perk,10,68),Jade);
             }
         }
         T(hint,39,319,Fit(hint,11,215),Grey);
@@ -237,7 +312,7 @@ public partial class Crossing
                 break;
             case 2: case 3:
                 var cast=slot==2?Primary:Secondary;
-                if(cast==null) {link=Word("行装 → 术法 · 三级免费试学副技","Gear → Skills · free trial from Lv3");break;}
+                if(cast==null) {link=Word("行装 → 术法 · 三级开放副术","Gear → Skills · free trial from Lv3");break;}
                 var data=cast.Data;
                 interval=SkillCooldown(cast)/(a.burst>0?1.5f:1);
                 cost=Word("灵力 ","MP ")+Between(data.ManaCost,SkillCost(cast))+"   ·   ";
@@ -247,7 +322,7 @@ public partial class Crossing
                     _=>SpellTitle(cast)+" · "+DamageLine(cast.Power,Growth(cast)*(1+Stat("skill_power"))*TypeScale(SpellType(cast)))+(cast.Form=="projectile" && Shots(cast)>1?Word("   弹数 ","   Shots ")+Shots(cast):"")+Word("   范围 ","   Radius ")+$"{SkillArea(cast):0.#}"
                 };
                 link=cast.Form is "arc" or "frost" or "rain"?CastHint(cast):cast.Form=="projectile"?
-                    (Has(1)?Perks[1]+Word(" · 折返再爆炸"," · return explosion")+" · ":"")+(Has(0)?Word("已联动 · ","Active · "):Word("需 ","Needs "))+Perks[0]+Word(" → 留下火带 "," → fire trail ")+$"{PowerOf(0)+EquippedValue("fire_seconds")}s":
+                    (cast==Natural&&Has(1)?Perks[1]+Word(" · 折返再爆炸"," · return explosion")+" · ":"")+(Has(0)?Word("已联动 · ","Active · "):Word("需 ","Needs "))+Perks[0]+Word(" → 留下火带 "," → fire trail ")+$"{PowerOf(0)+EquippedValue("fire_seconds")}s":
                     cast.Form=="area"?(Has(3)?Word("已联动 · ","Active · "):Word("需 ","Needs "))+Perks[3]+Word(" → 每 2 秒引雷，额外目标 "," → chain every 2s, targets ")+(2+EquippedValue("extra_chain")):
                     Word("源质爆发 → 灵耗减半，冷却恢复 +50%","Burst → half MP cost, cooldown recovery +50%")+State(a.burst>0);
                 break;

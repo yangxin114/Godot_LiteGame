@@ -79,7 +79,7 @@ public partial class Crossing
     void SwapArts()=>SwapArts(true);
     void SwapArts(bool notify){
         if(!CrossingCatalog.Swappable(Learned))return;
-        a.swapArts=!a.swapArts;
+        a.swapArts=!a.swapArts;a.autoMode=2;a.requestAuto=false;
         a.q=a.e=Math.Max(a.q,a.e);
         timers.StartCooldown("Q",a.q);timers.StartCooldown("E",a.e);
         queued=Intent.None;
@@ -106,7 +106,7 @@ public partial class Crossing
                 throw new InvalidOperationException("Invalid trial "+t.Label);
         }
         RelayNames = new[] { L("断桥 · 放电"), L("车道 · 诱闸"), L("古庙 · 回春") };
-        controls = new[] { L("上移"), L("下移"), L("左移"), L("右移"), Word("主技","Skill"), "", L("闪避"), L("源质爆发"), L("交互确认"), L("区域图"), L("静音"), Word("背包","Bag"), Word("行装","Gear") };
+        controls = new[] { L("上移"), L("下移"), L("左移"), L("右移"), Word("主术","Primary"), Word("副术","Secondary"), L("闪避"), L("源质爆发"), L("交互确认"), L("区域图"), L("静音"), Word("背包","Bag"), Word("行装","Gear") };
         Icons=config.Sites.Select(x=>x.Icon).ToArray();
         Sites=config.Sites.Select(x=>L(x.Name)).ToArray();
         Gear=config.Items.Select(x=>L(x.Name)).ToArray();
