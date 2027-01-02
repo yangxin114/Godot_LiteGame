@@ -101,6 +101,6 @@ public partial class Crossing
         string rarity=config.QualityOf(roll)?.Name;
         T((rarity==null?Word("基础","Base"):L(rarity))+"   "+roll.Affixes.Length+Word(" 词缀"," mods"),90,y+27,10,Grey);
         if(selected)T("◆",232,y+20,10,Gold);
-        buttons.Add((bounds,GearTitle(roll),()=>{feedback="";bagIndex=index;Cue(3,1.55f,-9);}));
+        buttons.Add((bounds,GearTitle(roll),()=>{feedback="";bagIndex=index;bagCompare=true;cursor=0;buttons.Clear();Cue(3,1.55f,-9);}));
     }
 }

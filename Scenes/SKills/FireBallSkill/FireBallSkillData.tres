@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://dk7ew5420obo0"]
 
-[ext_resource type="Script" uid="uid://dwvr77r1747ts" path="res://Scripts/Skills/SkillData.cs" id="1_8qb4i"]
+[ext_resource type="Script" uid="uid://6a2de3vseoum" path="res://Scripts/Skills/SkillData.cs" id="1_8qb4i"]
 
 [resource]
 script = ExtResource("1_8qb4i")
@@ -20,4 +20,4 @@ ProjectileCount = 1
 ProjectileSpeed = 420.0
 Cooldown = 6.0
 CooldownReductionPerLevel = 0.5
-metadata/_custom_type_script = "uid://dwvr77r1747ts"
+metadata/_custom_type_script = "uid://6a2de3vseoum"

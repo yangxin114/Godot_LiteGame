@@ -1,6 +1,7 @@
 <Project Sdk="Godot.NET.Sdk/4.8.0">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <RestoreAdditionalProjectSources Condition="Exists('/Applications/Godot_mono.app/Contents/Resources/GodotSharp/Tools/nupkgs')">/Applications/Godot_mono.app/Contents/Resources/GodotSharp/Tools/nupkgs</RestoreAdditionalProjectSources>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
 </Project>

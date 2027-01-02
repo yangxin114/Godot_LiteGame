@@ -37,6 +37,7 @@ public partial class Crossing
         Rect(x,baseline-10,30,13,new Color(c,.13f));
         T(rank,x+15,baseline,Fit(rank,10,29),level==cap?Gold:c,true);
         var name=ModLabel(m);
+        if(width<220&&m.Stat=="ward")name=Word("投射减伤","Shot ward");
         T(name,x+36,baseline,Fit(name,11,width-141),Paper);
         T(ModNumber(m,v),x+width-102,baseline,12,c);
         int parts=Math.Min(8,cap);
@@ -56,48 +57,78 @@ public partial class Crossing
         if(roll.Weapon>=0)ExplainArm(bounds,roll);
         else if(hoveredStats==null)Explain(bounds,roll.Affixes.Where(config.AffixById.ContainsKey).Select(id=>config.AffixById[id].Stat).ToArray());
     }
+    void BeginGearHover(){
+        hoverGear=null;
+        hoveredStats=null;
+    }
     void DrawGear(){
         var last=hoverGear;var bounds=hoverBounds;
-        hoverGear=null;
+        BeginGearHover();
         DrawLedger();
         if(hoverGear==null)return;
+        // Item details own the hover surface, including their stat rows.
+        hoveredStats=null;
         ulong now=Time.GetTicksMsec();
         if(last==null||bounds!=hoverBounds||last.Item!=hoverGear.Item||last.Weapon!=hoverGear.Weapon)inspectSince=now;
-        if(previewPointer.HasValue||now-inspectSince>=170)GearTip(hoverGear);
+        if(previewPointer.HasValue||now-inspectSince>=170){
+            GearTip(hoverGear);
+            hoveredStats=null;
+        }
+    }
+    string TraitLine(Roll r,string key){
+        var stat=Rules.ById[key];
+        float flat=0,increased=0;
+        engine?.Modifiers(key,out flat,out increased);
+        float raw=(stat.Base+GearSum(key)+Cultivation(key)+Other(key,r))*(1+increased);
+        float value=Trait(r,key)*(1+increased);
+        float wasted=Math.Clamp(raw-stat.Cap,0,value);
+        string line=StatLabel(stat)+" +"+StatValue(stat,value);
+        if(wasted>.0001f)line+=Word(" · 溢出 "," · Over cap ")+StatValue(stat,wasted);
+        float delta=WithArm(key,r)-Stat(key);
+        if(Math.Abs(delta)>.0001f)line+=(delta>0?"   ↑ ":"   ↓ ")+StatValue(stat,Math.Abs(delta));
+        return line;
     }
     void GearTip(Roll r){
         bool arm=r.Weapon>=0;
         bool on=arm?r==a.arm:a.gearRolls.Contains(r)||!a.bag.Contains(r);
         int n=Math.Min(r.Affixes.Length,r.Values.Length);
-        int w=bagOpen&&hoverBounds.End.X<=252?332:287,h=arm?170:90+Math.Max(1,n)*30+(r.Seal>0?17:0);
-        int x=InspectPointer.X<320?337:16,y=Math.Clamp((int)hoverBounds.GetCenter().Y-h/2,70,340-h);
-        if(hoverBounds.End.X<=252){
+        int w=bagOpen&&hoverBounds.End.X<=252?332:287,h=arm?254:90+Math.Max(1,n)*30+(r.Seal>0?17:0);
+        int x=hoverBounds.Position.X>=250?12:337,y=Math.Clamp((int)hoverBounds.GetCenter().Y-h/2,70,340-h);
+        if(sheet==0&&!bagOpen){
+            x=15;w=234;
+        }else if(hoverBounds.End.X<=252){
             x=258;
             y=bagOpen&&craftItem==null?Math.Max(10,196-h):75;
         }
         Color edge=on?Jade:Gold;
         Rect(x+2,y+4,w,h,new Color("04090825"));
-        Rect(x,y,w,h,new Color("081418c8"));Rect(x,y,w,2,edge);Rect(x,y+h-1,w,1,new Color(edge,.65f));
+        Rect(x,y,w,h,new Color("081418fc"));Rect(x,y,w,2,edge);Rect(x,y+h-1,w,1,new Color(edge,.65f));
         Rect(x,y+2,w,37,new Color(edge,.09f));
         if(arm)Glyph(r.Weapon,new(x+21,y+21),28);else KitIcon(r.Item,new(x+21,y+21),27);
-        string title=GearTitle(r);
+        string title=arm?ArmTitle(r):GearTitle(r);
         T(title,x+40,y+18,Fit(title,14,w-52),QualityColor(r));
-        T(on?Word("已穿戴","Equipped"):Word("未穿戴","In reserve"),x+40,y+34,11,edge);
+        string state=on?Word("已穿戴","Equipped"):Word("未穿戴","In reserve");
+        state+=arm?Word(" · 本趟"," · Run"):Word($" · 保留 · {n} 条词缀",$" · Kept · {n} mods");
+        T(state,x+40,y+34,Fit(state,11,w-50),edge);
         if(arm){
             var weapon=config.Weapons[r.Weapon];var combo=ComboFor(weapon.Id);float f=ArmFactor(r)*HitPower;
-            string[] lines={Style(r.Weapon),
+            var lines=new System.Collections.Generic.List<string>{Style(r.Weapon),
                 Word("普攻 ","Hit ")+$"{weapon.Damage*f:0.#}   /   {weapon.Interval/(1+WithArm("speed",r)):0.00}s",
                 Word("武器技 ","Special ")+$"{weapon.SpecialDamage*f:0.#}   /   {weapon.SpecialCooldown:0.##}s",
-                Word("词缀   ","Trait   ")+(r.Trait==0?"—":TraitText(r)),
+                Word("词缀   ","Trait   ")+(r.Trait==0?NoTraitHint(r):TraitLine(r,ArmKeys(r)[0])),
+                $"×{ArmFactor(r):0.##}   "+(NeedsSignature(r)?Word("待选专属","Choose signature"):SignatureText(r)),
                 Word("淬火   ","Temper   ")+(TemperName(r)==""?"—":TemperName(r)),
+                (r.Forge<3?"+3 ":"")+EvolutionName(EvolutionOf(r))+" · "+ComboAction(combo)+" · "+EvolutionEffect(EvolutionOf(r),Math.Max(1,r.Forge/3)),
+                Word("武器技首中 · ","Special first hit · ")+ImprintText(r.Imprint),
                 Word(combo.Name,combo.English)+" · "+L(config.Skills[combo.First].Data.SkillName)+Word(" 或 "," or ")+L(config.Skills[combo.Second].Data.SkillName)+" → "+ComboAction(combo)};
-            for(int i=0;i<lines.Length;i++)T(lines[i],x+14,y+58+i*20,Fit(lines[i],11,w-28),i>=3?Jade:Paper);
+            lines.InsertRange(4,ArmKeys(r).Skip(1).Select(k=>TraitLine(r,k)));
+            for(int i=0;i<lines.Count;i++)T(lines[i],x+14,y+55+i*18,Fit(lines[i],11,w-28),i>=3?Jade:Paper);
             return;
         }
         var effect=ItemEffect(r.Item);T(effect,x+13,y+56,Fit(effect,11,w-26),Paper);
         int top=y+61;
         if(r.Seal>0){string seal=SealName(r.Seal)+" · "+SealEffect(r.Seal);T(seal,x+13,top+11,Fit(seal,10,w-26),Gold);top+=17;}
-        if(n==0)T(Word("暂无词缀 · 可在灯炉刻入","No mods · etch at the forge"),x+13,top+22,11,Grey);
+        if(n==0)T(Word("暂无随机词缀","No random modifiers"),x+13,top+22,11,Grey);
         for(int i=0;i<n;i++){
             if(!config.AffixById.TryGetValue(r.Affixes[i],out var m))continue;
             float v=r.Values[i];int by=top+i*30+15;
@@ -106,7 +137,7 @@ public partial class Crossing
             string range=prefix+ModNumber(m,m.Min)+" ~ "+ModNumber(m,m.Max);
             int left=RemainingPolish(m,v);
             string text=range+"    "+(left==0?Word("已满级","Max"):Word($"还能磨砺 {left} 次",$"{left} polishes left"));
-            T(text,x+49,by+12,Fit(text,9,w-62),Grey);
+            T(text,x+13,by+13,Fit(text,10,w-26),Grey);
         }
         string footer=Word("词缀等级按当前数值计算 · 金色为满级","Rank follows roll value · gold means max");
         var active=ComboFor(EquippedWeapon.Id);

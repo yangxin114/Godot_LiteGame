@@ -126,7 +126,7 @@ TerrainInk.png 是四象限 AI 材质原件，左上苔地、右上沥青、左�
 
 战斗按 I 暂停查看角色、技能和兵器。每次升级得 1 技能点。每学一项副技或升一级消耗 1 点，每项最高 4 级，切换已学副技保持冷却。等级按 SkillId 保存在当前 Run。霜环、奔雷、星陨分别对应 frost、arc、rain。新增技能需同步技能资源、SkillRegistry、技能和强化配置、翻译与行为。
 
-每击杀一名铁甲尸将（含守印者）在荒村掉落一把兵器，F 或左键拾取。用闸门或火带击杀敌人额外获得旧币与源质，每次击杀续接 RouteWindow 秒，累计每满 BonusKills 再加一笔旧币。兵器保存在 Run.arm 与 Run.arsenal 中，和防具共用 GearRoll 的品质字段。强化消耗 20、35、50 旧币。两把备用武器合成消耗 15 旧币，保留主材类型和较高锻造等级，可指定主材或副材词缀，副材无词缀时保留主材。两件同阶升一品，异阶取高，珍奇封顶。练功房使用副本，提供各类练习兵器。结束远征重置兵器和技能成长。
+每击杀一名铁甲尸将（含守印者）在荒村掉落一把兵器，F 或左键拾取。用闸门或火带击杀敌人额外获得旧币与源质，每次击杀续接 RouteWindow 秒，累计每满 BonusKills 再加一笔旧币。兵器保存在 Run.arm 与 Run.arsenal 中，和防具共用 GearRoll 的品质字段。首潮结束额外发两把备用兵器。九级锻造消耗见 ForgeCosts，换装时可花 TransferCost 互换锻级与淬火。两把备用武器合成消耗 15 旧币，保留主材类型和较高锻造等级，可指定主材或副材词缀，副材无词缀时保留主材。两件同阶升一品，异阶取高，珍奇封顶。练功房使用副本，提供各类练习兵器。结束远征重置兵器和技能成长。
 
 检查入口为 crossing-test，专项断言见 Scripts/Test/CrossingArmoryTests.cs。
 
@@ -151,7 +151,7 @@ TerrainInk.png 是四象限 AI 材质原件，左上苔地、右上沥青、左�
 
 战斗按 I 进入行装，按 B 打开行囊。已穿戴的衣甲、足具和饰物可直接点击重铸。行囊中金色为选中，青色为已穿戴，短横条展示词缀在自身 Min 与 Max 之间的位置。练功房使用独立副本，附送三个部位的样品与旧币。以下默认值见 balance.json。
 
-- 兵器升锻时同时选择一条 TemperPaths 路线，所有层数采用同一路线。每层既有 ForgeGain 又有路线 Bonus，满锻仍可花 TemperCost 改铸。合成沿用主材路线，主材未淬火时才继承副材路线。路线用稳定 Id 保存。
+- 兵器升锻时同时选择一条 TemperPaths 路线，所有层数采用同一路线。每层有 ForgeGain，第四级起每级新增半份路线 Bonus，满锻仍可花 TemperCost 改铸。合成沿用主材路线，主材未淬火时才继承副材路线。路线用稳定 Id 保存。
 - 磨砺花 PolishCost，增加该词缀范围的 PolishStep 比例，封顶不扣费。换纹花 EtchCost，新值处于可取范围的 EtchRoll 位置。仅允许适配部位且当前未持有的词缀，空白装备可刻入首条。不会改变品质、其他词缀或刻印。生命上限变化保留当前生命比例。
 - 拆解需再次确认，仅限行囊中无印防具及饰物。返还 SalvageBase 加上品质序号乘 SalvageStep。兵器仍走合成。
 - BranchRank 默认 2 级，每个技能可选择专属强化或澄心。Shape 系列参数控制弹数、轮次、目标、范围、治疗或持续时间，FlowCost 和 FlowCooldown 分别降低灵耗和冷却。AwakenRank 默认 4 级，在成功施法时增加 AwakenCharge 源质或回退 AwakenRoll 秒正在恢复的闪避。源质爆发期间遵守原有充能限制。
@@ -235,13 +235,16 @@ TerrainInk.png 是四象限 AI 材质原件，左上苔地、右上沥青、左�
 | Name | 字符串 | 显示名称，当前格式为"兵器名 / 招式名" | 非空 |
 | Description / English | 字符串 | 中文与英文说明 | 显示用 |
 | Icon / SpecialIcon | 整数 | 普攻与武器技的图标序号 | 0 至 31 |
-| Glyph | 整数 | 兵器在兵器栏中的图标序号 | 0 至 5 |
+| Glyph | 整数 | 兵器在兵器栏中的图标序号 | 0 至 7 |
+| Pattern | 字符串 | 武器技巧、接招和进化动作模板 | blade、rifle、pike、scatter、hammer、bow |
+| Evolutions | 字符串数组 | 两个不同的进化分支 | ember、gale、rift、shock、frost、venom |
+| Imprint | 字符串 | 作副材时提供的特性 | echo、charge、pierce、blast、chill、toxin |
 | Damage | 数值 | 普攻基础伤害 | 大于 0 |
 | Interval | 数值 | 普攻间隔秒数 | 大于 0 |
 | SpecialDamage | 数值 | 武器技伤害 | 大于 0 |
 | SpecialCooldown | 数值 | 武器技冷却秒数 | 大于 0 |
 | Speed | 数值 | 弹体速度，世界单位每秒 | 大于 0 |
-| Technique | 数值 | 每把兵器专属的招式系数，按 `Mode` 解释：短剑为三连后剑气增伤，步枪为重弹命中裂纹增伤，长枪为枪尖命中增伤，散射铳为同敌第三丸起增伤，重锤为额外破势秒数，弩为每贯穿一敌增伤 | 不小于 0 |
+| Technique | 数值 | 每把兵器专属的招式系数，按 `Pattern` 解释：短剑为三连后剑气增伤，步枪为重弹命中裂纹增伤，长枪为枪尖命中增伤，散射铳为同敌第三丸起的倍率，重锤为额外破势秒数，弩为每贯穿一敌增伤 | 不小于 0 |
 | Mode | 字符串 | 普攻行为 | `gun`、`thrust`、`sweep`、`slash` 之一 |
 | Reach | 数值 | 近战作用距离 | 非 `gun` 必须大于 0 |
 | Shots / SpecialShots | 整数 | 普攻与武器技的弹数 | 1 至 32 |
@@ -383,9 +386,10 @@ TerrainInk.png 是四象限 AI 材质原件，左上苔地、右上沥青、左�
 
 | 键 | 所属系统 | 含义 |
 | --- | --- | --- |
-| TemperCost | 兵器制造 | 兵器升锻与满锻后改铸一次的旧币费用 |
+| TemperCost | 兵器制造 | 兵器单独改铸淬火或进化分支的费用 |
 | TemperPaths | 兵器制造 | 淬火路线数组，每项含 `Id`、`Name`、`English` 与每层附加的 `Bonus`（键为属性 Id） |
-| ForgeCosts | 兵器制造 | 升锻每级的旧币费用，数组长度决定锻造等级上限 |
+| ForgeCosts | 兵器制造 | 升锻每级的旧币费用，必须提供九级费用 |
+| TransferCost | 兵器制造 | 与备用兵器互换锻级和淬火所需旧币 |
 | ForgeGain | 兵器制造 | 每级锻造提升的兵器威力比例 |
 | QualityGain | 兵器制造 | 每提高一档品质提升的兵器威力比例 |
 | FusionCost | 兵器制造 | 兵器合成一次的旧币费用 |
@@ -451,7 +455,7 @@ TerrainInk.png 是四象限 AI 材质原件，左上苔地、右上沥青、左�
 | ShopRefresh | 难度与商店 | 商摊换货的旧币费用 |
 | GazeSteps | 照骨镜注视 | 三条注视路线每层的 `Power` 收益与 `Cost` 代价，顺序为赤瞳、听潮、石心；石心按护盾点数，其余按百分数 |
 | GazeCap | 照骨镜注视 | 每条注视路线的层数上限，1 至 5 |
-| Combos | 强化与联动 | 六个兵器合成技，字段见下方说明 |
+| Combos | 强化与联动 | 每把兵器一项合成技，字段见下方说明 |
 | ComboCost | 强化与联动 | 合成技强化版额外消耗的灵力，0 到 100 |
 | ScatterRefund | 强化与联动 | 坠星命中后缩短的闪避充能秒数，必须小于 RollTime |
 | EmberSeconds / EmberRadius | 强化与联动 | 余火印在闪避起点留下火带的秒数与半径 |
@@ -496,7 +500,7 @@ TerrainInk.png 是四象限 AI 材质原件，左上苔地、右上沥青、左�
 
 | 字段 | 类型 | 含义 | 取值或限制 |
 | --- | --- | --- | --- |
-| Weapon | 字符串 | 触发该合成技的兵器 Id | 必须与 `weapons.json` 的六把兵器一一对应 |
+| Weapon | 字符串 | 触发该合成技的兵器 Id | 必须与 `weapons.json` 的兵器一一对应 |
 | Name / English | 字符串 | 合成技名称 | 非空 |
 | First / Second | 字符串 | 两个组成术法的 Id | 须为 `skills.json` 中的 Id |
 | StatA / StatB | 字符串 | 强化版所需的词缀属性，满足其一即可 | 属性 Id |

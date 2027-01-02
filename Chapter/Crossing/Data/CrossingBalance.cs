@@ -36,7 +36,7 @@ public sealed class CrossingBalance
     public float AutoHealAt,AutoRange;
     public float StaggerSeconds,Finisher;
     public Path[] TemperPaths {get;init;}
-    public int TemperCost,EtchCost,PolishCost,SalvageBase,SalvageStep,BranchRank,AwakenRank,RespecCost,ShapeTargets,ShapeWaves,ShapeShots;
+    public int TransferCost,TemperCost,EtchCost,PolishCost,SalvageBase,SalvageStep,BranchRank,AwakenRank,RespecCost,ShapeTargets,ShapeWaves,ShapeShots;
     public float FlowCost,FlowCooldown,ShapeArea,ShapePower,ShapeDuration,AwakenCharge,AwakenRoll,PolishStep,EtchRoll;
     public sealed record Group(string Name,string English,string[] Keys);
     public sealed record LegacyOption(string Id,string Name,string English,int Cost,int Value);
@@ -66,7 +66,7 @@ public sealed class CrossingBalance
            new[]{PoisonInterval,BowPoison,BladePoison,BloodSpeed,PoisonMain,PoisonSplash,PoisonRadius}.Any(v=>!float.IsFinite(v)||v<=0)||
            PoisonInterval<.1f||BloodSpeed is <1 or >5||PoisonMain>1||PoisonSplash>1)throw new InvalidOperationException("Invalid poison settings");
         if(AutoHealAt is <=0 or >1||AutoRange<=0||StaggerSeconds<=0||Finisher<=0||Traits==null||Traits.Length==0||ThunderTargets<1||new[]{EmberSeconds,EmberRadius,TwinAngle,TwinDamage,ThunderRadius,ThunderDamage}.Any(v=>v<=0)||
-            Stats==null||Paths==null||Paths.Length==0||ForgeCosts==null||ForgeCosts.Length==0||ForgeCosts.Any(c=>c<0)
+            Stats==null||Paths==null||Paths.Length==0||ForgeCosts==null||ForgeCosts.Length!=9||ForgeCosts.Any(c=>c<=0)||TransferCost<0
             || new[]{SeedInterval,MarkSeconds,ThawDelay,StrikeDelay,ArmorScale,RollTime}.Any(v=>!float.IsFinite(v)||v<=0)
             || new[]{SeedMana,StrikeMana,StrikeCharge,CriticalCharge,FirstGuard,FractureBonus,DrainLimit,ReductionCap}.Any(v=>!float.IsFinite(v)||v<0)
             || FirstGuard>=1||FractureBonus>1|| ArmorScale<=0||RollTime<=0||ReductionCap is <0 or >=1||ExecuteAt is <0 or >1||DrainLimit<0||

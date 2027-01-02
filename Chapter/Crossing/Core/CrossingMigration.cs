@@ -74,8 +74,17 @@ public partial class Crossing
             roll.Weapon=Resolve(config.Weapons,LegacySlots.Weapons,roll.Weapon,roll.WeaponId);
             return roll.Item>=0||roll.Weapon>=0;
         }
-        run.gearRolls=run.gearRolls?.Select(r=>r!=null&&Valid(r)?r:null).ToArray()??new Roll[3];
+        run.gearRolls=run.gearRolls?.Select(r=>r!=null&&Valid(r)?r:null).ToArray()??new Roll[run.gear.Length];
         run.bag=run.bag?.Where(Valid).ToList()??new();
+        if(run.gear.Length==3){
+            Array.Resize(ref run.gear,5);
+            run.gear[3]=run.gear[4]=-1;
+            Array.Resize(ref run.gearRolls,5);
+            if(run.gear[2]>=0 && config.Items[run.gear[2]].Slot==3){
+                run.gear[3]=run.gear[2];run.gear[2]=-1;
+                run.gearRolls[3]=run.gearRolls[2];run.gearRolls[2]=null;
+            }
+        }
         run.arsenal=run.arsenal?.Where(Valid).ToList()??new();
         if(run.arm!=null&&!Valid(run.arm))run.arm=null;
         foreach(var drop in run.drops??new())if(drop?.gear!=null&&!Valid(drop.gear))drop.gear=null;

@@ -42,8 +42,53 @@ public partial class Crossing
         }
         GD.Print("TYPOGRAPHY LABELS AND CRITS PASS");
     }
+    // Exercise the real CanvasItem draw path and font metrics without GPU readback.
+    async void LedgerAudit(){
+        try{
+            Begin();ClearEnemies();OpenGear();a.coin=87;
+            Equip(0,Fixed(0,"rare",("stat_ward",.1f),("vital",12),("keen",.08f)));
+            a.bag.Clear();a.bag.Add(Fixed(1,"fine",("vital",15),("keen",.07f)));
+            a.arsenal.Add(NewArm(1,1,1));
+            foreach(string locale in new[]{"zh","en"}){
+                SetLanguage(locale);
+                for(int i=0;i<17;i++){
+                    Page(i switch{1 or 8 or 9 or 12 or 13 or 16=>1,14=>3,2=>2,3=>3,5=>5,_=>0});
+                    bagOpen=i is 4 or 7 or 10;
+                    if(i==7)bagCompare=true;
+                    if(i==8)armIndex=1;
+                    if(i is 12 or 13){
+                        armIndex=1;armDetail=i-11;
+                        var arm=CurrentArm;arm.Quality="legendary";FillTraits(arm,true);arm.Signature=SignatureId(arm,0);
+                    }
+                    if(i==14)statPage=Rules.StatGroups.Length-1;
+                    if(i==15)showBuild=true;
+                    if(i==16){
+                        a.arsenal.Add(NewArm(config.WeaponById["bow"].Index,1,1));
+                        a.arm.Forge=3;armIndex=a.arsenal.Count;
+                    }
+                    if(i==9)OpenForge();
+                    if(i==10)OpenCraft(a.bag[0]);
+                    previewPointer=i==6?new V(374,132):i==11?new V(382,90):V.Zero;
+                    buttons.Clear();QueueRedraw();
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                    if(buttons.Count==0||i==6&&hoverGear!=EquippedRoll(0)||i==11&&hoverGear!=a.arm)
+                        throw new Exception($"Ledger draw failed {locale} {i}");
+                    for(int j=0;j<buttons.Count;j++)
+                        for(int k=0;k<j;k++)
+                            if(buttons[j].rect.Intersection(buttons[k].rect).Area>0)
+                                throw new Exception($"Overlapping actions {i}: {buttons[j].rect} {buttons[k].rect}");
+                    foreach(var b in buttons)
+                        if(!new Rect2(0,0,640,360).Encloses(b.rect))throw new Exception($"Outside ledger {i} {b.rect}");
+                }
+            }
+            if(longLines.Count>0)throw new Exception($"Ledger font compression: {longLines.Count} lines");
+            GD.Print("LEDGER AUDIT PASS");GetTree().Quit();
+        }catch(Exception ex){GD.PrintErr(ex);GetTree().Quit(1);}
+    }
     async void Preview()
     {
+        if(OS.GetCmdlineUserArgs().Contains("ledger-audit")){LedgerAudit();return;}
         for (int i = 0; i < 111; i++)
         {
             if(i==34){Begin();profile.redraw=true;a.xp=100;Offer();clock+=1;}

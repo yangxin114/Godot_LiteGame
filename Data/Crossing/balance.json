@@ -107,11 +107,18 @@
   "RankHaste": 0.08,
   "RankCooldown": 0.06,
   "ForgeCosts": [
-    20,
+    6,
+    9,
+    12,
+    23,
+    30,
     35,
-    50
+    40,
+    50,
+    60
   ],
-  "ForgeGain": 0.12,
+  "ForgeGain": 0.06,
+  "TransferCost": 5,
   "QualityGain": 0.09,
   "FusionCost": 15,
   "TraitBase": 0.04,
@@ -981,6 +988,34 @@
       "Radius": 0,
       "Value": 3,
       "Power": 12
+    },
+    {
+      "Weapon": "ring",
+      "Name": "燎原",
+      "English": "Wildfire",
+      "First": "WhirlSlash",
+      "Second": "FireFan",
+      "StatA": "fire_edge",
+      "StatB": "area",
+      "Window": 4,
+      "Cooldown": 1.8,
+      "Radius": 37,
+      "Value": 2.4,
+      "Power": 0
+    },
+    {
+      "Weapon": "cannon",
+      "Name": "轰雷",
+      "English": "Thunderclap",
+      "First": "ChainBolt",
+      "Second": "FrostNova",
+      "StatA": "crit",
+      "StatB": "skill_power",
+      "Window": 4,
+      "Cooldown": 2,
+      "Radius": 76,
+      "Value": 2,
+      "Power": 22
     }
   ],
   "ScatterRefund": 0.8,

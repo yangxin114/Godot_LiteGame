@@ -22,7 +22,13 @@
     "SpecialLife": 1.6,
     "Description": "三连横扫 · 剑气贯穿",
     "English": "Combo · piercing wave",
-    "Glyph": 0
+    "Glyph": 0,
+    "Pattern": "blade",
+    "Evolutions": [
+      "ember",
+      "gale"
+    ],
+    "Imprint": "echo"
   },
   {
     "Index": 1,
@@ -47,7 +53,13 @@
     "SpecialLife": 1.6,
     "Description": "快速连射 · 贯穿重弹",
     "English": "Rapid fire · heavy shot",
-    "Glyph": 1
+    "Glyph": 1,
+    "Pattern": "rifle",
+    "Evolutions": [
+      "shock",
+      "rift"
+    ],
+    "Imprint": "charge"
   },
   {
     "Index": 2,
@@ -72,7 +84,13 @@
     "SpecialLife": 1.6,
     "Description": "长距直刺 · 双重枪芒",
     "English": "Long thrust · twin lances",
-    "Glyph": 2
+    "Glyph": 2,
+    "Pattern": "pike",
+    "Evolutions": [
+      "frost",
+      "rift"
+    ],
+    "Imprint": "pierce"
   },
   {
     "Index": 3,
@@ -97,7 +115,13 @@
     "SpecialLife": 0.66,
     "Description": "近距散射 · 扇射",
     "English": "Scatter · fan",
-    "Glyph": 3
+    "Glyph": 3,
+    "Pattern": "scatter",
+    "Evolutions": [
+      "ember",
+      "gale"
+    ],
+    "Imprint": "blast"
   },
   {
     "Index": 4,
@@ -122,7 +146,13 @@
     "SpecialLife": 1.6,
     "Description": "环形重击 · 冲击波减速",
     "English": "Circular smash · slow",
-    "Glyph": 4
+    "Glyph": 4,
+    "Pattern": "hammer",
+    "Evolutions": [
+      "frost",
+      "shock"
+    ],
+    "Imprint": "chill"
   },
   {
     "Index": 5,
@@ -147,6 +177,74 @@
     "SpecialLife": 1.6,
     "Description": "弩箭贯穿 · 三箭齐发",
     "English": "Pierce · triple volley",
-    "Glyph": 5
+    "Glyph": 5,
+    "Pattern": "bow",
+    "Evolutions": [
+      "venom",
+      "gale"
+    ],
+    "Imprint": "toxin"
+  },
+  {
+    "Index": 6,
+    "Id": "ring",
+    "Name": "回旋轮刃",
+    "Icon": 0,
+    "SpecialIcon": 1,
+    "Damage": 10,
+    "Interval": 0.31,
+    "SpecialDamage": 13,
+    "SpecialCooldown": 4,
+    "Speed": 310,
+    "Technique": 0.2,
+    "Mode": "sweep",
+    "Reach": 37,
+    "Shots": 1,
+    "SpecialShots": 3,
+    "Arc": 0.28,
+    "Pierce": false,
+    "Slow": 0,
+    "Life": 1.6,
+    "SpecialLife": 1.6,
+    "Description": "近身环切 · 三道飞刃",
+    "English": "Close sweep · triple blades",
+    "Glyph": 6,
+    "Pattern": "blade",
+    "Evolutions": [
+      "venom",
+      "shock"
+    ],
+    "Imprint": "echo"
+  },
+  {
+    "Index": 7,
+    "Id": "cannon",
+    "Name": "裂隙手炮",
+    "Icon": 9,
+    "SpecialIcon": 10,
+    "Damage": 20,
+    "Interval": 0.56,
+    "SpecialDamage": 49,
+    "SpecialCooldown": 6,
+    "Speed": 280,
+    "Technique": 0.35,
+    "Mode": "gun",
+    "Reach": 0,
+    "Shots": 1,
+    "SpecialShots": 1,
+    "Arc": 0.19,
+    "Pierce": false,
+    "Slow": 0,
+    "Life": 0.82,
+    "SpecialLife": 1.6,
+    "Description": "短程重弹 · 裂纹轰击",
+    "English": "Short range · fracture cannon",
+    "Glyph": 7,
+    "Pattern": "rifle",
+    "Evolutions": [
+      "rift",
+      "ember"
+    ],
+    "Imprint": "blast"
   }
 ]

@@ -61,21 +61,21 @@ public partial class Crossing
             Danger.Arrow or Danger.Blast=>"fire_ward", Danger.Rupture or Danger.Echo or Danger.Rush=>"earth_ward",
             _=>"wood_ward"
         };
-    float TargetFactor(Mob m){
-        float f=1;
+    float TargetFactor(Mob m,float conditionBonus=0,LaunchStats launch=null){
+        float f=1+conditionBonus;
         if(a.gaze==0&&m.hp<m.max*.5f)f+=GazePower(0,a.gazeRank)/100f;
         if(Heavy(m))f+=Stat("metal_edge")*(m.fracture>a.time?2:1);
         if(m.hp<m.max*.5f)f+=Stat("wood_edge");
         if(m.slow>0||m.stagger>0)f+=Stat("water_edge");
 
         if(m.wind>0||m.rush>0)f+=Stat("earth_edge");
-        if(Heavy(m) || a.lantern!=0&&a.lantern==m.id)f+=Stat("elite");
-        if(m.hp<=m.max*Rules.ExecuteAt)f+=Stat("execute");
+        if(Heavy(m) || a.lantern!=0&&a.lantern==m.id)f+=launch?.Elite??Stat("elite");
+        if(m.hp<=m.max*Rules.ExecuteAt)f+=launch?.Execute??Stat("execute");
         if(m.stagger>0)f*=1+Rules.StaggerBonus;
-        if(Boss(m)&&a.boss&&m.stagger<=0&&m.fracture<=a.time)f*=1-Rules.BoneGuard*(1-Stat("breach"));
-        if(Boss(m)&&m.wind>0&&a.guardPhase==0)f*=1-Rules.FirstGuard*(1-Stat("breach"));
-        if(Boss(m)&&a.guardPhase>0&&m.fracture>a.time)f*=1+Rules.FractureBonus*Stat("breach");
-        if(Elite(m)&&m.wind>0)f*=1-Rules.HeavyReduction*(1-Stat("breach"));
+        if(Boss(m)&&a.boss&&m.stagger<=0&&m.fracture<=a.time)f*=1-Rules.BoneGuard*(1-(launch?.Breach??Stat("breach")));
+        if(Boss(m)&&m.wind>0&&a.guardPhase==0)f*=1-Rules.FirstGuard*(1-(launch?.Breach??Stat("breach")));
+        if(Boss(m)&&a.guardPhase>0&&m.fracture>a.time)f*=1+Rules.FractureBonus*(launch?.Breach??Stat("breach"));
+        if(Elite(m)&&m.wind>0)f*=1-Rules.HeavyReduction*(1-(launch?.Breach??Stat("breach")));
         return telemetry.Source=="fire"?f*TrailPower:f;
     }
     float TrailPower=>1+Stat("fire_edge");
@@ -136,10 +136,12 @@ public partial class Crossing
         "speed"=>"AS","dash_cd"=>"Dash","move"=>"MS","ward"=>"Ward","barrier"=>"Shield","rift"=>"Rift",_=>d.English}:d.Id=="speed"?"攻速":d.Name;
     void StatsView(){
         Ledger(3);
+        LedgerPanel(36,70,224,206,Gold);
+        LedgerPanel(265,69,341,226,Jade);
         T(Word("修行","Paths")+"   "+(TrainingPoints-draft.Values.Sum())+Word(" 点可用"," free"),47,88,12,Gold);
         for(int i=0;i<Rules.StatGroups.Length;i++){
             var group=Rules.StatGroups[i];int ix=i,x=271+i*41;
-            string label=Word(group.Name,group.English);
+            string label=Word(group.Name=="招式减伤"?"减伤":group.Name,group.English);
             if(i==statPage||buttons.Count==cursor)Rect(x,70,40,24,new Color(Gold,i==statPage?.18f:.08f));
             if(i==statPage)Rect(x+4,93,32,1,Jade);
             T(label,x+20,86,Fit(label,11,39),i==statPage?Gold:Paper,true);
@@ -152,7 +154,11 @@ public partial class Crossing
             int pending=draft.GetValueOrDefault(p.Id),n=a.paths.GetValueOrDefault(p.Id)+pending;
             var text=Word(p.Name,p.English)+$"   {n}/{Rules.PathCap}";
             Explain(new Rect2(45,y-2,164,29),p.Bonus.Keys.ToArray());
-            T(text,47,y+10,Column(12,164),pending>0?Jade:Paper);
+            T(text,47,y+10,Fit(text,12,96),pending>0?Jade:Paper);
+            int stepWidth=62/Rules.PathCap;
+            for(int rank=0;rank<Rules.PathCap;rank++)
+                Rect(146+rank*stepWidth,y+5,Math.Max(1,stepWidth-1),4,
+                    rank<n-pending?Gold:rank<n?Jade:new Color(Grey,.24f));
             string bonus=string.Join("  ",p.Bonus.Select(b=>PathLabel(Rules.ById[b.Key])+"+"+StatValue(Rules.ById[b.Key],b.Value)));
             T(bonus,47,y+24,Fit(bonus,10,165),Grey);
             Btn(ButtonKind.Step,"+",213,y,39,()=>Allocate(p.Id),n<Rules.PathCap&&TrainingPoints>draft.Values.Sum());
@@ -167,6 +173,8 @@ public partial class Crossing
             if(over)focus=d;
             float result=Stat(d.Id,true);
             Rect(272,y,330,16,new Color(Jade,over?.18f:j%2==0?.06f:.02f));
+            if(result!=Stat(d.Id))Rect(552,y,49,16,new Color(Gold,.18f));
+            if(over)Rect(272,y,2,16,Gold);
             T(StatLabel(d),278,y+14,Fit(StatLabel(d),11,76),TypeInk(AttributeType(d.Id)));
             float[] values={d.Base,Cultivation(d.Id,true),GearSum(d.Id),Other(d.Id),result};
             if(StatRate(d.Id)!=1)values[3]-=result/StatRate(d.Id)-result;
@@ -201,7 +209,7 @@ public partial class Crossing
             T(shield,276,289,Column(11,320),Paper);
             T(Word("减伤上限 ","Reduction cap ")+Percent(Rules.ReductionCap)+"   "+Word("汲生 ","Drain ")+Rules.DrainLimit+"/s",276,314,Column(11,228),Grey);
         }
-        T(draft.Count==0&&feedback!=""?feedback:Word("预览加点 · 确认后本局生效","Preview · commit for this run"),47,289,Column(11,212),Grey);
+        T(draft.Count==0&&feedback!=""?feedback:draft.Count==0?Word("点＋预览属性变化","Press + to preview"):Word($"预加 {draft.Values.Sum()} 点 · 亮格为变化",$"{draft.Values.Sum()} pending · Changes lit"),47,289,Column(11,212),Grey);
         Btn(ButtonKind.Quiet,Word("重置预览","Clear"),47,296,95,()=>draft.Clear());
         Btn(ButtonKind.Primary,Word("确认加点","Apply"),143,296,109,CommitPaths,draft.Count>0);
         Btn(ButtonKind.Return,Word("返回","Back"),511,296,87,()=>Page(0));

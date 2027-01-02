@@ -56,7 +56,7 @@ public partial class Crossing
     }
     float GearSum(string stat)
     {
-        float sum=0;
+        float sum=Customization.CrossingCatalog.EffectStack.ContainsKey(stat)?EquippedValue(stat):0;
         for(int slot=0;slot<a.gear.Length;slot++) sum+=EquippedRoll(slot)?.Stat(config,stat) ?? 0;
         return sum;
     }
@@ -89,6 +89,10 @@ public partial class Crossing
     {
         config??=new CrossingCatalog();
         ValidateCombos();
+        foreach(var weapon in config.Weapons)
+            if(!Signatures.TryGetValue(weapon.Id,out var names)||names.Length!=2||
+               !SignatureEnglish.TryGetValue(weapon.Id,out var english)||english.Length!=2)
+                throw new InvalidOperationException("Missing weapon signatures: "+weapon.Id);
         // Enemy kinds the combat code treats specially, resolved by id so the table can be reordered or extended.
         int Kind(string id)=>config.ActorById.TryGetValue(id,out var actor)?actor.Index:throw new InvalidOperationException($"Missing enemy {id}");
         instructor.k=config.Boss.Index;telemetry.IsElite=Elite;

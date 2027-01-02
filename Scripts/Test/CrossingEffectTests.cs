@@ -14,7 +14,7 @@ public partial class Crossing
     void CheckEffects(){
         var real=config;
         var items=JsonNode.Parse(JsonConfigLoader.ReadAllText("res://Data/Crossing/items.json")).AsArray();
-        items.Add(new JsonObject{["Index"]=6,["Icon"]=1,["Id"]="probe_charm",["Name"]="试作护符",["Slot"]=2,["Value"]=0,
+        items.Add(new JsonObject{["Index"]=items.Count,["Icon"]=1,["Id"]="probe_charm",["Name"]="试作护符",["Slot"]=2,["Value"]=0,
             ["Effects"]=new JsonArray(new JsonObject{["Effect"]="move_bonus",["Value"]=0.05},new JsonObject{["Effect"]="fire_seconds",["Value"]=1.5},new JsonObject{["Effect"]="dash_speed",["Value"]=400})});
         CrossingCatalog.ReadText=path=>path.EndsWith("items.json")?items.ToJsonString():JsonConfigLoader.ReadAllText(path);
         try{
@@ -31,10 +31,10 @@ public partial class Crossing
             // Two guards keep the first piece's value rather than stacking.
             if(config.Equipped(new[]{config.ItemById["reed"].Index,config.ItemById["vest"].Index},"rapid_guard")!=0.75f)throw new Exception("guard stacking");
             // An effect name outside the registry is refused at load with the item named.
-            items[6]["Effects"][0]["Effect"]="ghost";
+            items[charm]["Effects"][0]["Effect"]="ghost";
             try{new CrossingCatalog();throw new Exception("unknown effect accepted");}
             catch(InvalidOperationException e){if(!e.Message.Contains("probe_charm"))throw new Exception("unknown effect message: "+e.Message);}
-            items[6]["Effects"][0]["Effect"]="move_bonus";
+            items[charm]["Effects"][0]["Effect"]="move_bonus";
         }
         finally{CrossingCatalog.ReadText=JsonConfigLoader.ReadAllText;config=real;}
         // Talent modifiers reach Stat and the panel's "other" column through the same entry.

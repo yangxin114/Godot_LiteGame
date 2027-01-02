@@ -53,6 +53,7 @@ public sealed class CrossingCatalog
     }
     /// <summary>How the values of one effect from several equipped pieces combine: sum, the largest, or only the first piece.</summary>
     public static readonly Dictionary<string,string> EffectStack=new(){
+        ["barrier"]="sum", ["crit"]="sum", ["dash_cd"]="sum", ["ember_power"]="sum", ["frost_power"]="sum", ["mana_regen"]="sum", ["melee_bonus"]="sum", ["poison_power"]="sum", ["shock_power"]="sum", ["shot_bonus"]="sum", ["skill_power"]="sum",
         ["rapid_guard"]="first",["first_guard"]="first",["move_bonus"]="sum",["extra_chain"]="sum",["fire_seconds"]="sum",["dash_speed"]="max"};
     /// <summary>Aggregated value of one base effect across the equipped pieces; fallback when no piece carries it.</summary>
     public float Equipped(IEnumerable<int> gear,string effect,float fallback=0)
@@ -97,6 +98,9 @@ public sealed class CrossingCatalog
 
     public sealed class Weapon : Entry
     {
+        public string Pattern {get;init;}
+        public string[] Evolutions {get;init;}
+        public string Imprint {get;init;}
         public float Technique {get;init;}
         public string Mode {get;init;}
         public string English {get;init;}
@@ -161,13 +165,20 @@ public sealed class CrossingCatalog
         public bool Challenge {get;set;}
         public int Weapon {get;set;}=-1;
         public int Forge {get;set;}
+        public string Evolution {get;set;}="";
+        public string Imprint {get;set;}="";
         public string Temper {get;set;}="";
         public GearRoll Copy(){
             var copy=(GearRoll)MemberwiseClone();
+            copy.ArmStats=ArmStats?.ToArray()??Array.Empty<string>();
             copy.Affixes=(string[])Affixes.Clone();
             copy.Values=(float[])Values.Clone();
             return copy;
         }
+        public string Signature {get;set;}="";
+        public string[] ArmStats {get;set;}=Array.Empty<string>();
+        public bool StarterArm {get;set;}
+        public int ArmSeed {get;set;}
         public int Trait {get;set;}
         public int Seal {get;set;}
         public int Item { get; set; }
@@ -190,7 +201,8 @@ public sealed class CrossingCatalog
     public Quality[] Qualities { get; }
     public Affix[] Affixes { get; }
     public Dictionary<string,Affix> AffixById { get; }
-    public Quality QualityOf(GearRoll roll) => Qualities.FirstOrDefault(q=>q.Id==roll?.Quality);
+    static readonly Quality LegendaryArm=new(){Id="legendary",Name="传世"};
+    public Quality QualityOf(GearRoll roll) => roll?.Weapon>=0&&roll.Quality=="legendary"?LegendaryArm:Qualities.FirstOrDefault(q=>q.Id==roll?.Quality);
     // skilled=false is for sources that are not operation rewards; those exclude stats that solve elites.
     public GearRoll RollGear(int seed,Item item,bool skilled=true,int floor=0)
     {
@@ -207,7 +219,7 @@ public sealed class CrossingCatalog
         if(pool.Length>1&&Element(pool[0]))(pool[0],pool[1])=(pool[1],pool[0]);
         int count=Math.Min(quality.Affixes,pool.Length);
         return new GearRoll {
-            Challenge=skilled, Item=item.Index, Quality=quality.Id, Affixes=pool.Take(count).Select(x=>x.Id).ToArray(),
+            Challenge=skilled, Item=item.Index, ItemId=item.Id, Quality=quality.Id, Affixes=pool.Take(count).Select(x=>x.Id).ToArray(),
             Values=pool.Take(count).Select(x=>x.Min+(x.Max-x.Min)*random.Range(quality.Lo,quality.Hi)).ToArray()
         };
     }
@@ -271,7 +283,7 @@ public sealed class CrossingCatalog
            Qualities.Any(q=>string.IsNullOrWhiteSpace(q.Id) || string.IsNullOrWhiteSpace(q.Name) || q.Weight<0 || q.Affixes<0 || q.Lo<0 || q.Lo>q.Hi || q.Hi>1) ||
            Affixes.Any(x=>string.IsNullOrWhiteSpace(x.Id) || string.IsNullOrWhiteSpace(x.Name) || x.Min>x.Max || x.Min<0 ||
                            (x.Stat!="max_hp" && !Balance.ById.ContainsKey(x.Stat)) ||
-                           x.Slots?.Any(s=>s is <0 or >2)==true) ||
+                           x.Slots?.Any(s=>s is <0 or >4)==true) ||
            Qualities.Sum(q=>q.Weight)<=0)
             throw new InvalidOperationException("Invalid gear table");
         AffixById=Affixes.ToDictionary(x=>x.Id);
@@ -286,9 +298,13 @@ public sealed class CrossingCatalog
                         x.Heal<0 || x.Mana<0 || x.Coins<0 || x.Charge<0))
             throw new InvalidOperationException("Invalid loot table");
         foreach(var weapon in Weapons)
-            if(weapon.Mode is not ("gun" or "thrust" or "sweep" or "slash") ||
+            if(weapon.Pattern is not ("blade" or "rifle" or "pike" or "scatter" or "hammer" or "bow") ||
+               weapon.Imprint is not ("echo" or "charge" or "pierce" or "blast" or "chill" or "toxin") ||
+               weapon.Evolutions is not {Length:2} || weapon.Evolutions.Distinct().Count()!=2 ||
+               weapon.Evolutions.Any(e=>e is not ("ember" or "frost" or "shock" or "venom" or "rift" or "gale")) ||
+               weapon.Mode is not ("gun" or "thrust" or "sweep" or "slash") ||
                weapon.Mode!="gun" && weapon.Reach<=0 || weapon.Shots is <1 or >32 || weapon.SpecialShots is <1 or >32 ||
-               weapon.Arc<0 || weapon.Slow<0 || weapon.Life<=0 || weapon.SpecialLife<=0 || weapon.Glyph is <0 or >5 ||
+               weapon.Arc<0 || weapon.Slow<0 || weapon.Life<=0 || weapon.SpecialLife<=0 || weapon.Glyph is <0 or >7 ||
                weapon.Speed<=0 || weapon.Damage<=0 || weapon.Interval<=0 || weapon.SpecialCooldown<=0 ||
                weapon.SpecialDamage<=0 || weapon.Icon is <0 or >=32 || weapon.SpecialIcon is <0 or >=32)
                 throw new InvalidOperationException($"Invalid weapon: {weapon.Id}");
@@ -321,7 +337,7 @@ public sealed class CrossingCatalog
         if(!Items.Any(x=>!x.NeedsForge && string.IsNullOrEmpty(x.Requires)))
             throw new InvalidOperationException("No unconditional item available");
         foreach(var item in Items)
-            if(item.Slot is <0 or >2 || item.Value<0 ||
+            if(item.Slot is <0 or >4 || item.Value<0 ||
                item.AllEffects.Any(e=>e.Effect==null||!EffectStack.ContainsKey(e.Effect)) ||
                (!string.IsNullOrEmpty(item.Requires) && !PerkById.ContainsKey(item.Requires))) throw new InvalidOperationException($"Invalid slot: {item.Id}");
         foreach(var skill in Skills.Values)

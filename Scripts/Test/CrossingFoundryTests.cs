@@ -91,7 +91,7 @@ public partial class Crossing
         BeginFusion();a.coin=0;Combine();
         if(a.arsenal.Count!=2||a.coin!=0)throw new Exception("unpaid fusion");
         a.coin=100;Combine();Combine();
-        if(a.coin!=100-Rules.FusionCost||a.arsenal.Count!=1||CurrentArm.Weapon!=two.Weapon||CurrentArm.Trait!=one.Trait)
+        if(a.coin!=100-Rules.FusionCost||a.arsenal.Count!=1||CurrentArm.Weapon!=two.Weapon||CurrentArm.Trait!=two.Trait)
             throw new Exception("fusion confirm once");
         Godot.GD.Print("GRADE SELECTION FUSION CANCEL SWAP PASS");
         Godot.GD.Print("FOUNDRY TEMPER ETCH MELT ARTS SAVE PRACTICE PASS");

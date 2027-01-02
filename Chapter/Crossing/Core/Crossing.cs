@@ -37,7 +37,9 @@ public partial class Crossing : Node2D
     Font font;
     AudioStreamPlayer music;
     AudioStreamPlayer[] voices = new AudioStreamPlayer[8];
-    string PathSlot => !testing?Slot:OS.GetCmdlineUserArgs().Contains("crossing-preview")?"user://crossing_preview":"user://crossing_test";
+    string PathSlot => !testing?Slot:
+        OS.GetEnvironment("TIANXI_TEST_DIR") is {Length:>0} dir ? System.IO.Path.Combine(dir,"crossing_test"):
+        OS.GetCmdlineUserArgs().Contains("crossing-preview")?"user://crossing_preview":"user://crossing_test";
     public override void _Ready()
     {
         LoadCatalog(); InitCamp(); kills.Subscribe(OnSlain);
@@ -89,6 +91,7 @@ public partial class Crossing : Node2D
         {
             a = new() { depth=Math.Clamp(chosenTide,0,HighestTide), seed = (int)RandomSource.RangeInt(0,int.MaxValue), hero = hero, weapon = weapon, starter=weapon };
             a.hp=a.max=config.Actors[hero].Stats["hp"];
+            RestoreWorkshop();
             a.loc=config.Sites.Select(x=>new V(x.X,x.Y)).ToArray();
             var rng = new Core.RandomService(); rng.Seed(a.seed);
             foreach (int i in config.LooseSites) a.loc[i] += new V(rng.RangeInt(-34, 35), rng.RangeInt(-34, 35));
@@ -108,6 +111,7 @@ public partial class Crossing : Node2D
         }
         if(a.starter<0)a.starter=a.weapon;
         EnsureArm();
+        InitializeArmTraits(resume);
         if(a.perks.Length<config.Perks.Length) Array.Resize(ref a.perks,config.Perks.Length);
         if(resume)RestoreGrowth();
         AttachActors();
@@ -125,6 +129,7 @@ public partial class Crossing : Node2D
     {
         if (profile.active == null) return;
         SettleVow();RecordHonors(win);
+        StoreWorkshop(win);
         if (testing) GD.Print(telemetry.Text);
         retired=abandon; after = abandon ? 0 : win ? 1.65f : 1.25f; profile.active = null;
         if (win) Victory(); else if(!abandon)profile.deaths++;
@@ -223,7 +228,7 @@ public partial class Crossing : Node2D
         map.SetActive(InVillage); map.Present(cam-QuakeOffset(), WorldShown && screen is not ("win" or "dead"), a.p);
         buttons.Clear();
         string id = title.ToString()+talk+screen + a.pending + a.level + settings + quitAsk + bagOpen;
-        if (menuId != id) { menuId = id; cursor=screen=="play" && a.pending=="3" && (a.hunter>0||a.drops.Any(d=>d.gear!=null))?1:screen=="gear" && bagOpen && a.bag.Count>0?9:0; }
+        if (menuId != id) { menuId = id; cursor=screen=="play" && a.pending=="3" && (a.hunter>0||a.drops.Any(d=>d.gear!=null))?1:screen=="gear" && bagOpen && a.bag.Count>0?FirstBagRow:0; }
         if (after > 0) { World(); return; }
         if (settings || quitAsk) { Floor(); DrawOptions(); return; }
         if (previewTerrain) { map.Scale=V.One*.3125f; map.Position=new V(80,0); return; }

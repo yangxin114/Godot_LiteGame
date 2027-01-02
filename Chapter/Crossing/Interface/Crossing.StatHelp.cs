@@ -12,7 +12,8 @@ public partial class Crossing
     void ExplainArm(Rect2 bounds,Roll arm){
         if(arm==null||!bounds.HasPoint(InspectPointer))return;
         var path=Rules.TemperPaths.FirstOrDefault(p=>p.Id==arm.Temper);
-        var keys=arm.Trait>0&&arm.Trait<=Rules.Traits.Length?new[]{Rules.Traits[arm.Trait-1].Stat}:new[]{"weapon"};
+        var keys=ArmKeys(arm);
+        if(keys.Length==0)keys=new[]{"weapon"};
         Explain(bounds,path==null?keys:keys.Concat(path.Bonus.Keys).Distinct().ToArray());
     }
     string Explanation(string key){

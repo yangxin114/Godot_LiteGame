@@ -144,6 +144,8 @@ public partial class Crossing
     float strikeIn,basePracticeHp;
     int attempts,success;
     void ResetPractice(){
+        ResetArmStreak();a.scatterHits.Clear();
+        signatureProcs=signatureHits=0;signatureDamage=signatureRefund=0;
         ClearCombo();a.cinderReady=a.comboReady=0;a.comboHits=0;
         queued=Intent.None;lessonLive=lessonHit=false;lessonDelay=1;instructor.volley=0;
         a.immune=a.standing=a.rootAt=a.parryUntil=0;

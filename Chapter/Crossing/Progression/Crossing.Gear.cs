@@ -5,6 +5,50 @@ using C = Godot.Color;
 
 public partial class Crossing
 {
+    // A live expedition owns its inventory. Only transfer it at settlement.
+    void StoreWorkshop(bool victory)
+    {
+        if(training)return;
+        if(victory){
+            a.bag.Insert(0,WorkshopDrop(a.seed^7021,3));
+            a.bag.Insert(0,WorkshopDrop(a.seed^7057,2));
+        }
+        profile.wornGear=new();
+        profile.storedGear=new();
+        void Register(CrossingCatalog.GearRoll item,bool worn){
+            if(item==null||item.Weapon>=0)return;
+            var copy=item.Copy();
+            copy.ItemId=config.Items[item.Item].Id;
+            profile.discoveredSlots.Add(config.Items[item.Item].Slot);
+            (worn?profile.wornGear:profile.storedGear).Add(copy);
+        }
+        for(int i=0;i<a.gear.Length;i++)Register(Worn(i),true);
+        foreach(var item in a.bag)Register(item,false);
+    }
+    void RestoreWorkshop()
+    {
+        void Restore(CrossingCatalog.GearRoll item,bool wear){
+            if(item?.ItemId==null||!config.ItemById.TryGetValue(item.ItemId,out var entry))return;
+            item.Item=entry.Index;
+            if(!ValidRoll(item,false))return;
+            if(wear&&a.gear[entry.Slot]<0)Equip(entry.Slot,item.Copy());
+            else a.bag.Add(item.Copy());
+        }
+        foreach(var item in profile.wornGear)Restore(item,true);
+        foreach(var item in profile.storedGear)Restore(item,false);
+    }
+    CrossingCatalog.GearRoll WorkshopDrop(int seed,int floor=0)
+    {
+        var groups=config.Items.Where(i=>(!i.NeedsForge||profile.forge)&&
+            (string.IsNullOrEmpty(i.Requires)||Has(config.PerkById[i.Requires].Index))).GroupBy(i=>i.Slot).ToArray();
+        var unseen=groups.Where(g=>!profile.discoveredSlots.Contains(g.Key)&&a.gear[g.Key]<0&&
+            !a.bag.Any(r=>config.Items[r.Item].Slot==g.Key)).ToArray();
+        if(unseen.Length>0)groups=unseen;
+        uint n=unchecked((uint)seed*2654435761u);
+        var pool=groups[n%groups.Length].ToArray();
+        return config.RollGear(seed,pool[(n>>16)%pool.Length],floor>0,floor);
+    }
+
     // Supply crates at sites 4/5 derive their roll from the run seed, so cancelling, reopening or reloading repeats it.
     CrossingCatalog.GearRoll SupplyRoll(int site) => config.RollGear(
         unchecked(a.seed * 73856093 ^ site * 19349663 ^ a.stock * 83492791), config.Items[a.stock],false);
@@ -19,7 +63,7 @@ public partial class Crossing
         if (delta == 0) return;
         float ratio=a.hp/a.max; a.max+=delta; a.hp=ratio*a.max;
     }
-    int QualityRank(CrossingCatalog.GearRoll roll) => roll == null ? -1 : Array.IndexOf(config.Qualities, config.QualityOf(roll));
+    int QualityRank(CrossingCatalog.GearRoll roll) => roll == null ? -1 : roll.Weapon>=0&&roll.Quality=="legendary"?4:Array.IndexOf(config.Qualities, config.QualityOf(roll));
     C QualityColor(CrossingCatalog.GearRoll roll) => QualityRank(roll) switch { < 0 => Paper, 0 => Grey, 2 => Jade, > 2 => Gold, _ => Paper };
     string GearTitle(CrossingCatalog.GearRoll roll, int fallback = -1)
     {

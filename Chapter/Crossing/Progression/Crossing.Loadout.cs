@@ -35,6 +35,8 @@ public partial class Crossing
             "dash_speed"=>Word("闪避距离 ","Dash range ")+$"{380*.18f:0.#} → {v*.18f:0.#}",
             "extra_chain"=>Perks[3]+Word(" · 跳跃目标 "," · targets ")+$"+{v}",
             "fire_seconds"=>Perks[0]+Word(" · 火带持续 "," · fire trail ")+$"+{v}s",
+            "shock_power"=>Word("闪电伤害 ","Lightning ")+Percent(v),
+            "ember_power"=>Word("火焰伤害 ","Fire ")+Percent(v),
             _=>L(config.Items.First(i=>i.AllEffects.Any(e=>e.Effect==effect)).Description)
         };
 
@@ -67,78 +69,133 @@ public partial class Crossing
     void OpenGear(){
         Page(0);queued=Intent.None;bagOpen=false;bagIndex=0;gearReturn=screen; screen="gear"; buttons.Clear();
     }
-    void Ledger(int tab){
-        Rect(0,0,640,360,new("050b12e0"));Box(21,13,598,333,Gold);
-        Rect(46,65,548,1,new Color(Gold,.35f));
-        string[] tabs={Word("行装","Hero"),Word("兵器","Arms"),Word("术法","Skills")+" "+Points+(PendingArts?" ◆":""),Word("修行","Paths")+" "+(TrainingPoints-draft.Values.Sum()),Word("行囊","Bag")+" "+a.bag.Count,Word("合招","Combos")};
-        for(int i=0;i<tabs.Length;i++){
-            int index=i,x=46+76*i;
-            bool active=tab==i;
-            var bounds=new Rect2(x,31,74,32);
-            if(active||cursor==buttons.Count)Rect(x,31,74,32,new Color(active?Gold:Jade,active?.16f:.07f));
-            if(active){Rect(x+5,62,64,2,Gold);Rect(x+34,59,7,3,Gold);}
-            T(tabs[i],x+37,52,Fit(tabs[i],13,72),active?Gold:Paper,true);
-            buttons.Add((bounds,tabs[i],()=>{if(tab==index&&craftItem==null&&!forging&&material==null)return;Page(index==4?0:index);bagOpen=index==4;}));
-        }
-        T(Word("旧币 ","Coins ")+a.coin,544,52,12,Gold,true);
+    void LedgerPanel(int x,int y,int width,int height,Color tone){
+        Rect(x,y,width,height,new Color("0b191bef"));
+        Rect(x,y,width,1,new Color(tone,.36f));
+        Rect(x,y,24,2,tone);
+        Rect(x,y+height-1,width,1,new Color(tone,.2f));
     }
+    void Ledger(int tab){
+        Rect(0,0,640,360,new Color("050b12ca"));
+        Box(17,11,606,338,Gold);
+        Rect(26,18,588,323,new Color("091617e8"));
+        string[] guides={
+            Word("查看穿戴与合招 · 悬停读属性，点部位换装","Hover for details · Choose a slot to compare"),
+            Word("本趟兵器 · 选备用看差异，两把备用可合成","Run weapons · Select a spare to compare"),
+            Word("主技手动释放，副技自动施放","Manual primary · Automatic secondary"),
+            Word("左侧试加点，右侧查看实际生效值","Allocate on the left · Preview totals on the right"),
+            Word("五部位永久保留 · 点物品比较，再决定是否穿戴","Gear persists · Select an item to compare"),
+            Word("先放术法，再用指定攻击接招","Open with a spell, then follow with a weapon hit")
+        };
+        string guide=forging?Word("九级锻造 · 预览淬火与进化","Forge · Preview temper and evolution"):
+            material!=null?Word("兵器合成 · 主材决定兵型，成品进入备用","Fusion · Base determines type, result goes to reserve"):
+            craftItem!=null?Word("灯炉 · 花费本趟旧币，保留装备改动","Forge · Spend run coins on lasting gear"):guides[tab];
+        T(guide,40,33,Fit(guide,11,410),Grey);
+        string mode=Demo?Word("练功房 · 不带出","Practice only"):Word("本趟旧币 ","Run coins ")+a.coin;
+        if(Demo)mode+="  "+a.coin;
+        T(mode,531,33,Fit(mode,11,148),Gold,true);
+        Rect(34,39,572,27,new Color("18292a"));
+        string[] tabs={Word("行装","Hero"),Word("兵器","Arms"),Word("术法","Skills")+" "+Points+(PendingArts?" ◆":""),Word("修行","Paths")+" "+(TrainingPoints-draft.Values.Sum()),Word("行囊","Bag")+" "+a.bag.Count,Word("合招","Combos")};
+        int[] order={0,1,4,2,5,3};
+        for(int i=0;i<tabs.Length;i++){
+            int index=order[i],x=35+95*i;
+            bool active=tab==index;
+            var bounds=new Rect2(x,39,94,27);
+            if(active||cursor==buttons.Count)Rect(x,39,94,27,new Color(active?Gold:Jade,active?.16f:.07f));
+            if(active){Rect(x+9,64,76,2,Gold);Rect(x+44,62,6,2,Gold);}
+            T(tabs[index],x+47,57,Fit(tabs[index],14,90),active?Gold:Paper,true);
+            buttons.Add((bounds,tabs[index],()=>{if(tab==index&&craftItem==null&&!forging&&material==null)return;Page(index==4?0:index);bagOpen=index==4;}));
+        }
+
+    }
+    bool showBuild;
     void DrawLedger(){
         if(sheet==5){ComboView();return;}
         if(sheet==3){StatsView();return;}
         if(sheet!=0){Workshop();return;}
         if(bagOpen){Bag();return;}
         Ledger(0);
-        PanelStrip(46,77,201,194,Jade);
-        T(L(config.Actors[a.hero].Name)+"    Lv."+a.level,146,97,13,Gold,true);
-        Orbit(new(146,142),34,new Color(Gold,.35f));
-        Orbit(new(146,142),39,new Color(Jade,.2f));
-        Stand(a.hero,new(146,142),79,Colors.White);
+        LedgerPanel(35,73,205,219,Jade);
+        LedgerPanel(248,73,356,219,Gold);
+        string hero=L(config.Actors[a.hero].Name)+"   Lv."+a.level;
+        T(hero,137,95,Fit(hero,16,187),Gold,true);
+        Orbit(new(137,142),39,new Color(Gold,.25f));
+        Orbit(new(137,142),41,new Color(Jade,.8f),a.hp/a.max);
+        Stand(a.hero,new(137,142),90,Colors.White);
         void Meter(int y,string title,float n,float max,Color c){
-            T(title,59,y,10,c);Bar(83,y-7,86,n/max,c);
-            T($"{n:0}/{max:0}",176,y,10,Paper);
+            T(title,46,y,11,c);
+            Bar(79,y-7,82,Math.Clamp(n/max,0,1),c);
+            string value=$"{n:0}/{max:0}";
+            T(value,169,y,Fit(value,11,65),Paper);
         }
-        Meter(197,"HP",a.hp,a.max,Red);Meter(215,"MP",a.mp,100,Jade);
-        Meter(233,"XP",a.level>=8?100:a.xp,100,Gold);
-        string tally=Word("斩 ","Kills ")+a.kills+Word("   闪避 ","   Dodge ")+a.dodges+Word("   受击 ","   Hit ")+a.hitsTaken;
-        T(tally,146,258,Fit(tally,10,185),Grey,true);
-        void SlotCard(int y,string title,string text,Color color,Action open){
-            PanelStrip(258,y,335,38,color);
-            if(buttons.Count==cursor)Rect(258,y,335,38,new Color(Jade,.1f));
-            T(title,302,y+15,Fit(title,13,261),color);
-            T(text,302,y+31,Fit(text,11,274),Paper);
-            T("›",580,y+21,14,Gold);
-            buttons.Add((new Rect2(258,y,335,38),title,open));
+        Meter(199,Word("生命","HP"),a.hp,a.max,Red);
+        Meter(218,Word("灵力","MP"),a.mp,100,Jade);
+        Meter(237,Word("经验","XP"),a.level>=8?100:a.xp,100,Gold);
+        Rect(46,247,181,1,new Color(Gold,.26f));
+        string skills=L(Primary.Data.SkillName)+"  /  "+(Secondary==null?Word("待选副技","No auto"):L(Secondary.Data.SkillName));
+        T(skills,137,265,Fit(skills,12,187),Paper,true);
+        string tally=Word("击杀 ","Kills ")+a.kills+Word("   闪避 ","   Dodge ")+a.dodges+Word("   受击 ","   Hit ")+a.hitsTaken;
+        T(tally,137,283,Fit(tally,11,185),Grey,true);
+        var weaponArea=new Rect2(252,76,348,42);
+        if(cursor==buttons.Count||weaponArea.HasPoint(InspectPointer))Rect(252,76,348,42,new Color(Gold,.12f));
+        Glyph(a.weapon,new(274,96),32);
+        string weaponName=ArmTitle(a.arm);
+        T(weaponName,299,93,Fit(weaponName,15,218),Gold);
+        T(Word("本趟  ›","Run  ›"),566,92,11,Gold,true);
+        int traits=ArmKeys(a.arm).Length+(SignatureText(a.arm)==""?0:1);
+        string summary=CanOpen(a.arm)?Word("首潮已过 · 免费开锋，保留两把备用","Free honing · Keep both spares"):
+            traits==0?NoTraitHint(a.arm):Word("词缀 ","Traits ")+traits+"/"+QualityRank(a.arm)+"   "+SignatureText(a.arm).Split('·')[0]+
+            Word("   普攻 ","   Hit ")+$"{EquippedWeapon.Damage*WeaponPower*HitPower:0.#} / {AttackInterval():0.00}s";
+        T(summary,299,111,Fit(summary,11,293),Paper);
+        buttons.Add((weaponArea,weaponName,()=>Page(1)));
+        Inspect(a.arm,weaponArea);
+        string[] slots={Word("衣甲","Armor"),Word("足具","Boots"),Word("戒指","Ring"),Word("项链","Pendant"),Word("护手","Gloves")};
+        for(int i=0;i<SlotOrder.Length;i++){
+            int slot=SlotOrder[i],y=119+27*i;
+            var item=Worn(slot);
+            int count=a.bag.Count(r=>config.Items[r.Item].Slot==slot);
+            var area=new Rect2(252,y,348,27);
+            bool focus=cursor==buttons.Count||area.HasPoint(InspectPointer);
+            Rect(252,y,348,26,new Color(Jade,focus?.17f:i%2==0?.06f:.025f));
+            if(focus)Rect(252,y,2,26,Gold);
+            if(item!=null)KitIcon(item.Item,new(269,y+13),23);
+            else T("＋",269,y+18,15,Grey,true);
+            T(slots[slot],286,y+17,Fit(slots[slot],11,47),Grey);
+            string name=item==null?Word("空位","Empty"):GearTitle(item);
+            T(name,335,y+18,Fit(name,12,109),item==null?Grey:QualityColor(item));
+            string effect=item==null?(count>0?Word("可穿戴","Available"):Word("暂无备用","No spare")):ItemEffect(item.Item);
+            if(item!=null&&TextWidth(effect,10)>116)
+                effect=Word($"词缀 {item.Affixes.Length} 条 · 详情",$"{item.Affixes.Length} mods · Details");
+            T(effect,448,y+17,Fit(effect,11,116),Paper);
+            T(count>0?$"{count} ›":"›",581,y+17,11,count>0?Gold:Grey,true);
+            buttons.Add((area,slots[slot]+" "+name,()=>{Page(0);bagOpen=true;FilterBag(slot);}));
+            Inspect(item,area);
         }
-        var w=EquippedWeapon;
-        string dmg=Word("普攻 ","Hit ")+$"{w.Damage*WeaponPower*HitPower:0.#}  / {AttackInterval():0.00}s    "+Word("武器技 ","Special ")+$"{w.SpecialDamage*WeaponPower*HitPower:0.#}    "+Word("会心 ","Crit ")+Percent(CritChance);
-        SlotCard(77,ArmTitle(a.arm)+"   "+TemperName(a.arm),dmg,Gold,()=>Page(1));
-        Inspect(a.arm,new Rect2(258,77,335,38));
-        Explain(new Rect2(302,94,282,21),"weapon","speed","crit");
-        Glyph(a.weapon,new(280,96),30);
-        string[] slots={Word("衣甲","Armor"),Word("足具","Boots"),Word("饰物","Charm")};
-        for(int i=0;i<3;i++){
-            int slot=i,y=119+42*i;var r=Worn(i);
-            string title=slots[i]+"   "+(r==null?Word("空置","Empty"):GearTitle(r));
-            string text=r==null?Word("打开行囊查看可用装备","Open bag for gear"):ItemEffect(r.Item)+(r.Seal>0?" · "+SealEffect(r.Seal):"");
-            SlotCard(y,title,text,r==null?Grey:Jade,()=>{
-                Page(0);bagOpen=true;
-                bagIndex=Math.Max(0,a.bag.FindIndex(x=>config.Items[x.Item].Slot==slot));
-                if(EquippedRoll(slot)!=null)OpenCraft(EquippedRoll(slot));
-            });
-            Inspect(r,new Rect2(258,y,335,38));
-            if(r!=null)KitIcon(r.Item,new(280,y+19),28);else T("＋",280,y+23,16,Grey,true);
+        var combo=ComboFor(EquippedWeapon.Id);
+        string state=!ComboSlot(combo.First)&&!ComboSlot(combo.Second)?Word("缺起手术法","Missing opener"):
+            !ComboGear(combo)?Word("基础招 · 缺强化属性","Basic · Needs gear"):a.conserve?Word("自动强化已关","Boost off"):
+            a.mp<Rules.ComboCost?Word("灵力不足","Low MP"):Word("强化条件齐备","Boost available");
+        Btn(ButtonKind.Secondary,Word("合招  ","Combo  ")+Word(combo.Name,combo.English)+"   ·   "+state+"  ›",256,258,340,()=>Page(5));
+        string links=string.Join(" / ",config.Links.Where(Linked).Select(LinkName));
+        string hint=a.gaze>=0?GazeName(a.gaze)+" "+a.gazeRank+" · "+GazeText(a.gaze,a.gazeRank):
+            links!=""?Word("联动  ","Links  ")+links:Word("装备永久保留 · 右侧数字为可替换件数","Gear persists · Counts show spares");
+        if(showBuild){
+            var perks=Enumerable.Range(0,config.Perks.Length).Where(Has).ToArray();
+            Rect(36,75,203,215,new Color("0b191b"));
+            T(Word("本趟强化","Run upgrades")+"  "+perks.Length,47,96,14,Gold);
+            if(perks.Length==0)T(Word("升级后选择强化","Choose upgrades on level up"),47,134,12,Grey);
+            int rows=Math.Max(1,(perks.Length+1)/2);
+            int spacing=Math.Min(24,178/rows);
+            for(int i=0;i<perks.Length;i++){
+                int id=perks[i],x=45+i%2*95,y=117+i/2*spacing;
+                string perk=Perks[id]+(a.perks[id]>1?" ×"+a.perks[id]:"");
+                T(perk,x,y,Fit(perk,11,91),Jade);
+            }
         }
-        var links=string.Join(" / ",config.Links.Where(Linked).Select(LinkName));
-        string skills=SlotKey(2)+"  "+L(Primary.Data.SkillName)+" · "+Rank(Primary)+"     "+(Secondary==null?"":SlotKey(3)+"  ")+
-            (Secondary==null?Word("待选副技","Select art"):L(Secondary.Data.SkillName)+" · "+Rank(Secondary));
-        T(skills,260,264,Fit(skills,12,330),Gold);
-        string build=string.Join(" · ",Enumerable.Range(0,config.Perks.Length).Where(Has).Select(i=>Perks[i]+(a.perks[i]>1?" ×"+a.perks[i]:"")));
-        if(links!="")build="◆ "+links+"   |   "+build;
-        T(build==""?Word("尚未获得强化","No upgrades yet"):build,47,289,Column(11,540),Jade);
-        var hint=Demo?Word("练功房试配 · 不会改变远征行装","Practice · your run is safe"):Word("点击兵器淬火 · 点击已穿戴装备重铸","Select a weapon to forge or worn gear to rework");
-        if(a.gaze>=0)hint=GazeName(a.gaze)+" "+a.gazeRank+"  ·  "+GazeText(a.gaze,a.gazeRank);
-        T(hint,47,315,Fit(hint,11,398),a.gaze>=0?Gold:Grey);
-        Btn(ButtonKind.Return,Word("返回","Back"),466,296,126,()=>screen=gearReturn);
+        T(hint,39,319,Fit(hint,11,215),Grey);
+        Btn(ButtonKind.Secondary,showBuild?Word("看角色","Hero"):Word("看强化","Perks"),260,300,89,()=>showBuild=!showBuild);
+        Btn(ButtonKind.Quiet,Word("全部属性","Stats"),355,300,111,()=>Page(3));
+        Btn(ButtonKind.Return,Word("返回","Back"),475,300,125,()=>screen=gearReturn);
     }
     string DamageType(string id) => id switch {
         "Physical"=>Word("物理","Physical"), "Fire"=>Word("火焰","Fire"), "Cold"=>Word("冰霜","Cold"),
@@ -167,8 +224,8 @@ public partial class Crossing
                 break;
             case 1:
                 effect=DamageType("Physical")+" · "+Word("伤害 ","Damage ")+DamageLine(w.SpecialDamage,WeaponPower)+Word(" · 穿透沿途敌人"," · pierces enemies");
-                link=Word("打断破势 · 裂纹转隙蚀 · ","Interrupt · Rift vs fracture · ")+(w.Id switch{
-                    "blade"=>Word("三连后立刻剑气 +","After combo +")+Percent(w.Technique),
+                link=Word("打断破势 · 裂纹转隙蚀 · ","Interrupt · Rift vs fracture · ")+(w.Pattern switch{
+                    "blade"=>Word("三连后立刻施放 +","After combo +")+Percent(w.Technique),
                     "rifle"=>Word("重弹命中裂纹 +","Heavy vs fracture +")+Percent(w.Technique),
                     "pike"=>Word("普攻枪尖 +","Tip attack +")+Percent(w.Technique),
                     "scatter"=>Word("同敌第 3 丸起威力 ","Pellet 3+ ")+Percent(w.Technique),

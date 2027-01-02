@@ -40,7 +40,7 @@ public partial class Crossing
             var pool = config.Items.Where(item=>
                 (!item.NeedsForge || profile.forge) &&
                 (string.IsNullOrEmpty(item.Requires) || Has(config.PerkById[item.Requires].Index))).ToArray();
-            a.stock = pool[(int)(((uint)a.seed + (uint)i) % pool.Length)].Index;
+            a.stock = KindOf(i)=="crate" ? WorkshopDrop(a.seed+i).Item : pool[(int)(((uint)a.seed + (uint)i) % pool.Length)].Index;
             if(KindOf(i)=="hunt"){queued=Intent.None;a.pending=i.ToString();return;}
             ScatterGear(a.loc[i],a.seed+i,SupplyRoll(i));a.done[i]=true;Save();return;
         }
@@ -70,7 +70,20 @@ public partial class Crossing
             {
                 PhaseCue(1.05f,true); a.lantern=0; a.waves++; Heal(Rules.WaveHeal); a.rest = 8; a.coin += 15; Earn(100);
                 if (a.waves == 2) { Earn(a.pool); a.pool = 0; }
-                Say(a.waves == 2 ? L("总闸开启 · 迎战百骸") : a.cleared>=2 ? L("潮退 · 八秒后迎战第二潮") : L("潮退 · 寻找第二路电源")); Save();
+                if (a.waves == 1)
+                {
+                    var rewards = new Core.RandomService();
+                    rewards.Seed(a.seed);
+                    int first = rewards.RangeInt(0, config.Weapons.Length);
+                    int second = rewards.RangeInt(0, config.Weapons.Length - 1);
+                    if (second >= first) second++;
+                    OpeningRewards(first,second);
+                    Say(a.cleared >= 2
+                        ? Word("兵器栏 +2 · 可免费开锋 · 8 秒后第二潮", "2 weapons · Free honing · Next wave in 8s")
+                        : Word("兵器栏 +2 · 可免费开锋 · 寻找第二路电源", "2 weapons · Free honing · Find next relay"));
+                }
+                else Say(L("总闸开启 · 迎战百骸"));
+                Save();
             }
         }
         else if (a.rest <= 0 && a.waves < Math.Min(2, a.cleared)) StartWave();

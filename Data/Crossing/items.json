@@ -49,17 +49,117 @@
     "Description": "引雷额外跳跃",
     "Value": 1,
     "Effect": "extra_chain",
-    "Requires": "thunder"
+    "Effects": [
+      {
+        "Effect": "shock_power",
+        "Value": 0.03
+      }
+    ]
   },
   {
     "Index": 5,
     "Icon": 5,
     "Id": "jade",
     "Name": "余烬玉",
-    "Slot": 2,
+    "Slot": 3,
     "Description": "火带持续延长",
     "Value": 2,
     "Effect": "fire_seconds",
-    "Requires": "burn"
+    "Effects": [
+      {
+        "Effect": "ember_power",
+        "Value": 0.03
+      }
+    ]
+  },
+  {
+    "Index": 6,
+    "Icon": 1,
+    "Id": "wick",
+    "Name": "灯芯夹袄",
+    "Slot": 0,
+    "Description": "灯盾上限 +3",
+    "Value": 3,
+    "Effect": "barrier"
+  },
+  {
+    "Index": 7,
+    "Icon": 0,
+    "Id": "iron_cuff",
+    "Name": "铁腕",
+    "Slot": 4,
+    "Description": "近战直击 +4%",
+    "Value": 0.04,
+    "Effect": "melee_bonus"
+  },
+  {
+    "Index": 8,
+    "Icon": 1,
+    "Id": "hunter_glove",
+    "Name": "猎手套",
+    "Slot": 4,
+    "Description": "兵器投射物 +4%",
+    "Value": 0.04,
+    "Effect": "shot_bonus"
+  },
+  {
+    "Index": 9,
+    "Icon": 0,
+    "Id": "rune_wrap",
+    "Name": "符线缠手",
+    "Slot": 4,
+    "Description": "术法威力 +4%",
+    "Value": 0.04,
+    "Effect": "skill_power"
+  },
+  {
+    "Index": 10,
+    "Icon": 2,
+    "Id": "soft_boots",
+    "Name": "软底短靴",
+    "Slot": 1,
+    "Description": "闪避充能缩短 3%",
+    "Value": 0.03,
+    "Effect": "dash_cd"
+  },
+  {
+    "Index": 11,
+    "Icon": 5,
+    "Id": "frost_pendant",
+    "Name": "凝霜坠",
+    "Slot": 3,
+    "Description": "冰霜伤害 +3%",
+    "Value": 0.03,
+    "Effect": "frost_power"
+  },
+  {
+    "Index": 12,
+    "Icon": 5,
+    "Id": "spirit_stone",
+    "Name": "藏灵石",
+    "Slot": 3,
+    "Description": "每秒回灵 +0.4",
+    "Value": 0.4,
+    "Effect": "mana_regen"
+  },
+  {
+    "Index": 13,
+    "Icon": 4,
+    "Id": "snake_ring",
+    "Name": "蛇骨戒",
+    "Slot": 2,
+    "Description": "毒素伤害 +4%",
+    "Value": 0.04,
+    "Effect": "poison_power"
+  },
+  {
+    "Index": 14,
+    "Icon": 4,
+    "Id": "iron_ring",
+    "Name": "素铁戒",
+    "Slot": 2,
+    "Description": "会心率 +2%",
+    "Value": 0.02,
+    "Effect": "crit"
   }
 ]

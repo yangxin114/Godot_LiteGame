@@ -10,6 +10,8 @@ public partial class Crossing
 {
     bool forging,confirmMelt;
     int temperIndex,modIndex,recipe;
+    string selectedEvolution;
+    static float TemperWeight(int rank) => rank <= 3 ? rank : 3 + (rank - 3) * .5f;
     Roll craftItem;
     void ResetCraft(){
         catalogOpen=forging=confirmMelt=false;craftItem=null;temperIndex=modIndex=recipe=0;
@@ -17,7 +19,7 @@ public partial class Crossing
     float WeaponBonus(Roll r,string stat){
         float value=Trait(r,stat);
         if(r!=null&&r.Forge>0&&!string.IsNullOrEmpty(r.Temper))
-            foreach(var p in Rules.TemperPaths)if(p.Id==r.Temper)return value+p.Bonus.GetValueOrDefault(stat)*r.Forge;
+            foreach(var p in Rules.TemperPaths)if(p.Id==r.Temper)return value+p.Bonus.GetValueOrDefault(stat)*TemperWeight(r.Forge);
         return value;
     }
     string TemperName(Roll r){
@@ -26,25 +28,36 @@ public partial class Crossing
     }
     void OpenForge(){
         forging=true;material=donorChoice=null;feedback="";buttons.Clear();cursor=0;
+        selectedEvolution = EvolutionOf(CurrentArm);
         temperIndex=Math.Max(0,Array.FindIndex(Rules.TemperPaths,p=>p.Id==CurrentArm.Temper));
+        if (!Proven && Rules.TemperPaths[temperIndex].Id=="fang")
+            temperIndex=Math.Max(0,Array.FindIndex(Rules.TemperPaths,p=>p.Id!="fang"));
     }
-    void Retune(string id){
+    void Retune(string id,string evolution=null){
         var r=CurrentArm;
         if(!Proven&&id=="fang")return;
-        if(r.Forge<1||id==r.Temper||!Rules.TemperPaths.Any(p=>p.Id==id))return;
+        evolution ??= EvolutionOf(r);
+        if (!config.Weapons[r.Weapon].Evolutions.Contains(evolution)) return;
+        if(r.Forge<1||(id==r.Temper && evolution==EvolutionOf(r))||!Rules.TemperPaths.Any(p=>p.Id==id))return;
         if(a.coin<Rules.TemperCost){feedback=L("旧币不足");return;}
-        a.coin-=Rules.TemperCost;r.Temper=id;Changed(Word("改铸完成 · ","Retuned · ")+TemperName(r));
+        a.coin-=Rules.TemperCost;r.Temper=id;r.Evolution=evolution;Changed(Word("改铸完成 · ","Retuned · ")+TemperName(r));
     }
     void ForgeView(){
         var r=CurrentArm;var paths=Rules.TemperPaths;var selected=paths[temperIndex];
         bool locked=!Proven&&selected.Id=="fang";
         bool max=r.Forge>=Rules.ForgeCosts.Length;
         var next=r.Copy();next.Temper=selected.Id;if(!max)next.Forge++;
+        bool changing = r.Temper != selected.Id || EvolutionOf(r) != selectedEvolution;
         Inspect(r,new Rect2(50,76,192,60));
         Glyph(r.Weapon,new V(83,112),52);
         T(L(config.QualityOf(r).Name),115,90,Column(11,123),QualityColor(r));
         T(ArmName(r)+" +"+r.Forge,115,107,Column(13,124),Gold);
-        T(TemperName(r)==""?Word("尚未淬火","Untempered"):TemperName(r),115,126,Column(11,83),Jade);
+        var current = r.Forge == 0 ? Word("尚未淬火","Untempered") : TemperName(r)+" · "+EvolutionName(EvolutionOf(r));
+        T(current,115,126,Fit(current,11,124),Jade);
+        for(int rank=1;rank<=Rules.ForgeCosts.Length;rank++){
+            int height=rank%3==0?8:4;
+            Rect(51+(rank-1)*21,141-height,18,height,rank<=r.Forge?Gold:rank==next.Forge?Jade:new Color(Grey,.3f));
+        }
         int page=temperIndex/3;
         for(int j=0;j<3;j++){
             int i=page*3+j;if(i>=paths.Length)break;
@@ -58,29 +71,44 @@ public partial class Crossing
             buttons.Add((new Rect2(50,y,192,35),path.Id,()=>{temperIndex=i;feedback="";}));
         }
         if(paths.Length>3)Btn(ButtonKind.Page,"▶",202,110,42,()=>temperIndex=(page*3+3)%paths.Length);
-        PanelStrip(253,77,336,122,Jade);
+        PanelStrip(253,77,336,105,Jade);
         T(Word("淬火预览   ","Temper   ")+Word(selected.Name,selected.English)+"   +"+r.Forge+" → +"+next.Forge,267,98,Column(15,307),Gold);
         var w=config.Weapons[r.Weapon];
         string damage=Word("普攻 ","Hit ")+Between(w.Damage*ArmFactor(r)*HitPower,w.Damage*ArmFactor(next)*HitPower)+
             Word("     武器技 ","   Special ")+Between(w.SpecialDamage*ArmFactor(r)*HitPower,w.SpecialDamage*ArmFactor(next)*HitPower);
         T(damage,267,121,Fit(damage,12,311),Paper);
         string Bonuses(Roll x)=>string.Join("  ",Rules.TemperPaths.Where(p=>p.Id==x.Temper).SelectMany(p=>p.Bonus)
-            .Select(b=>PathLabel(Rules.ById[b.Key])+" +"+StatValue(Rules.ById[b.Key],b.Value*x.Forge)));
+            .Select(b=>PathLabel(Rules.ById[b.Key])+" +"+StatValue(Rules.ById[b.Key],b.Value*TemperWeight(x.Forge))));
         string from=Word("现有   ","Now   ")+(Bonuses(r)==""?"—":Bonuses(r)),to=Word("锻后   ","After   ")+Bonuses(next);
-        Explain(new Rect2(253,150,336,49),selected.Bonus.Keys.ToArray());
-        T(from,267,145,Fit(from,11,307),Grey);T(to,267,166,Fit(to,11,307),Jade);
-        string note=Word("改铸仅更换全部层数的路线，保留等级和词缀","Retune replaces the path at current rank. Trait stays.");
+        Explain(new Rect2(253,129,336,33),selected.Bonus.Keys.ToArray());
+        T(from,267,138,Fit(from,11,307),Grey);T(to,267,154,Fit(to,11,307),Jade);
+        string note=Word("每锻威力 +","Power / rank +")+Percent(Rules.ForgeGain)+Word(" · 第4锻起淬火每级收益减半"," · Half temper gains after +3");
         if(!max&&r.Forge>0&&r.Temper!=selected.Id){
             var sameRank=r.Copy();sameRank.Temper=selected.Id;
             note=Word("仅改铸  ","Retune  ")+Bonuses(sameRank);
         }
-        T(note,267,187,Fit(note,11,310),Grey);
-        if(locked)T(Word("裂甲需猎灯、诱闸或击败精英","Hunt, trap or kill an elite"),261,227,11,Gold);
-        else if(!max)Btn(ButtonKind.Primary,Word("升锻并淬火 ","Forge ")+ForgeCost(r),255,209,155,()=>ForgeArm(selected.Id),a.coin>=ForgeCost(r));
-        if(!locked&&r.Forge>0&&r.Temper!=selected.Id)Btn(ButtonKind.Craft,Word("仅改铸 ","Retune ")+Rules.TemperCost,416,209,163,()=>Retune(selected.Id),a.coin>=Rules.TemperCost);
-        else if(max&&!locked)T(Word("已满锻 · 可改选其他路线","Max rank · choose a new path"),267,228,11,Jade);
-        Btn(ButtonKind.Return,Word("返回兵器","Weapons"),255,249,147,()=>PageBackForge());
-        T(Word("每层威力 +","Power / rank +")+Percent(Rules.ForgeGain),417,267,11,Gold);
+        T(note,267,173,Fit(note,11,310),Grey);
+        for (int i=0; i<w.Evolutions.Length; i++)
+        {
+            var branch = w.Evolutions[i];
+            bool chosen = selectedEvolution == branch;
+            Btn(chosen ? ButtonKind.Craft : ButtonKind.Secondary,
+                (chosen ? "◆ " : "") + EvolutionName(branch), 255+i*166,185,160,
+                ()=>{selectedEvolution=branch;feedback="";});
+        }
+        var action=Word("进化触发 · ","Trigger · ")+ComboAction(ComboFor(w.Id));
+        T(action,257,228,Fit(action,11,322),Gold);
+        for(int stage=1; stage<=3; stage++)
+        {
+            string milestone=stage==1?Word("进化","Evolve"):stage==2?Word("精通","Master"):Word("觉醒","Awaken");
+            string effect=$"+{stage*3} {milestone}  "+EvolutionEffect(selectedEvolution,stage);
+            T(effect,257,229+stage*15,Fit(effect,11,322),next.Forge>=stage*3?Jade:Grey);
+        }
+        if(locked)T(Word("裂甲需猎灯、诱闸或击败精英","Hunt, trap or kill an elite"),257,292,11,Gold);
+        else if(!max)Btn(ButtonKind.Primary,Word("升锻并淬火 ","Forge ")+ForgeCost(r),255,279,155,()=>ForgeArm(selected.Id,selectedEvolution),a.coin>=ForgeCost(r));
+        if(!locked&&r.Forge>0&&changing)Btn(ButtonKind.Craft,Word("仅改铸 ","Retune ")+Rules.TemperCost,416,279,163,()=>Retune(selected.Id,selectedEvolution),a.coin>=Rules.TemperCost);
+        else if(max&&!locked)T(Word("已满锻 · 可改选其他路线","Max rank · choose a new path"),267,296,11,Jade);
+        Btn(ButtonKind.Return,Word("返回兵器","Weapons"),50,268,192,PageBackForge);
     }
     void PageBackForge(){forging=false;feedback="";buttons.Clear();cursor=0;}
     void PanelStrip(float x,float y,float w,float h,Color c){
@@ -173,7 +201,7 @@ public partial class Crossing
         CraftFooter();
     }
     void CraftFooter(){
-        var msg=feedback!=""?feedback:Word("磨砺、换纹只消耗旧币 · 不改变品质","Polish and etch cost coins · tier stays");
+        var msg=feedback!=""?feedback:Word("花费本趟旧币 · 改动永久保留 · 品质不变","Run coins · Changes kept · Same tier");
         T(msg,51,311,Fit(msg,11,404),confirmMelt?Red:Jade);
     }
 }

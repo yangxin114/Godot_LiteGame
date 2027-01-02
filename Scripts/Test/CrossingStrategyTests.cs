@@ -93,17 +93,40 @@ public partial class Crossing
         StartCross(b);a.immune=0;Projectiles(Rules.CrossWarning+.01f);
         if(a.hp>=hp)throw new Exception("unsafe band");
         End(false,true);
-        Begin();a.bag.Add(sample);a.bag.Add(Fixed(0,"rough"));
+        Begin();int retainedCount=a.bag.Count;a.bag.Add(sample);a.bag.Add(Fixed(0,"rough"));
         OpenGear();bagOpen=true;
         var oldDown=opt.keys[1];opt.keys[1]=Key.J;
         HandleInput(new InputEventKey{Pressed=true,Keycode=Key.J});
         HandleInput(new InputEventKey{Pressed=false,Keycode=Key.J});
         opt.keys[1]=oldDown;
         if(bagIndex!=1)throw new Exception("remapped bag movement");
+        FilterBag(0);
+        if(!BagRows().Contains(retainedCount+1)||BagRows().Any(i=>config.Items[a.bag[i].Item].Slot!=0))
+            throw new Exception("bag slot filter");
+        var firstArea=new Rect2(258,118,335,24);
+        var secondArea=new Rect2(258,144,335,24);
+        var other=a.bag[retainedCount+1];
+        foreach(var point in new[]{firstArea.Position+Vector2.One,secondArea.GetCenter(),Vector2.Zero}){
+            previewPointer=point;
+            BeginGearHover();
+            Inspect(sample,firstArea);
+            Inspect(other,secondArea);
+            if(hoverGear!=(point==Vector2.Zero?null:firstArea.HasPoint(point)?sample:other))
+                throw new Exception("gear hover target");
+        }
+        previewPointer=null;
+        var beforeBag=a.bag.ToArray();
+        buttons.Clear();
+        HandleInput(new InputEventKey{Pressed=true,Keycode=Key.Enter});
+        if(!a.bag.SequenceEqual(beforeBag))throw new Exception("unfocused equip");
+        bagCompare=true;
+        HandleInput(new InputEventKey{Pressed=true,Keycode=Key.Escape});
+        if(bagCompare||!bagOpen||bagSlot!=0)throw new Exception("comparison back");
+        Page(0);
         screen="play";bagOpen=false;
         Save();a.bag.Add(Fixed(config.Items.Length,"rough"));Save();
         RestoreProfile();
-        if(!damagedPrimary||profile.active?.bag.Count!=2)throw new Exception("invalid item backup");
+        if(!damagedPrimary||profile.active?.bag.Count!=retainedCount+2)throw new Exception("invalid item backup");
         Begin(true);a.pending="upgrade";a.cards=new[]{0,1,config.Perks.Length};
         if(ValidRun(a))throw new Exception("invalid perk");
         a.pending="";End(false,true);GD.Print("STRATEGY PASS");

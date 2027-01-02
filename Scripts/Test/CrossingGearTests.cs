@@ -115,6 +115,34 @@ public partial class Crossing
         if(!title.Contains(L(config.QualityOf(s1).Name)) || !title.Contains(Gear[s1.Item]) ||
            GearAffixes(s1).Split("·").Length!=Math.Max(1,s1.Affixes.Length) || !SkillStatLine().Contains(Word("冷却 -","Cooldown -"))) throw new Exception("gear text "+title+" / "+GearAffixes(s1));
         if(!SkillDetail(5,0,100,"").link.Contains(Word("未激活","inactive"))) throw new Exception("burst state");
+        var previousProfile=profile;
+        var previousRun=a;
+        try {
+            profile=new();
+            a=new Run {hp=100,max=100};
+            for(int i=0;i<5;i++){
+                var drop=WorkshopDrop(321+i);
+                int target=config.Items[drop.Item].Slot;
+                if(Worn(target)!=null)throw new Exception("duplicate starter slot");
+                Equip(target,drop);
+            }
+            a.bag.Add(Fixed(5,"fine",("keen",.07f)));
+            StoreWorkshop(false);
+            profile=JsonSerializer.Deserialize<Profile>(Encoded(profile,json),json);
+            var original=(int[])a.gear.Clone();
+            a=new Run {hp=100,max=100};
+            RestoreWorkshop();
+            if(!a.gear.SequenceEqual(original)||a.bag.Single().Values.Single()!=.07f)
+                throw new Exception("workshop round trip");
+            StoreWorkshop(true);
+            if(profile.storedGear.Count!=3||profile.wornGear.Count!=5)throw new Exception("boss payout");
+            a.gear=new[]{-1,-1,5};
+            a.gearRolls=new CrossingCatalog.GearRoll[]{null,null,Fixed(5,"fine",("keen",.07f))};
+            profile.active=a;
+            if(!ResolveContentIds(profile)||a.gear.Length!=5||a.gear[2]!=-1||a.gear[3]!=5||EquippedRoll(3)?.Values.Single()!=.07f)
+                throw new Exception("legacy necklace migration");
+            GD.Print("WORKSHOP FIVE SLOTS SAVE MIGRATION REWARDS PASS");
+        } finally {profile=previousProfile;a=previousRun;}
         DetachActors(); screen="camp";
         GD.Print("GEAR ROLL LEGACY EQUIP COMBAT SKILL SAVE DETAIL PASS");
     }

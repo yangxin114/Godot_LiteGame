@@ -26,7 +26,7 @@ public partial class Crossing
         a=new Run { hero=build?.hero??hero, weapon=build?.weapon??weapon, level=build?.level??1, p=new(320,292), aim=V.Up,
             loc=Enumerable.Repeat(new V(-9999,-9999),10).ToArray(),
             perks=build?.perks!=null?(int[])build.perks.Clone():new int[config.Perks.Length],
-            gear=build?.gear!=null?(int[])build.gear.Clone():new[]{-1,-1,-1} };
+            gear=build?.gear!=null?(int[])build.gear.Clone():new[]{-1,-1,-1,-1,-1} };
         if(build!=null)a.shopSold=(int[])build.shopSold.Clone();
         SetRunGaze(build?.gaze??profile.selectedGaze);
         // Keep the expedition's rolled stats, including legacy saves with no rolls.
@@ -149,7 +149,10 @@ public partial class Crossing
         T(L("单击最高 {0:0}    每秒伤害 {1:0}",max,total/Math.Max(1,trainTime)),468,38,Column(11,166),Gold);
         Wash(190,5,271,40);
         T(L("练功房    击破 {0}    用时 {1:0} 秒",breaks,trainTime),325,21,Column(13,250),Gold,true);
-        T(L("Esc / 点击营门 返回营地    木桩耐久 {0}",DummyDurability),325,38,Column(11,250),Grey,true);
+        string detail=a.arm==null||SignatureText(a.arm)==""?L("Esc / 点击营门 返回营地    木桩耐久 {0}",DummyDurability):
+            Word($"专属 {signatureProcs} 次 · 追加 {signatureHits} 击 / {signatureDamage:0} 伤 · 返还 {signatureRefund:0.0}s",
+                $"Procs {signatureProcs} · Extra {signatureHits} hits / {signatureDamage:0} · Refund {signatureRefund:0.0}s");
+        T(detail,325,38,Fit(detail,11,250),Grey,true);
         if(screen=="train"){
             PracticeControls();
             string prompt=AtExit?L("离开"):Word("切换自动副技","Cycle auto");

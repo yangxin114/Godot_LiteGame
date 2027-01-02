@@ -90,9 +90,11 @@ public partial class Crossing
         Strike(Element.Ember,1.1f);Strike(Element.Rift,1.12f*(1+Rules.CinderBoost));
         if(m.cinder>0||Math.Abs(a.roll-Rules.RollTime+Rules.CinderRefund)>.001f)throw new Exception("cinder cost");
         Strike(Element.Ember,1.1f);Strike(Element.Rift,1.12f);
-        m.slow=1;Strike(Element.Shock,1.15f*(1+Rules.DischargeBoost));Strike(Element.Shock,1.15f);
+        // 15% from the rolled affix plus 3% innate lightning on 引电铜环.
+        const float shockScale=1.18f;
+        m.slow=1;Strike(Element.Shock,shockScale*(1+Rules.DischargeBoost));Strike(Element.Shock,shockScale);
         m.slow=0;a.time+=Rules.CinderTime+Rules.ReactDelay;
-        Strike(Element.Rift,1.12f);Strike(Element.Shock,1.15f);
+        Strike(Element.Rift,1.12f);Strike(Element.Shock,shockScale);
         foreach(var type in new[]{Element.Frost,Element.Shock,Element.Ember,Element.Rift,Element.Poison}){
             Equip(0,Fixed(0,"rough"));
             var dangers=Enum.GetValues<Danger>();

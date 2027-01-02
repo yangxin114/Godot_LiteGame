@@ -6,6 +6,7 @@ using ComboRule=Customization.CrossingBalance.Combo;
 public partial class Crossing
 {
     int comboIndex;
+    string WeaponPattern(string id) => id != null && config.WeaponById.TryGetValue(id, out var weapon) ? weapon.Pattern : id;
     ComboRule ComboFor(string id)=>Rules.Combos.First(c=>c.Weapon==id);
     void ValidateCombos(){
         if(!float.IsFinite(Rules.ScatterRefund)||Rules.ScatterRefund<0||Rules.ScatterRefund>=Rules.RollTime||Rules.Combos==null||!Rules.Combos.Select(c=>c.Weapon).Order().SequenceEqual(config.Weapons.Select(w=>w.Id).Order())||
@@ -13,8 +14,8 @@ public partial class Crossing
            Rules.Combos.Any(c=>c.First==c.Second||c.StatA==c.StatB||!config.Skills.ContainsKey(c.First)||!config.Skills.ContainsKey(c.Second)||
               !Rules.ById.ContainsKey(c.StatA)||!Rules.ById.ContainsKey(c.StatB)||string.IsNullOrWhiteSpace(c.Name)||string.IsNullOrWhiteSpace(c.English)||
               new[]{c.Window,c.Cooldown,c.Value,c.Power,c.Radius}.Any(v=>!float.IsFinite(v)||v<0)||
-              c.Window<=0||c.Cooldown<=0||c.Value<=0||c.Weapon!="bow"&&c.Radius<=0||c.Weapon!="blade"&&c.Power<=0||
-              c.Weapon=="rifle"&&(c.Value>8||c.Value!=(int)c.Value)))throw new InvalidOperationException("Invalid weapon combos");
+              c.Window<=0||c.Cooldown<=0||c.Value<=0||WeaponPattern(c.Weapon)!="bow"&&c.Radius<=0||WeaponPattern(c.Weapon)!="blade"&&c.Power<=0||
+              WeaponPattern(c.Weapon)=="rifle"&&(c.Value>8||c.Value!=(int)c.Value)))throw new InvalidOperationException("Invalid weapon combos");
     }
     bool ComboSlot(string id)=>Primary.Id==id||Secondary?.Id==id&&a.autoMode!=2;
     bool ComboGear(ComboRule c)=>GearSum(c.StatA)>0||GearSum(c.StatB)>0;
@@ -25,7 +26,7 @@ public partial class Crossing
         a.comboArt=id;a.comboUntil=a.time+c.Window;a.comboVolley=a.volleyId;
         Flash(a.p+Vector2.Up*19,0,Jade,Word(c.Name,c.English)+" · "+ComboAction(c));
     }
-    string ComboAction(ComboRule c)=>c.Weapon switch{
+    string ComboAction(ComboRule c)=>WeaponPattern(c.Weapon) switch{
         "blade"=>Word("普攻第三击","Third slash"),
         "pike"=>Word("枪尖命中","Tip hit"),
         "scatter"=>Word("同轮两弹命中","Two pellets"),
@@ -38,15 +39,16 @@ public partial class Crossing
         if(a.comboArt!=c.First&&a.comboArt!=c.Second)return;
         ClearCombo();a.comboReady=a.time+c.Cooldown;a.comboHits++;
         bool boosted=!a.conserve&&a.mp>=Rules.ComboCost&&ComboGear(c);
-        if((weaponId is "bow" or "rifle")&&target.hp<=0||weaponId=="hammer"&&a.barrierHp>=Stat("barrier"))boosted=false;
+        var pattern=WeaponPattern(weaponId);
+        if((pattern is "bow" or "rifle")&&target.hp<=0||pattern=="hammer"&&a.barrierHp>=Stat("barrier"))boosted=false;
         if(boosted)a.mp-=Rules.ComboCost;
         float power=c.Power*(1+Stat("skill_power"));
         var center=target.p;
         void Burst(float radius){
             Pop(2,center,radius*2);
-            telemetry.Via("skill",()=>Area(center,radius,power,element:ComboType(weaponId)));
+            telemetry.Via("skill",()=>Area(center,radius,power,element:ComboType(pattern)));
         }
-        switch(weaponId){
+        switch(pattern){
             case "blade":
                 a.zones.Add(new Zone{kind=1,p=center,t=c.Value,r=c.Radius*(boosted?1.5f:1)});
                 break;
@@ -60,7 +62,7 @@ public partial class Crossing
                 break;
             case "scatter":
                 if(a.rolls<2)a.roll=Math.Max(0,a.roll-Rules.ScatterRefund);
-                a.zones.Add(new Zone{kind=5,element=ComboType(weaponId),p=center,t=c.Value,r=c.Radius,power=power,comboBlast=true});
+                a.zones.Add(new Zone{kind=5,element=ComboType(pattern),p=center,t=c.Value,r=c.Radius,power=power,comboBlast=true});
                 if(boosted)Burst(c.Radius);
                 break;
             case "hammer":
@@ -77,8 +79,9 @@ public partial class Crossing
 
     static Element ComboType(string id)=>id switch{"pike"=>Element.Frost,"rifle"=>Element.Shock,"scatter"=>Element.Rift,_=>Element.Plain};
     (string Basic,string Bonus) ComboDescription(ComboRule c){
-        string hit=$"{c.Power*(1+Stat("skill_power"))*HitPower*TypeScale(ComboType(c.Weapon)):0.#}";
-        return c.Weapon switch{
+        var pattern=WeaponPattern(c.Weapon);
+        string hit=$"{c.Power*(1+Stat("skill_power"))*HitPower*TypeScale(ComboType(pattern)):0.#}";
+        return pattern switch{
             "blade"=>(Word($"留下半径{c.Radius}火带{c.Value}s。有引火符时闪避穿过可引爆。",$"Trail radius {c.Radius} for {c.Value}s. Dash through with ignition."),Word("火带半径扩大50%","50% larger trail radius")),
             "rifle"=>(Word($"弹射至附近最多{c.Value}敌，每敌{hit}伤害",$"Arc to up to {c.Value} nearby foes for {hit} each"),Word($"先对存活目标追加{hit}伤害",$"Hit surviving target first for {hit}")),
             "pike"=>(Word($"半径{c.Radius}内敌人减速50%，持续{c.Value}s",$"Slow foes within {c.Radius} by 50% for {c.Value}s"),Word($"减速后追加{hit}范围伤害",$"Then deal {hit} area damage")),
@@ -89,8 +92,12 @@ public partial class Crossing
     }
     void ComboView(){
         Ledger(5);
-        for(int i=0;i<config.Weapons.Length;i++){
-            int index=i,y=76+i*38;var w=config.Weapons[i];var rule=ComboFor(w.Id);
+        LedgerPanel(36,73,179,227,Gold);
+        const int perPage=5;
+        int first=comboIndex/perPage*perPage;
+        int count=config.Weapons.Length;
+        for(int i=first;i<Math.Min(count,first+perPage);i++){
+            int index=i,y=76+(i-first)*38;var w=config.Weapons[i];var rule=ComboFor(w.Id);
             var color=i==a.weapon?Jade:Paper;
             PanelStrip(46,y,163,35,i==comboIndex?Gold:Grey);
             if(i==comboIndex||cursor==buttons.Count)Rect(46,y,163,35,new Color(Gold,.14f));
@@ -102,29 +109,47 @@ public partial class Crossing
             if(i==a.weapon)T("◆",188,y+16,10,Jade);
             buttons.Add((new Rect2(46,y,163,35),title,()=>comboIndex=index));
         }
+        if(count>perPage){
+            Btn(ButtonKind.Page,"◀",46,269,48,()=>comboIndex=first==0?(count-1)/perPage*perPage:first-perPage);
+            T($"{1+first/perPage}/{1+(count-1)/perPage}",127,287,11,Gold,true);
+            Btn(ButtonKind.Page,"▶",161,269,48,()=>comboIndex=first+perPage>=count?0:first+perPage);
+        }
         var c=ComboFor(config.Weapons[comboIndex].Id);
         bool current=comboIndex==a.weapon, ready=ComboSlot(c.First)||ComboSlot(c.Second),gear=ComboGear(c);
         var info=ComboDescription(c);
-        PanelStrip(220,76,374,226,Jade);
+        LedgerPanel(220,73,382,227,Jade);
+        Rect(231,104,359,64,new Color(Jade,.055f));
+        Rect(231,178,359,70,new Color(Gold,.055f));
         void Line(int y,string s,Color color,int size=12)=>T(s,234,y,Fit(s,size,346),color);
         string SkillName(string id)=>(ComboSlot(id)?"◆ ":"◇ ")+L(config.Skills[id].Data.SkillName);
         string need=!current?Word("先换武器","Equip weapon"):!ready?Word("缺起手术法或副技已暂停","Equip opener or resume auto"):
             a.comboReady>a.time?Word("冷却中 ","Cooldown ")+$"{a.comboReady-a.time:0.0}s":
             a.comboUntil>a.time?Word("待接招 ","Primed ")+$"{a.comboUntil-a.time:0.0}s":Word("可以起手","Ready");
-        Line(96,Word(c.Name,c.English)+"   ·   "+need,Gold,14);
+        string header=Word(c.Name,c.English)+"   ·   "+need;
+        T(header,234,96,Fit(header,15,250),Gold);
+        string duration=Word("冷却 ","CD ")+c.Cooldown+"s";
+        T(duration,540,95,Fit(duration,11,90),Grey,true);
+        Rect(230,106,2,60,ready&&current?Jade:Grey);
+        Rect(230,178,2,70,gear?Gold:Grey);
         Line(120,Word("① 施放 ","1 Cast ")+SkillName(c.First)+Word(" 或 "," or ")+SkillName(c.Second),ready?Jade:Paper);
-        Line(141,$"② {c.Window}s  →  "+ComboAction(c)+Word("   触发后冷却 ","   Cooldown ")+c.Cooldown+"s",Paper);
-        Line(162,info.Basic,Jade);
+        Line(141,Word($"② {c.Window} 秒内  ",$"② Within {c.Window}s  ")+ComboAction(c),Paper);
+        Line(162,Word("基础  ","Base  ")+info.Basic,Jade);
         Rect(234,174,346,1,new Color(Gold,.35f));
         string StatNeed(string key)=>(GearSum(key)>0?"◆ ":"◇ ")+StatLabel(Rules.ById[key]);
-        Line(194,Word("衣甲 / 足具 / 饰物  ·  ","Gear affix  ·  ")+StatNeed(c.StatA)+Word(" 或 "," or ")+StatNeed(c.StatB),gear?Jade:Gold);
+        Line(194,Word("装备词缀  ·  ","Gear affix  ·  ")+StatNeed(c.StatA)+Word(" 或 "," or ")+StatNeed(c.StatB),gear?Jade:Gold);
         Explain(new Rect2(230,178,356,22),c.StatA,c.StatB);
-        Line(214,info.Bonus,Paper);
-        Line(236,Word($"强化耗{Rules.ComboCost}灵力。缺词缀或灵力时只出基础招。",$"Boost costs {Rules.ComboCost} MP. Missing affix or MP gives base only."),Grey);
-        Btn(ButtonKind.Secondary,a.conserve?Word("全局 · 仅基础","All · Basic"):Word("全局 · 自动强化","All · Boost"),235,256,148,()=>{a.conserve=!a.conserve;Changed("");});
+        Line(214,Word("强化  ","Boost  ")+info.Bonus,Paper);
+        string status=a.conserve?Word("仅基础招 · 可开启自动强化","Basic only · Enable boost"):
+            !gear?Word("缺上列属性之一","Need either stat"):
+            a.mp<Rules.ComboCost?Word("灵力不足 · 仅基础招","Low MP · Basic only"):
+            !current||!ready?Word("先满足起手条件","Meet opener requirements"):Word("已满足强化消耗","Boost cost covered");
+        Line(237,Word($"灵力 {a.mp:0.#} / 消耗 {Rules.ComboCost}    ",$"MP {a.mp:0.#} / cost {Rules.ComboCost}   ")+status,
+            !a.conserve&&gear&&a.mp>=Rules.ComboCost?Jade:Gold,11);
+        Btn(ButtonKind.Secondary,a.conserve?Word("开启自动强化","Enable boost"):Word("关闭自动强化","Disable boost"),235,256,148,()=>{a.conserve=!a.conserve;Changed("");});
         Btn(ButtonKind.Quiet,Word("查看术法","Skills"),392,256,90,()=>Page(2));
         Btn(ButtonKind.Quiet,Word("查行囊","Bag"),488,256,90,()=>{Page(0);bagOpen=true;});
-        string note=Word("◆ 已满足  ·  主副技均可起手，限接一次。伤害未计敌方状态。触发 ","◆ Ready · Main or auto. One follow-up per cast. Before enemy modifiers. Uses ")+a.comboHits;
-        T(note,47,323,Fit(note,11,540),Grey);
+        string note=Word("◆ 已满足　◇ 未满足　·　本趟合招次数 ","◆ Met  ◇ Missing  ·  Run triggers ")+a.comboHits;
+        T(note,46,322,Fit(note,11,396),Grey);
+        Btn(ButtonKind.Return,Word("返回行装","Overview"),461,304,126,()=>Page(0));
     }
 }

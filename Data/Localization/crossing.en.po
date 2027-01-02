@@ -1014,3 +1014,63 @@ msgstr ""
 
 msgid "风灵附体,3 秒内移动速度提升 60%。"
 msgstr ""
+
+msgid "回旋轮刃"
+msgstr "Whirling Ring"
+
+msgid "裂隙手炮"
+msgstr "Rift Cannon"
+
+msgid "会心率 +2%"
+msgstr "Crit chance +2%"
+
+msgid "兵器投射物 +4%"
+msgstr "Weapon projectiles +4%"
+
+msgid "冰霜伤害 +3%"
+msgstr "Frost damage +3%"
+
+msgid "凝霜坠"
+msgstr "Frost Pendant"
+
+msgid "术法威力 +4%"
+msgstr "Art power +4%"
+
+msgid "每秒回灵 +0.4"
+msgstr "MP per second +0.4"
+
+msgid "毒素伤害 +4%"
+msgstr "Poison damage +4%"
+
+msgid "灯盾上限 +3"
+msgstr "Barrier cap +3"
+
+msgid "灯芯夹袄"
+msgstr "Wick Jacket"
+
+msgid "猎手套"
+msgstr "Hunter Gloves"
+
+msgid "符线缠手"
+msgstr "Rune Wraps"
+
+msgid "素铁戒"
+msgstr "Iron Ring"
+
+msgid "藏灵石"
+msgstr "Spirit Stone"
+
+msgid "蛇骨戒"
+msgstr "Serpent Ring"
+
+msgid "软底短靴"
+msgstr "Soft Boots"
+
+msgid "近战直击 +4%"
+msgstr "Melee hits +4%"
+
+msgid "铁腕"
+msgstr "Iron Bracers"
+
+msgid "闪避充能缩短 3%"
+msgstr "Dodge recharge time -3%"

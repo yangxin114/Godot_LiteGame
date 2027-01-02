@@ -97,17 +97,14 @@ public partial class Crossing
         if(screen=="gear" && sheet!=0){
             if(k.Keycode==Key.Escape||k.Keycode==opt.keys[12]){Page(0);return;}
             if(k.Keycode==opt.keys[11]){Page(0);bagOpen=true;return;}
-            if(sheet==1 && !forging && material==null && k.Keycode is Key.Enter or Key.KpEnter){EquipArm();return;}
         }
-        if(screen=="gear" && bagOpen && craftItem==null && k.Keycode!=opt.keys[11] && k.Keycode!=opt.keys[12]){
-            if(k.Keycode is Key.Enter or Key.KpEnter){WearSelected();return;}
+        if(screen=="gear"&&bagOpen&&craftItem==null&&bagCompare&&k.Keycode==Key.Escape){
+            CloseComparison();return;
+        }
+        if(screen=="gear"&&bagOpen&&!bagCompare&&craftItem==null){
             bool up=k.Keycode==Key.Up||k.Keycode==opt.keys[0];
             bool down=k.Keycode==Key.Down||k.Keycode==opt.keys[1];
-            if(a.bag.Count>0 && (up||down)){
-                int bagStep=up?-1:1;
-                bagIndex=(bagIndex+bagStep+a.bag.Count)%a.bag.Count;
-                cursor=9+bagIndex%PageSize;buttons.Clear();Cue(3,1.55f,-9);return;
-            }
+            if((up||down)&&MoveBag(up?-1:1))return;
         }
         int bound = Array.IndexOf(opt.keys, k.Keycode);
         var keycode = bound >= 0 ? defaults[bound] : Array.IndexOf(defaults, k.Keycode) >= 0 ? Key.None : k.Keycode;
@@ -121,7 +118,7 @@ public partial class Crossing
             if(training || screen=="pause" || screen=="play" && a.pending is "" or "3"){OpenGear();bagOpen=true;return;}
         }
         if(screen=="gear" && keycode is Key.I or Key.Escape){
-            if(bagOpen && keycode==Key.I){bagOpen=false;cursor=0;}else screen=gearReturn;
+            if(bagOpen && keycode==Key.I){Page(0);}else screen=gearReturn;
             buttons.Clear();return;
         }
         if(training && keycode==Key.Escape){LeaveTraining();return;}
@@ -169,7 +166,7 @@ public partial class Crossing
         {
             if (buttons.Count == 0) return;
             cursor = (cursor + step + buttons.Count) % buttons.Count;
-            if (keycode == Key.F)
+            if (keycode == Key.F || screen=="gear" && (keycode is Key.Enter or Key.KpEnter))
             {
                 if (BlockUpgradePress(ready)) return;
                 var go = buttons[cursor].go; buttons.Clear(); go(); SyncUpgradeGate();

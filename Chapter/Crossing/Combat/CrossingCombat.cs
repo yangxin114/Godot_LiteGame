@@ -33,14 +33,14 @@ public partial class Crossing
         Impact(a.p, true, true); a.hp = Math.Max(0,a.hp-n); a.hurt = 0; a.immune = .34f; if(n>0)Flash(a.p, 12, Red, $"-{n:0.#}"); Sound(1);
     }
     void Charge(float n){if(a.burst>0)return;float total=a.charge+n*(1+Stat("charge_gain"));a.overflow+=Math.Max(0,total-100);a.charge=Math.Min(100,total);}
-    void Hit(Mob m, float n, bool direct = false,bool automatic=false,Element element=Element.Plain,bool snapshot=false)
+    void Hit(Mob m, float n, bool direct = false,bool automatic=false,Element element=Element.Plain,bool snapshot=false,float bonus=0,LaunchStats launch=null)
     {
         if (m.hp <= 0) return;
-        bool crit = direct && RandomSource.NextDouble() < CritChance;
+        bool crit = direct && RandomSource.NextDouble() < (launch?.Crit??CritChance);
         if(direct&&element==Element.Plain&&telemetry.Source!="env")ApplyBleed(m,n);
         if(snapshot)n=m.Combat.Damage(n,1,false,1);
-        else if(telemetry.Source!="env"&&element!=Element.Plain)n*=TypeScale(element)*ReactHit(m,element);
-        if(!snapshot&&telemetry.Source!="env")n=m.Combat.Damage(n,HitPower*TargetFactor(m),crit,Stat("crit_power"));
+        else if(telemetry.Source!="env"&&element!=Element.Plain)n*=(element==Element.Rift&&launch!=null?launch.Rift:TypeScale(element))*ReactHit(m,element);
+        if(!snapshot&&telemetry.Source!="env")n=m.Combat.Damage(n,(launch?.Power??HitPower)*TargetFactor(m,bonus,launch),crit,launch?.CritPower??Stat("crit_power"));
         if(direct&&!automatic&&m.hp>n&&(Reaction(3)||Stat("wood_edge")>0)&&a.time>=m.nextSeed){
             m.nextSeed=a.time+Rules.SeedInterval;
             if(++m.sprouts>=3){
@@ -57,6 +57,11 @@ public partial class Crossing
         if(direct&&!automatic)Drain(Math.Min(n,m.hp));
         if(telemetry.Source!="env"&&telemetry.Source!="fire")telemetry.Meter(Math.Min(n,m.hp),a.time);
         float applied=Math.Min(n,m.hp);
+        if(training&&bonus>0){
+            CountSignature();signatureHits++;
+            float total=TargetFactor(m,bonus,launch);
+            if(total>0)signatureDamage+=applied-Math.Min(m.hp,n*TargetFactor(m,0,launch)/total);
+        }
         if(telemetry.Source is "env" or "fire")a.terrainTotal+=applied;
         else if(telemetry.Source=="skill")a.spellTotal+=applied;
         else a.weaponTotal+=applied;
@@ -125,6 +130,7 @@ public partial class Crossing
     }
     void Attack(bool heavy)
     {
+        string mod=a.arm?.Weapon==a.weapon?a.arm.Signature:"";
         bool gun = Ranged;
         if (heavy) { if (a.special > 0){Denied(Word("武器技冷却中","Weapon cooling down"));return;} a.special = EquippedWeapon.SpecialCooldown; }
         else
@@ -152,16 +158,26 @@ public partial class Crossing
         if (gun || heavy)
         {
             int volleyId=++a.volleyId;
+            var launch=new LaunchStats(CritChance,Stat("crit_power"),HitPower,Stat("elite"),Stat("execute"),Stat("breach"),TypeScale(Element.Rift));
+            var arm = a.arm?.Weapon == a.weapon ? a.arm : null;
             EmitCast(heavy, heavy || EquippedWeapon.Pierce);
             bool pierce = heavy || EquippedWeapon.Pierce || volleyPierce;
             int count=heavy?EquippedWeapon.SpecialShots:EquippedWeapon.Shots;
+            if(mod=="scatter.0"||mod=="ring.1"&&heavy)CountSignature();
             for(int j=0;j<count;j++){
-                float angle=(j-(count-1)*.5f)*EquippedWeapon.Arc;
-                Shoot(a.p,a.aim.Rotated(angle),pierce?3:0,WeaponPower*(heavy?EquippedWeapon.SpecialDamage:EquippedWeapon.Damage),EquippedWeapon.Speed);
-                var shot=a.shots[^1];shot.breaker=heavy;shot.coated=EquippedWeapon.Id=="bow"&&a.coatedBow;
-                shot.volleyId=volleyId;shot.weaponId=EquippedWeapon.Id;shot.technique=EquippedWeapon.Technique;
-                if(heavy&&shot.weaponId=="blade"&&a.beat==0&&a.cadence>0){shot.dmg*=1+shot.technique;a.cadence=0;}shot.slow=heavy?EquippedWeapon.Slow:0;
+                float angle=(j-(count-1)*.5f)*EquippedWeapon.Arc*(mod=="scatter.0"?.65f:mod=="ring.1"?.5f:1);
+                Shoot(a.p,a.aim.Rotated(angle),pierce?3:0,(1+EquippedValue("shot_bonus"))*WeaponPower*(heavy?EquippedWeapon.SpecialDamage:EquippedWeapon.Damage),EquippedWeapon.Speed);
+                var shot=a.shots[^1];shot.breaker=heavy;shot.coated=EquippedWeapon.Pattern=="bow"&&a.coatedBow;
+                shot.launch=launch;shot.signature=mod;shot.armEpoch=a.armEpoch;shot.volleyId=volleyId;shot.weaponId=EquippedWeapon.Id;shot.technique=EquippedWeapon.Technique;
+                if (arm != null)
+                {
+                    shot.forgeStage = arm.Forge / 3;
+                    if (shot.forgeStage > 0) shot.evolution = EvolutionOf(arm);
+                    if (heavy) shot.imprint = arm.Imprint;
+                }
+                if(heavy&&EquippedWeapon.Pattern=="blade"&&a.beat==0&&a.cadence>0){shot.dmg*=1+shot.technique;a.cadence=0;}shot.slow=heavy?EquippedWeapon.Slow:0;
                 shot.life=heavy?EquippedWeapon.SpecialLife:EquippedWeapon.Life;
+                if(heavy&&mod=="blade.0"&&j==0)SplitRays(shot,shot.p,shot.life*shot.v.Length()*.7f,18,.3f);
             }
             if(heavy && Wears(2)){
                 foreach(float side in new[]{-Rules.TwinAngle,Rules.TwinAngle})Shoot(a.p,a.aim.Rotated(side),3,WeaponPower*EquippedWeapon.SpecialDamage*Rules.TwinDamage,EquippedWeapon.Speed);
@@ -169,16 +185,37 @@ public partial class Crossing
         }
         else
         {
-            float r = Reach+(finisher?11:0);
+            float r = (Reach+(finisher?11:0))*(mod=="pike.0"?1.15f:mod=="ring.0"&&finisher?1.3f:1);
+            bool InSwing(Mob target){
+                var offset=target.p-a.p;
+                return target.hp>0&&offset.Length()<r+(Boss(target)?24:0)&&(EquippedWeapon.Mode=="sweep"||offset.Length()<20||
+                    offset.Normalized().Dot(a.aim)>(EquippedWeapon.Mode=="thrust"?.91f:finisher?-.45f:.35f));
+            }
+            if(mod=="pike.0"||mod=="ring.0"&&finisher)CountSignature();
+            var targets=a.mobs.Where(InSwing).ToList();
+            if(mod=="pike.1")targets=targets.OrderBy(t=>(t.p-a.p).Dot(a.aim)).ThenBy(t=>t.id).ToList();
+            bool punish=mod=="hammer.1"&&a.time<a.punishUntil;
+            a.punishUntil=0;
+            bool evolved = false;
 
-            foreach (var m in a.mobs)
+            foreach (var m in targets)
             {
                 V d = m.p - a.p;
-                if (d.Length() < r + (Boss(m) ? 24 : 0) && (EquippedWeapon.Mode=="sweep" || d.Length()<20 || d.Normalized().Dot(a.aim)>(EquippedWeapon.Mode=="thrust"?.91f:finisher?-.45f:.35f)))
+                if(m.hp>0)
                 {
                     float tip=EquippedWeapon.Mode=="thrust"&&d.Length()>=Reach*.7f?1+EquippedWeapon.Technique:1;
-                    Hit(m, WeaponPower*EquippedWeapon.Damage*tip*(finisher?Rules.Finisher:1f), true);
-                    if(finisher&&EquippedWeapon.Id=="blade"||tip>1)ResolveCombo(m,EquippedWeapon.Id);
+                    float bonus=mod=="blade.1"&&finisher&&targets.Count==1?.3f:
+                        mod=="pike.1"&&targets[0]!=m?.25f:punish&&a.punishTarget==m.id?.45f:0;
+                    Hit(m, (1+EquippedValue("melee_bonus"))*WeaponPower*EquippedWeapon.Damage*tip*(finisher?Rules.Finisher:1f), true,bonus:bonus);
+                    if ((finisher && EquippedWeapon.Pattern == "blade") || tip > 1)
+                    {
+                        ResolveCombo(m, EquippedWeapon.Id);
+                        if (!evolved && a.arm?.Weapon == a.weapon && a.arm.Forge >= 3)
+                        {
+                            ApplyEvolution(m, EvolutionOf(a.arm), a.arm.Forge / 3, WeaponPower * EquippedWeapon.Damage);
+                            evolved = true;
+                        }
+                    }
                     if((!training||a.boss) && finisher && !Heavy(m)) m.kick=a.p.DirectionTo(m.p)*205;
                     if ((!training||a.boss) && !Heavy(m)) m.p += a.aim * 6;
                 }
@@ -302,7 +339,7 @@ public partial class Crossing
                 if(s.kind==1 && Has(1) && !s.back){
                     s.p=stop;Recall(s);continue;
                 }
-                a.shots.RemoveAt(i); continue;
+                FinishProjectile(s);a.shots.RemoveAt(i); continue;
             }
             s.p=end; s.life -= dt; if (s.kind != 2) BreakAt(s.p, 6);
             if (s.kind == 2)
@@ -329,10 +366,13 @@ public partial class Crossing
                     else
                     {
                         if (s.kind == 3 && !s.struck.Add(m.id)) continue;
-                        if(s.breaker && (m.k==kindRunner||Heavy(m)) && m.wind>0) {
+                        var pattern = WeaponPattern(s.weaponId);
+                        bool interrupted=s.breaker && (m.k==kindRunner||Heavy(m)) && m.wind>0;
+                        bool marked=m.fracture>a.time;
+                        if(interrupted) {
                             if(Boss(m))FinishVow(0);
                             m.wind=0; a.interrupts++;m.stagger=Math.Max(m.stagger,Rules.StaggerSeconds+Stat("earth_edge"));
-                            if(s.weaponId=="hammer")m.stagger+=s.technique;
+                            if(pattern=="hammer")m.stagger+=s.technique;
                             m.fracture=a.time+Rules.MarkSeconds; m.follow=0;
                             Charge(8); Pop(3,m.p,95); Sound(7);
                             Flash(m.p+V.Up*21,0,Jade,L("破势"));
@@ -340,16 +380,24 @@ public partial class Crossing
                         if(s.slow>0)m.slow=Math.Max(m.slow,s.slow);
                         if(s.volleyId!=m.lastVolley){m.lastVolley=s.volleyId;m.volleyHits=0;}
                         m.volleyHits++;
+                        float bonus=SignatureBonus(s,m,interrupted,marked);
                         float power=s.dmg;
-                        if(s.weaponId=="scatter"&&m.volleyHits>2)power*=s.technique;
-                        if(s.weaponId=="rifle"&&s.breaker&&m.fracture>a.time)power*=1+s.technique;
-                        if(!s.coated&&s.weaponId=="bow"&&s.struck.Count>1)power*=1+Math.Min(3,s.struck.Count-1)*s.technique;
+                        if(pattern=="scatter"&&m.volleyHits>2)power*=s.technique;
+                        if(pattern=="rifle"&&s.breaker&&m.fracture>a.time)power*=1+s.technique;
+                        if(!s.coated&&pattern=="bow"&&s.struck.Count>1)power*=1+Math.Min(3,s.struck.Count-1)*s.technique;
                         volleyFirst=Ranged&&s.volleyId!=0&&m.volleyHits==1?m:null;hitSource=s.breaker?"weapon_special":"weapon_basic";
-                        Hit(m,power,s.weaponId!="scatter"||m.volleyHits==1,element:s.breaker&&m.fracture>a.time?Element.Rift:Element.Plain);
+                        Hit(m,power,pattern!="scatter"||m.volleyHits==1,element:s.breaker&&m.fracture>a.time?Element.Rift:Element.Plain,bonus:bonus,launch:s.launch);
                         if(s.coated)ApplyPoison(m,power*Rules.BowPoison);
-                        if(s.volleyId>a.comboVolley&&(s.weaponId switch{
-                            "rifle" or "hammer"=>s.breaker, "scatter"=>m.volleyHits==2, "bow"=>s.struck.Count>=2||s.breaker, _=>false
-                        }))ResolveCombo(m,s.weaponId);
+                        bool signature = pattern switch
+                        {
+                            "rifle" or "hammer" => s.breaker,
+                            "scatter" => m.volleyHits == 2,
+                            "bow" => s.struck.Count >= 2 || s.breaker,
+                            _ => false
+                        };
+                        if (signature && s.volleyId > a.comboVolley) ResolveCombo(m, s.weaponId);
+                        ResolveShotEffects(s, m, signature);
+                        AfterSignature(s,m,interrupted,impact);
                         if (s.kind == 3) continue;
                     }
                     s.life = 0; break;
@@ -359,7 +407,7 @@ public partial class Crossing
                     Recall(s);
                 }
             }
-            if (s.life <= 0) a.shots.RemoveAt(i);
+            if (s.life <= 0){FinishProjectile(s);a.shots.RemoveAt(i);}
         }
         // Damage feedback must not suppress burning or multiply it across overlapping pools.
         foreach(var m in a.mobs)m.burnCd=Math.Max(0,m.burnCd-dt);

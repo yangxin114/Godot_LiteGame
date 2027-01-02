@@ -52,19 +52,22 @@ public partial class Crossing
         Changed(Word("自动副技 · ","Auto · ")+Perks[perk]);
     }
     void Academy(){
+        LedgerPanel(39,71,208,200,Gold);
+        LedgerPanel(251,70,348,224,Jade);
         int[] list=new[]{-1}.Concat(config.Perks.Where(p=>!string.IsNullOrEmpty(p.Skill)&&p.Skill!=Innate.Id).Select(p=>p.Index)).ToArray();
         Cast Get(int i)=>i<0?Innate:config.Skills[config.Perks[i].Skill];
         skillIndex=Math.Clamp(skillIndex,0,list.Length-1);
         int start=skillIndex/8*8;
-        if(list.Length>8)Btn(ButtonKind.Page,$"{start/8+1}/{(list.Length+7)/8} ▶",51,286,84,()=>skillIndex=start+8<list.Length?start+8:0);
+        if(list.Length>8)Btn(ButtonKind.Page,$"{start/8+1}/{(list.Length+7)/8} ▶",51,298,84,()=>skillIndex=start+8<list.Length?start+8:0);
         for(int i=start;i<Math.Min(list.Length,start+8);i++){
             int j=i,id=list[i],y=73+(i-start)*26;
             var c=Get(id);
             bool on=id<0||Has(id);
             string name=L(c.Data.SkillName);
             if(skillIndex==i||cursor==buttons.Count)Rect(51,y,193,25,new Color(Jade,.15f));
+            if(skillIndex==i)Rect(46,y,3,24,Gold);
             Icon(c.Icon,new V(65,y+12),22);
-            T(name,82,y+17,Fit(name,11,91),on?Jade:Paper);
+            T(name,82,y+17,Fit(name,12,91),on?Jade:Paper);
             if(PendingArt(c))T("◆",231,y+17,10,Gold);
             string tag=on?SlotKey(c==Primary?2:3)+"  ": "";
             T(on||a.ranks.ContainsKey(c.Id)?tag+"Lv."+Rank(c):Word("未学","New"),179,y+17,10,Gold);
@@ -74,7 +77,12 @@ public partial class Crossing
         bool equipped=perk<0||Has(perk);
         bool learned=equipped||a.ranks.ContainsKey(cast.Id);
         string nameplate=L(cast.Data.SkillName)+(learned?"   Lv."+Rank(cast)+" / "+Rules.SkillMax:Word("   未学","   New"));
-        T(nameplate,258,90,Fit(nameplate,15,180),Gold);
+        T(nameplate,258,89,Fit(nameplate,15,177),Gold);
+        int step=170/Rules.SkillMax;
+        for(int level=1;level<=Rules.SkillMax;level++){
+            bool node=level==Rules.BranchRank||level==Rules.AwakenRank;
+            Rect(258+(level-1)*step,96,step-2,node?5:3,learned&&level<=Rank(cast)?(node?Gold:Jade):new Color(Grey,.3f));
+        }
         string action=!learned&&(a.level>=3||Demo)?Word("免费试学","Try free"):!learned?Word("三级开放","Lv3 required"):!equipped?Word("切换自动副技","Equip auto"):Word("升级 · 1 点","Rank up · 1 SP");
         if(!equipped||Rank(cast)<Rules.SkillMax)Btn(ButtonKind.Primary,action,441,71,144,()=>Study(cast,perk),equipped?Points>0:learned||a.level>=3||Demo);
         string hint=CastHint(cast)+(cast.Form=="projectile"?" ×"+Shots(cast):"");
@@ -98,6 +106,7 @@ public partial class Crossing
         string reuse=Word("冷却 ","CD ")+$"{SkillCooldown(cast):0.##}s";
         Explain(new Rect2(258,118,329,33),cast.Form=="heal"?"heal":cast.Form=="speed"?"move":"skill_power","mana_cost","cooldown");
         if(SpellType(cast)!=Element.Plain)Explain(new Rect2(258,118,329,33),TypeKey(SpellType(cast))+"_power","skill_power","mana_cost","cooldown");
+        Rect(255,117,334,18,new Color(Jade,.08f));
         T(value,258,131,Fit(value,13,111),cast.Form is "heal" or "speed"?Jade:TypeInk(SpellType(cast)));
         if(cast.Form is not ("heal" or "speed"))T(Word("范围 ","Radius ")+$"{SkillArea(cast):0.#}",373,131,Column(11,66),Paper);
         T(cost,444,131,Column(11,61),Jade);
@@ -118,7 +127,7 @@ public partial class Crossing
                 Word($"毒爆消耗余毒 · 本体 {Percent(Rules.PoisonMain)} · 邻近 {Rules.BlastTargets} 敌各 {Percent(Rules.PoisonSplash)}",$"Burst · {Percent(Rules.PoisonMain)} + {Rules.BlastTargets} nearby × {Percent(Rules.PoisonSplash)}");
             T(poison,258,255,Fit(poison,10,326),TypeInk(Element.Poison));
         }
-        T(note,258,268,Fit(note,10,326),Gold);
+        T(note,258,268,Fit(note,11,326),Gold);
         void Option(int x,int w,string label,Action click){
             var rect=new Godot.Rect2(x,272,w,20);
             Rect(x,272,w,20,new Godot.Color(Jade,cursor==buttons.Count?.32f:.13f));
@@ -152,6 +161,17 @@ public partial class Crossing
         if(id<2){Icon(config.Weapons[id].Icon,p,size);return;}
         float s=size/28;
         void Line(float x,float y,float u,float v,Color c,float w=2)=>DrawLine(p+new V(x,y)*s,p+new V(u,v)*s,c,w*s);
+        if(id==6){
+            DrawArc(p,10*s,0,Mathf.Tau,24,Gold,3*s);
+            DrawArc(p,6*s,0,Mathf.Pi,12,Jade,2*s);
+            return;
+        }
+        if(id==7){
+            Line(-5,4,8,-9,Gold,8);
+            Line(-8,11,-6,3,Paper,5);
+            Line(4,-12,11,-5,Jade,3);
+            return;
+        }
         Line(-9,10,9,-9,Gold,3);
         if(id==2){Line(3,-8,11,-11,Paper,4);Line(4,-5,1,3,Red);}
         if(id==3){Line(-2,0,8,-10,Paper,5);Line(2,3,11,-6,Jade,3);}

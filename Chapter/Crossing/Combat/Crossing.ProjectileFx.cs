@@ -47,6 +47,13 @@ public partial class Crossing
     /// <param name="weapon">武器 Id。</param>
     void DrawWeaponShot(string weapon){
         switch(weapon){
+            case "ring":
+                DrawArc(V.Zero,5,0,Mathf.Tau,16,Gold,2);
+                break;
+            case "cannon":
+                DrawCircle(V.Zero,5,Ink);
+                DrawCircle(V.Zero,4,TypeInk(Element.Rift));
+                break;
             case "blade":DrawArc(V.Zero,6,-1.9f,1.9f,12,Ink,4);DrawArc(V.Zero,6,-1.7f,1.7f,12,Paper,2);break;
             case "rifle":DrawLine(new(-6,0),new(5,0),Ink,4);DrawLine(new(-5,0),new(4,0),Paper,2);break;
             case "pike":DrawLine(new(-8,0),new(2,0),Ink,4);DrawLine(new(-7,0),new(2,0),Grey,2);DrawColoredPolygon(new[]{new V(2,-2.5f),new V(8,0),new V(2,2.5f)},Paper);break;

@@ -45,7 +45,7 @@ public partial class Crossing
             r.Weapon<0&&r.Item>=0&&r.Item<config.Items.Length;
     }
     bool ValidRun(Run run){
-        if(run.loc==null||run.loc.Length<config.Sites.Length||run.done?.Length!=config.Sites.Length||run.gear?.Length!=3||
+        if(run.loc==null||run.loc.Length<config.Sites.Length||run.done?.Length!=config.Sites.Length||run.gear?.Length!=5||
             run.hero<0||run.hero>=config.Actors.Length||config.Actors[run.hero].Kind!="hero"||run.weapon<0||run.weapon>=config.Weapons.Length||
             run.max<=0||run.perks==null||run.relayCd?.Length!=3||run.broken==null||
             run.mobs==null||run.drops==null||run.shots==null||run.zones==null||
@@ -57,8 +57,8 @@ public partial class Crossing
         if(run.pending is "4" or "5" && (run.stock<0||run.stock>=config.Items.Length))return false;
         // Missing fields from older saves have safe defaults. Invalid item indices need backup recovery.
         run.branches??=new();run.awakenings??=new();run.bag??=new();run.arsenal??=new();
-        run.gearRolls??=new Roll[3];
-        if(run.gearRolls.Length!=3||run.gear.Any(i=>i< -1||i>=config.Items.Length)||
+        run.gearRolls??=new Roll[5];
+        if(run.gearRolls.Length!=5||run.gear.Any(i=>i< -1||i>=config.Items.Length)||
             run.gearRolls.Any(r=>r!=null&&!ValidRoll(r,false))||run.bag.Any(r=>!ValidRoll(r,false))||
             run.arm!=null&&!ValidRoll(run.arm,true)||run.arsenal.Any(r=>!ValidRoll(r,true))||
             run.drops.Any(d=>d==null||d.gear!=null&&!ValidRoll(d.gear,d.gear.Weapon>=0)))return false;

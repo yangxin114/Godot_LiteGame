@@ -185,7 +185,7 @@ public partial class Crossing
             }
             if(i<2&&a.comboUntil>a.time&&ComboSlot(a.comboArt)){
                 var c=ComboFor(EquippedWeapon.Id);
-                if(c.Weapon=="bow"||i==(c.Weapon is "rifle" or "hammer"?1:0)){
+                if(WeaponPattern(c.Weapon)=="bow"||i==(WeaponPattern(c.Weapon) is "rifle" or "hammer"?1:0)){
                     DrawCircle(p,17,Jade,false,1);
                     Rect(p.X-16,p.Y-19,32*Math.Clamp((a.comboUntil-a.time)/c.Window,0,1),2,Jade);
                 }
